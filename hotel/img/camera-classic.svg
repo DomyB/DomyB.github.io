@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustrazione: camera con vista sul giardino">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6efe4"/>
+      <stop offset="1" stop-color="#ebdfcb"/>
+    </linearGradient>
+    <linearGradient id="view" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfeef0"/>
+      <stop offset="0.55" stop-color="#9cc49a"/>
+      <stop offset="1" stop-color="#5f9a66"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8bb93"/>
+      <stop offset="1" stop-color="#c3a27a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wall)"/>
+  <rect y="440" width="800" height="160" fill="url(#floor)"/>
+  <g stroke="#b8976d" stroke-width="2" opacity="0.6">
+    <line x1="0" y1="480" x2="800" y2="480"/><line x1="0" y1="520" x2="800" y2="520"/><line x1="0" y1="560" x2="800" y2="560"/>
+  </g>
+
+  <rect x="470" y="90" width="230" height="220" rx="8" fill="#ffffff"/>
+  <rect x="486" y="106" width="198" height="188" rx="4" fill="url(#view)"/>
+  <circle cx="540" cy="160" r="22" fill="#fff3dc"/>
+  <ellipse cx="610" cy="260" rx="70" ry="30" fill="#4d8656"/>
+  <ellipse cx="520" cy="270" rx="50" ry="22" fill="#6aa36f"/>
+  <rect x="582" y="106" width="6" height="188" fill="#ffffff"/>
+  <rect x="486" y="198" width="198" height="6" fill="#ffffff"/>
+  <rect x="440" y="80" width="26" height="250" fill="#e3d2bb"/>
+  <rect x="704" y="80" width="26" height="250" fill="#e3d2bb"/>
+
+  <rect x="90" y="220" width="320" height="130" rx="10" fill="#8a6244"/>
+  <rect x="80" y="330" width="360" height="110" rx="12" fill="#ffffff"/>
+  <rect x="80" y="330" width="360" height="40" rx="12" fill="#f1ebe0"/>
+  <rect x="80" y="380" width="360" height="60" rx="8" fill="#0f5e6b" opacity="0.85"/>
+  <rect x="110" y="296" width="130" height="44" rx="14" fill="#ffffff" stroke="#e4dccf" stroke-width="3"/>
+  <rect x="260" y="296" width="130" height="44" rx="14" fill="#ffffff" stroke="#e4dccf" stroke-width="3"/>
+  <rect x="92" y="438" width="14" height="30" fill="#6b4b3a"/>
+  <rect x="414" y="438" width="14" height="30" fill="#6b4b3a"/>
+
+  <rect x="20" y="120" width="54" height="62" rx="8" fill="#f7f3ea" stroke="#d9cfbf" stroke-width="3"/>
+  <path d="M30 170 q 17 -30 34 0" fill="none" stroke="#5f9a66" stroke-width="4"/>
+  <rect x="24" y="300" width="46" height="140" rx="6" fill="#d8bb93"/>
+  <rect x="30" y="200" width="34" height="100" rx="6" fill="#c2913f"/>
+  <rect x="40" y="285" width="14" height="16" fill="#6b4b3a"/>
+</svg>

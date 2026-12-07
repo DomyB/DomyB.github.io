@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hotel Bellavista · Camere sul mare e richiesta di prenotazione</title>
+  <meta name="description" content="Hotel Bellavista: camere con vista mare, colazione inclusa e parcheggio gratuito. Richiedi disponibilità e preventivo in un minuto, senza impegno.">
+  <meta name="theme-color" content="#0f5e6b">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:title" content="Hotel Bellavista">
+  <meta property="og:description" content="Camere con vista mare, colazione inclusa e parcheggio gratuito. Richiedi disponibilità senza impegno.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="img/hero.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Hotel",
+    "name": "Hotel Bellavista",
+    "description": "Camere con vista mare, colazione inclusa e parcheggio gratuito.",
+    "telephone": "+39 000 000 0000",
+    "email": "info@tuohotel.it",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Via Panoramica 12",
+      "addressLocality": "Sorrento",
+      "postalCode": "80067",
+      "addressRegion": "NA",
+      "addressCountry": "IT"
+    },
+    "checkinTime": "14:00",
+    "checkoutTime": "10:30",
+    "priceRange": "€€"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Vai al contenuto</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Hotel Bellavista, torna all'inizio">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#0f5e6b"/>
+          <circle cx="32" cy="27" r="10" fill="#fde8cf"/>
+          <path d="M8 44 q 8 -6 16 0 t 16 0 t 16 0" fill="none" stroke="#fde8cf" stroke-width="4" stroke-linecap="round"/>
+          <path d="M8 52 q 8 -6 16 0 t 16 0 t 16 0" fill="none" stroke="#fde8cf" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+        <span>
+          <span class="brand__name">Hotel Bellavista</span>
+          <span class="brand__sub">Sorrento · Costiera</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Apri il menu">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+
+      <nav class="nav" id="nav" aria-label="Sezioni del sito">
+        <a href="#camere">Camere</a>
+        <a href="#servizi">Servizi</a>
+        <a href="#dove-siamo">Dove siamo</a>
+        <a href="#contatti">Contatti</a>
+        <a class="btn btn--primary btn--small" href="#prenota">Richiedi disponibilità</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">Sul mare, dal 1962</p>
+          <h1 class="hero__title">Il tuo soggiorno, <em>su misura</em></h1>
+          <p class="lede">Un piccolo hotel a conduzione familiare a due passi dal mare: camere luminose, colazione fatta in casa e una terrazza dove il tempo rallenta.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#prenota">Richiedi disponibilità</a>
+            <a class="btn btn--ghost" href="#camere">Scopri le camere</a>
+          </div>
+          <ul class="hero__facts">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Risposta entro 24 ore</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Nessun pagamento anticipato</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Miglior prezzo prenotando qui</li>
+          </ul>
+        </div>
+        <div class="hero__media">
+          <img src="img/hero.svg" alt="La terrazza dell'hotel con vista sul mare al tramonto" width="1200" height="900">
+          <div class="hero__badge">
+            <div>
+              <strong>4,8 / 5</strong>
+              <span class="stars" aria-hidden="true">★★★★★</span>
+            </div>
+            <div>Oltre 300 recensioni<br>dei nostri ospiti</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--sand" id="camere">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">Le camere</p>
+          <h2>Tre modi di <em>svegliarsi</em> sul mare</h2>
+          <p class="lede">Ogni camera ha aria condizionata, Wi-Fi, TV, cassaforte e bagno privato con doccia. I prezzi sono per camera a notte e includono la colazione.</p>
+        </div>
+        <div class="rooms">
+          <article class="room">
+            <img src="img/camera-classic.svg" alt="Camera Classic con vista sul giardino" width="800" height="600" loading="lazy">
+            <div class="room__body">
+              <h3>Camera Classic</h3>
+              <p class="room__meta">18 m² · 2 ospiti · vista giardino</p>
+              <ul class="room__features">
+                <li>Letto matrimoniale o due letti singoli</li>
+                <li>Balcone sul giardino di agrumi</li>
+                <li>Ideale per soggiorni brevi</li>
+              </ul>
+              <div class="room__footer">
+                <p class="price">a partire da <strong>€ 89</strong></p>
+                <a class="btn btn--ghost btn--small" href="#prenota" data-camera="Classic">Richiedi</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="room">
+            <img src="img/camera-superior.svg" alt="Camera Superior con vista sul mare" width="800" height="600" loading="lazy">
+            <div class="room__body">
+              <h3>Camera Superior vista mare</h3>
+              <p class="room__meta">24 m² · 2–3 ospiti · vista mare</p>
+              <ul class="room__features">
+                <li>Balcone con vista sul golfo</li>
+                <li>Possibilità di terzo letto</li>
+                <li>Set di cortesia e macchina del caffè</li>
+              </ul>
+              <div class="room__footer">
+                <p class="price">a partire da <strong>€ 129</strong></p>
+                <a class="btn btn--ghost btn--small" href="#prenota" data-camera="Superior vista mare">Richiedi</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="room">
+            <img src="img/suite.svg" alt="Suite con terrazza privata sul mare" width="800" height="600" loading="lazy">
+            <div class="room__body">
+              <h3>Suite con terrazza</h3>
+              <p class="room__meta">38 m² · fino a 4 ospiti · terrazza privata</p>
+              <ul class="room__features">
+                <li>Zona giorno separata e divano letto</li>
+                <li>Terrazza di 20 m² con lettini</li>
+                <li>Colazione servita in terrazza su richiesta</li>
+              </ul>
+              <div class="room__footer">
+                <p class="price">a partire da <strong>€ 189</strong></p>
+                <a class="btn btn--ghost btn--small" href="#prenota" data-camera="Suite con terrazza">Richiedi</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="servizi">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">I servizi</p>
+          <h2>Tutto quello che serve, <em>senza pensieri</em></h2>
+        </div>
+        <div class="services">
+          <div class="service">
+            <div class="service__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2"/></svg></div>
+            <div><h3>Colazione inclusa</h3><p>Buffet dolce e salato con torte fatte in casa, dalle 7:30 alle 10:30.</p></div>
+          </div>
+          <div class="service">
+            <div class="service__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a14 14 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg></div>
+            <div><h3>Wi-Fi gratuito</h3><p>Connessione veloce in tutte le camere, in terrazza e nelle aree comuni.</p></div>
+          </div>
+          <div class="service">
+            <div class="service__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4.5a3 3 0 0 1 0 6H9"/></svg></div>
+            <div><h3>Parcheggio privato</h3><p>Posto auto gratuito all'interno della struttura, su prenotazione.</p></div>
+          </div>
+          <div class="service">
+            <div class="service__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v7a2 2 0 0 0 4 0"/></svg></div>
+            <div><h3>Spiaggia convenzionata</h3><p>Lettini e ombrellone a prezzo riservato nello stabilimento a 200 metri.</p></div>
+          </div>
+          <div class="service">
+            <div class="service__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v7a3 3 0 0 0 6 0V2M9 9v13M18 2c-2.5 2.5-3 7 0 9v11"/></svg></div>
+            <div><h3>Ristorante in terrazza</h3><p>Cucina della tradizione con pesce del giorno, aperto a cena da aprile a ottobre.</p></div>
+          </div>
+          <div class="service">
+            <div class="service__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-5h14l2 5v5H3zM3 13h18M7 18v2M17 18v2"/><circle cx="7.5" cy="15.5" r="1"/><circle cx="16.5" cy="15.5" r="1"/></svg></div>
+            <div><h3>Transfer su richiesta</h3><p>Navetta da e per stazione, porto e aeroporto, da prenotare con un giorno di anticipo.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--sand" id="dove-siamo">
+      <div class="wrap">
+        <div class="location">
+          <div>
+            <p class="eyebrow">Dove siamo</p>
+            <h2>A pochi passi <em>dal centro</em></h2>
+            <p class="lede">In posizione panoramica ma tranquilla: dieci minuti a piedi dalla piazza principale e cinque dal mare.</p>
+            <ul class="location__list">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <div><strong>Via Panoramica 12</strong>80067 Sorrento (NA), Italia</div>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-5h14l2 5v5H3zM3 13h18M7 18v2M17 18v2"/><circle cx="7.5" cy="15.5" r="1"/><circle cx="16.5" cy="15.5" r="1"/></svg>
+                <div><strong>In auto</strong>Uscita A3 Castellammare, poi SS145 per 25 km. Parcheggio in hotel.</div>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM4 11h16M8 19l-2 3M16 19l2 3"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+                <div><strong>In treno e aereo</strong>Stazione Circumvesuviana a 900 m. Aeroporto di Napoli a 50 minuti con la navetta.</div>
+              </li>
+            </ul>
+          </div>
+          <div class="map">
+            <!-- Per mostrare una mappa interattiva al posto di questo riquadro vedi hotel/README.md -->
+            <svg viewBox="0 0 640 420" role="img" aria-label="Mappa stilizzata della zona dell'hotel" style="width:100%;height:auto;display:block">
+              <rect width="640" height="420" fill="#eef3ee"/>
+              <path d="M0 300 C 120 260 240 330 360 290 S 560 240 640 280 V 420 H 0 Z" fill="#cfe4e7"/>
+              <g stroke="#ffffff" stroke-width="14" fill="none" stroke-linecap="round">
+                <path d="M-10 120 C 120 100 200 180 320 150 S 520 90 650 130"/>
+                <path d="M200 -10 C 230 90 190 180 240 260 S 300 360 280 430"/>
+                <path d="M420 -10 C 440 80 400 160 460 240"/>
+              </g>
+              <g stroke="#ffffff" stroke-width="6" fill="none">
+                <path d="M-10 220 C 100 210 180 240 300 220 S 460 200 650 230"/>
+                <path d="M90 -10 C 110 80 80 140 120 220"/>
+                <path d="M520 -10 C 540 70 520 130 560 200"/>
+              </g>
+              <g fill="#dfe8df" opacity="0.9">
+                <rect x="40" y="40" width="60" height="40" rx="4"/><rect x="130" y="30" width="50" height="50" rx="4"/>
+                <rect x="330" y="40" width="70" height="40" rx="4"/><rect x="480" y="30" width="60" height="60" rx="4"/>
+                <rect x="60" y="160" width="60" height="40" rx="4"/><rect x="360" y="170" width="50" height="40" rx="4"/>
+              </g>
+              <g>
+                <circle cx="300" cy="190" r="26" fill="#0f5e6b" opacity="0.15"/>
+                <path d="M300 220c0 0 22-20 22-37a22 22 0 1 0-44 0c0 17 22 37 22 37z" fill="#0f5e6b"/>
+                <circle cx="300" cy="183" r="8" fill="#fde8cf"/>
+              </g>
+              <text x="300" y="250" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#1c2a33">Hotel Bellavista</text>
+            </svg>
+            <div style="padding:1rem 1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;background:#fff">
+              <span style="font-size:0.95rem;color:var(--muted)">Via Panoramica 12, Sorrento</span>
+              <a class="btn btn--ghost btn--small" href="https://www.google.com/maps/search/?api=1&query=Via+Panoramica+12%2C+80067+Sorrento+NA" target="_blank" rel="noopener">Apri in Google Maps ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section booking" id="prenota">
+      <div class="wrap">
+        <aside class="booking__aside">
+          <p class="eyebrow">Richiesta di disponibilità</p>
+          <h2>Ti rispondiamo <em>noi</em>, non un algoritmo</h2>
+          <p class="lede">Compila il modulo: controlliamo la disponibilità e ti inviamo un preventivo personalizzato. Nessun pagamento è richiesto ora.</p>
+          <ol class="booking__steps">
+            <li><div><strong>Invii la richiesta</strong>Bastano un minuto e le date del soggiorno.</div></li>
+            <li><div><strong>Ricevi il preventivo</strong>Entro 24 ore, via email o telefono.</div></li>
+            <li><div><strong>Confermi quando vuoi</strong>Nessun impegno finché non lo decidi tu.</div></li>
+          </ol>
+          <div class="booking__contact">
+            <p>Preferisci parlare con noi? Chiama il <a href="tel:+390000000000">+39 000 000 0000</a> o scrivi a <a href="mailto:info@tuohotel.it">info@tuohotel.it</a>.</p>
+          </div>
+        </aside>
+
+        <div class="form-card">
+          <form id="richiesta-form" class="form-grid" novalidate>
+            <div class="field">
+              <label for="nome">Nome</label>
+              <input id="nome" name="nome" type="text" autocomplete="given-name" required maxlength="80">
+              <p class="field__error" id="err-nome" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="cognome">Cognome</label>
+              <input id="cognome" name="cognome" type="text" autocomplete="family-name" required maxlength="80">
+              <p class="field__error" id="err-cognome" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120">
+              <p class="field__error" id="err-email" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="telefono">Telefono <span class="opt">(facoltativo)</span></label>
+              <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
+              <p class="field__hint">Utile se preferisci essere richiamato.</p>
+            </div>
+
+            <div class="field">
+              <label for="checkin">Arrivo</label>
+              <input id="checkin" name="checkin" type="date" required>
+              <p class="field__error" id="err-checkin" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="checkout">Partenza</label>
+              <input id="checkout" name="checkout" type="date" required>
+              <p class="field__error" id="err-checkout" aria-live="polite"></p>
+            </div>
+            <p class="nights" id="notti" aria-live="polite"></p>
+
+            <fieldset class="fieldset field">
+              <legend>Ospiti</legend>
+              <div class="guests">
+                <div class="field">
+                  <label for="adulti" class="sr-only">Adulti</label>
+                  <select id="adulti" name="adulti" aria-label="Adulti">
+                    <option value="1">1 adulto</option>
+                    <option value="2" selected>2 adulti</option>
+                    <option value="3">3 adulti</option>
+                    <option value="4">4 adulti</option>
+                    <option value="5">5 adulti</option>
+                    <option value="6">6 adulti</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="bambini" class="sr-only">Bambini</label>
+                  <select id="bambini" name="bambini" aria-label="Bambini">
+                    <option value="0" selected>Nessun bambino</option>
+                    <option value="1">1 bambino</option>
+                    <option value="2">2 bambini</option>
+                    <option value="3">3 bambini</option>
+                    <option value="4">4 bambini</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="camera">Camera preferita</label>
+              <select id="camera" name="camera">
+                <option value="Nessuna preferenza" selected>Nessuna preferenza</option>
+                <option value="Classic">Camera Classic</option>
+                <option value="Superior vista mare">Camera Superior vista mare</option>
+                <option value="Suite con terrazza">Suite con terrazza</option>
+              </select>
+            </div>
+
+            <div class="field field--full">
+              <label for="messaggio">Messaggio <span class="opt">(facoltativo)</span></label>
+              <textarea id="messaggio" name="messaggio" maxlength="2000" placeholder="Esigenze particolari, orario di arrivo, culla, animali, parcheggio…"></textarea>
+            </div>
+
+            <!-- Campo invisibile anti-spam: le persone non lo vedono, i programmi automatici lo compilano. -->
+            <div class="hp" aria-hidden="true">
+              <label for="sito_web">Lascia vuoto questo campo</label>
+              <input id="sito_web" name="sito_web" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="field field--full">
+              <label class="consent">
+                <input id="privacy" name="privacy" type="checkbox" required>
+                <span>Ho letto l'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e acconsento al trattamento dei miei dati per ricevere una risposta alla richiesta.</span>
+              </label>
+              <p class="field__error" id="err-privacy" aria-live="polite"></p>
+            </div>
+
+            <div class="alert alert--error" id="richiesta-errore" role="alert" hidden></div>
+
+            <div class="form-actions">
+              <button class="btn btn--primary" type="submit" id="invia">Invia la richiesta</button>
+              <p class="note">Rispondiamo entro 24 ore. Nessun pagamento è richiesto ora.</p>
+            </div>
+          </form>
+
+          <div class="success" id="richiesta-ok" hidden tabindex="-1">
+            <div class="success__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h3>Richiesta ricevuta, grazie!</h3>
+            <p>Il numero della tua richiesta è <span class="code" id="ok-id"></span>.<br>Ti risponderemo entro <span id="ok-tempo">24 ore</span> all'indirizzo <strong id="ok-email"></strong>.</p>
+            <dl class="success__summary" id="ok-riepilogo"></dl>
+            <p class="alert alert--info" id="ok-demo" hidden>Modalità dimostrativa: la richiesta è stata salvata solo in questo browser. Per riceverla davvero, collega il sito a Google Sheets (vedi la guida).</p>
+            <button class="btn btn--ghost" type="button" id="nuova-richiesta">Invia un'altra richiesta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--sand" id="contatti">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">Contatti</p>
+          <h2>Siamo qui per <em>te</em></h2>
+        </div>
+        <div class="contacts">
+          <div class="contact">
+            <h3>Telefono</h3>
+            <a class="big" href="tel:+390000000000">+39 000 000 0000</a>
+            <p>Tutti i giorni, dalle 8:00 alle 22:00.</p>
+          </div>
+          <div class="contact">
+            <h3>Email</h3>
+            <a class="big" href="mailto:info@tuohotel.it">info@tuohotel.it</a>
+            <p>Rispondiamo entro 24 ore.</p>
+          </div>
+          <div class="contact">
+            <h3>WhatsApp</h3>
+            <a class="big" href="https://wa.me/390000000000" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+            <p>Per domande veloci e conferme.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© <span id="anno">2026</span> Hotel Bellavista · Via Panoramica 12, 80067 Sorrento (NA) · P. IVA 00000000000</p>
+      <nav aria-label="Note legali">
+        <a href="privacy.html">Privacy</a>
+        <a href="admin/">Area riservata</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

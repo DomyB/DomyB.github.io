@@ -1,0 +1,101 @@
+/* Area riservata: elenco delle richieste ricevute. Usa i colori di ../style.css. */
+
+.admin { background: var(--sand); }
+.admin__main { padding: 2rem 0 4rem; }
+.nav--admin { display: flex; gap: 1rem; }
+@media (max-width: 720px) {
+  /* Nell'area riservata il menu resta nell'intestazione anche sul telefono. */
+  .nav--admin { position: static; flex-direction: row; align-items: center; padding: 0; border: 0; box-shadow: none; background: transparent; }
+  .nav--admin a:not(.btn) { padding: 0.2rem 0; border-bottom: 2px solid transparent; }
+  .nav--admin .btn { margin-top: 0; }
+}
+.admin__demo { margin-bottom: 1.5rem; }
+.admin__demo code { background: rgba(255, 255, 255, 0.6); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+
+.muted { color: var(--muted); }
+
+/* ------------------------------------------------------------------- Accesso */
+.login { display: grid; place-items: center; min-height: 60vh; }
+.login__card {
+  background: #fff; border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.2);
+  padding: clamp(1.5rem, 4vw, 2.5rem); max-width: 30rem; width: 100%; box-shadow: var(--shadow);
+}
+.login__card h1 { font-size: 2.2rem; }
+.login__form { display: grid; gap: 1.1rem; margin-top: 1.5rem; }
+
+/* ------------------------------------------------------------------ Cruscotto */
+.dashboard__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+.dashboard__head h1 { font-size: clamp(2rem, 4vw, 2.6rem); margin: 0; }
+.dashboard__updated { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
+.stat__label { display: block; font-size: 0.85rem; color: var(--muted); }
+.stat__value { display: block; font-family: var(--serif); font-size: 2rem; font-weight: 500; line-height: 1.1; margin-top: 0.25rem; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+.toolbar .field { margin: 0; }
+.toolbar .field input, .toolbar .field select { min-height: 44px; background: #fff; }
+.toolbar__search { flex: 1 1 16rem; }
+.toolbar__actions { display: flex; gap: 0.5rem; margin-left: auto; }
+.toolbar__actions .btn { background: #fff; }
+
+/* ------------------------------------------------------------------- Tabella */
+.table-wrap { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.richieste { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+.richieste th, .richieste td { text-align: left; vertical-align: top; padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--line); }
+.richieste th { background: var(--sand); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.richieste tbody tr:last-child td { border-bottom: 0; }
+.richieste tbody tr:hover { background: #fffaf1; }
+.richieste td > * { display: block; }
+.richieste td a { color: var(--sea); text-decoration: none; overflow-wrap: anywhere; font-size: 0.88rem; }
+.richieste td a:hover { text-decoration: underline; }
+.richieste td a:empty { display: none; }
+.richieste .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; background: var(--sand); padding: 0.1rem 0.4rem; border-radius: 5px; display: inline-block; margin-bottom: 0.25rem; }
+.richieste .r-ricevuta, .richieste .r-notti { font-size: 0.82rem; color: var(--muted); }
+.cell-messaggio { max-width: 22rem; }
+.r-messaggio { white-space: pre-wrap; color: var(--ink); }
+.r-messaggio:empty::before { content: "—"; color: var(--muted); }
+.r-messaggio .more { display: inline; background: none; border: 0; color: var(--sea); cursor: pointer; font: inherit; padding: 0; margin-left: 0.25rem; }
+
+.stato {
+  font: inherit; font-size: 0.88rem; font-weight: 600;
+  padding: 0.45rem 2rem 0.45rem 0.7rem; min-height: 38px;
+  border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e6b73' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 14px;
+  cursor: pointer;
+}
+.stato[data-stato="Nuova"] { background-color: var(--gold-soft); border-color: #ead9b3; color: #7a5a1b; }
+.stato[data-stato="Risposta"] { background-color: var(--sea-soft); border-color: #bcd9dc; color: var(--sea-deep); }
+.stato[data-stato="Confermata"] { background-color: var(--ok-soft); border-color: #bfe0c9; color: #1f5e39; }
+.stato[data-stato="Annullata"] { background-color: #f1f1f1; border-color: #ddd; color: var(--muted); text-decoration: line-through; }
+.stato[disabled] { opacity: 0.6; cursor: progress; }
+
+.empty { text-align: center; color: var(--muted); padding: 2.5rem 1rem; margin: 0; }
+
+/* ----------------------------------------------------------------- Responsive */
+@media (max-width: 960px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 820px) {
+  .richieste thead { display: none; }
+  .richieste, .richieste tbody, .richieste tr, .richieste td { display: block; }
+  .richieste tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  .richieste tr:last-child { border-bottom: 0; }
+  .richieste td { border: 0; padding: 0.45rem 1rem; display: grid; grid-template-columns: 7rem 1fr; gap: 0.25rem 0.75rem; }
+  .richieste td::before { content: attr(data-label); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-top: 0.15rem; }
+  .richieste td > * { grid-column: 2; }
+  .cell-messaggio { max-width: none; }
+  .toolbar__actions { margin-left: 0; width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .stats { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .stat { padding: 0.8rem 0.9rem; }
+  .stat__value { font-size: 1.6rem; }
+  .richieste td { grid-template-columns: 1fr; }
+  .richieste td > * { grid-column: 1; }
+}

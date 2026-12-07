@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustrazione: suite con terrazza privata">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde8cf"/>
+      <stop offset="1" stop-color="#f3b58f"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a98a3"/>
+      <stop offset="1" stop-color="#0f5e6b"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e2c8"/>
+      <stop offset="1" stop-color="#dcc4a0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="560" cy="190" r="130" fill="#fff6e3" opacity="0.5"/>
+  <circle cx="560" cy="190" r="52" fill="#fff3dc"/>
+  <path d="M0 300 C 160 260 300 280 460 296 S 700 250 800 270 V 330 H 0 Z" fill="#a37260" opacity="0.8"/>
+  <rect y="320" width="800" height="120" fill="url(#sea)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="3" stroke-linecap="round">
+    <path d="M40 360 q 20 -8 40 0 t 40 0 t 40 0 t 40 0"/>
+    <path d="M520 395 q 20 -8 40 0 t 40 0 t 40 0"/>
+  </g>
+
+  <rect y="430" width="800" height="170" fill="url(#deck)"/>
+  <g stroke="#c9ad83" stroke-width="2" opacity="0.7">
+    <line x1="0" y1="470" x2="800" y2="470"/><line x1="0" y1="510" x2="800" y2="510"/><line x1="0" y1="550" x2="800" y2="550"/>
+  </g>
+  <g fill="none" stroke="#f7f3ea" stroke-width="6" stroke-linecap="round">
+    <line x1="0" y1="436" x2="800" y2="436"/>
+    <line x1="60" y1="436" x2="60" y2="480"/><line x1="200" y1="436" x2="200" y2="480"/><line x1="340" y1="436" x2="340" y2="480"/>
+    <line x1="480" y1="436" x2="480" y2="480"/><line x1="620" y1="436" x2="620" y2="480"/><line x1="760" y1="436" x2="760" y2="480"/>
+  </g>
+
+  <g fill="#f7f3ea" stroke="#c9b394" stroke-width="3" stroke-linejoin="round">
+    <path d="M110 560 L 140 500 L 250 500 L 260 560 Z"/>
+    <path d="M300 560 L 330 500 L 440 500 L 450 560 Z"/>
+  </g>
+  <g fill="#0f5e6b" opacity="0.9">
+    <rect x="146" y="512" width="96" height="12" rx="6"/>
+    <rect x="336" y="512" width="96" height="12" rx="6"/>
+  </g>
+
+  <g>
+    <line x1="600" y1="420" x2="600" y2="580" stroke="#6b4b3a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M490 445 Q 600 350 710 445 Z" fill="#f7f3ea"/>
+    <path d="M545 445 Q 600 375 655 445 Z" fill="#c2913f" opacity="0.9"/>
+  </g>
+  <rect x="520" y="540" width="60" height="26" rx="6" fill="#f7f3ea" stroke="#c9b394" stroke-width="3"/>
+  <circle cx="540" cy="534" r="9" fill="#c2913f"/>
+  <circle cx="560" cy="532" r="7" fill="#0f5e6b"/>
+</svg>

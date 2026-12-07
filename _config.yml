@@ -85,6 +85,15 @@ defaults:
       path: ""
     values:
       image: /assets/images/social-card.png
+  # The hotel site's private page and privacy draft stay out of the sitemap.
+  - scope:
+      path: "hotel/admin"
+    values:
+      sitemap: false
+  - scope:
+      path: "hotel/privacy.html"
+    values:
+      sitemap: false
 
 # Files that belong to the repository but not to the website.
 exclude:
@@ -99,6 +108,8 @@ exclude:
   - .sass-cache/
   - studio-src/
   - tools/
+  - hotel/README.md
+  - hotel/backend/
   - package.json
   - package-lock.json
   - vercel.json

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustrazione: camera con vista sul mare">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3f3"/>
+      <stop offset="1" stop-color="#d9e5e6"/>
+    </linearGradient>
+    <linearGradient id="view" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde8cf"/>
+      <stop offset="0.48" stop-color="#f7cba6"/>
+      <stop offset="0.5" stop-color="#3a98a3"/>
+      <stop offset="1" stop-color="#0f5e6b"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4d6c2"/>
+      <stop offset="1" stop-color="#d0bea4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wall)"/>
+  <rect y="440" width="800" height="160" fill="url(#floor)"/>
+  <g stroke="#c0ac90" stroke-width="2" opacity="0.6">
+    <line x1="0" y1="480" x2="800" y2="480"/><line x1="0" y1="520" x2="800" y2="520"/><line x1="0" y1="560" x2="800" y2="560"/>
+  </g>
+
+  <rect x="420" y="60" width="320" height="300" rx="8" fill="#ffffff"/>
+  <rect x="436" y="76" width="288" height="268" rx="4" fill="url(#view)"/>
+  <circle cx="620" cy="190" r="28" fill="#fff3dc"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round">
+    <path d="M450 250 q 20 -8 40 0 t 40 0 t 40 0"/>
+    <path d="M560 290 q 20 -8 40 0 t 40 0 t 40 0"/>
+    <path d="M470 320 q 20 -8 40 0 t 40 0"/>
+  </g>
+  <rect x="577" y="76" width="6" height="268" fill="#ffffff"/>
+  <rect x="436" y="208" width="288" height="6" fill="#ffffff"/>
+  <path d="M740 60 L 790 40 L 790 390 L 740 360 Z" fill="#ffffff" opacity="0.7"/>
+
+  <rect x="70" y="200" width="330" height="140" rx="10" fill="#0f5e6b"/>
+  <rect x="60" y="330" width="370" height="110" rx="12" fill="#ffffff"/>
+  <rect x="60" y="330" width="370" height="40" rx="12" fill="#f1ebe0"/>
+  <rect x="60" y="380" width="370" height="60" rx="8" fill="#c2913f" opacity="0.9"/>
+  <rect x="94" y="296" width="130" height="44" rx="14" fill="#ffffff" stroke="#e4dccf" stroke-width="3"/>
+  <rect x="246" y="296" width="130" height="44" rx="14" fill="#ffffff" stroke="#e4dccf" stroke-width="3"/>
+  <rect x="72" y="438" width="14" height="30" fill="#6b4b3a"/>
+  <rect x="404" y="438" width="14" height="30" fill="#6b4b3a"/>
+
+  <rect x="16" y="310" width="36" height="130" rx="6" fill="#e4d6c2"/>
+  <circle cx="34" cy="270" r="22" fill="#f7f3ea" stroke="#d9cfbf" stroke-width="3"/>
+  <rect x="31" y="292" width="6" height="18" fill="#6b4b3a"/>
+</svg>

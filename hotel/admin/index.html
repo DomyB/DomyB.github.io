@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Richieste ricevute · Area riservata</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#0f5e6b"/>
+          <circle cx="32" cy="27" r="10" fill="#fde8cf"/>
+          <path d="M8 44 q 8 -6 16 0 t 16 0 t 16 0" fill="none" stroke="#fde8cf" stroke-width="4" stroke-linecap="round"/>
+          <path d="M8 52 q 8 -6 16 0 t 16 0 t 16 0" fill="none" stroke="#fde8cf" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+        <span>
+          <span class="brand__name" id="brand-name">Hotel Bellavista</span>
+          <span class="brand__sub">Area riservata</span>
+        </span>
+      </a>
+      <nav class="nav nav--admin" aria-label="Area riservata">
+        <a href="../" target="_blank" rel="noopener">Vedi il sito ↗</a>
+        <button class="btn btn--ghost btn--small" type="button" id="esci" hidden>Esci</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap admin__main" id="main">
+    <div class="alert alert--info admin__demo" id="demo-banner" hidden>
+      <strong>Modalità dimostrativa.</strong> Il sito non è ancora collegato a un foglio Google, quindi qui vedi solo le richieste inviate <em>da questo browser</em>. Per riceverle davvero, segui la guida in <code>hotel/README.md</code>.
+    </div>
+
+    <section class="login" id="login" hidden>
+      <div class="login__card">
+        <p class="eyebrow">Area riservata</p>
+        <h1>Richieste <em>ricevute</em></h1>
+        <p class="lede">Inserisci la chiave di accesso impostata nello script di Google per vedere e gestire le richieste di prenotazione.</p>
+        <form id="login-form" class="login__form">
+          <div class="field">
+            <label for="token">Chiave di accesso</label>
+            <input id="token" name="token" type="password" autocomplete="current-password" required>
+            <p class="field__error" id="login-errore" role="alert"></p>
+          </div>
+          <label class="consent">
+            <input id="ricorda" name="ricorda" type="checkbox">
+            <span>Ricorda la chiave su questo dispositivo (solo su un computer o telefono personale).</span>
+          </label>
+          <button class="btn btn--primary" type="submit" id="entra">Entra</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="dashboard" id="dashboard" hidden>
+      <div class="dashboard__head">
+        <div>
+          <p class="eyebrow">Area riservata</p>
+          <h1>Richieste <em>ricevute</em></h1>
+        </div>
+        <p class="dashboard__updated" id="aggiornato" aria-live="polite"></p>
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="stat"><span class="stat__label">Da gestire</span><strong class="stat__value" id="stat-nuove">–</strong></div>
+        <div class="stat"><span class="stat__label">Arrivi nei prossimi 7 giorni</span><strong class="stat__value" id="stat-arrivi">–</strong></div>
+        <div class="stat"><span class="stat__label">Confermate</span><strong class="stat__value" id="stat-confermate">–</strong></div>
+        <div class="stat"><span class="stat__label">Totale richieste</span><strong class="stat__value" id="stat-totale">–</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="field toolbar__search">
+          <label for="cerca" class="sr-only">Cerca</label>
+          <input id="cerca" type="search" placeholder="Cerca per nome, email, telefono, numero…">
+        </div>
+        <div class="field">
+          <label for="filtro-stato" class="sr-only">Filtra per stato</label>
+          <select id="filtro-stato">
+            <option value="tutte">Tutti gli stati</option>
+            <option value="Nuova">Nuove</option>
+            <option value="Risposta">Risposte</option>
+            <option value="Confermata">Confermate</option>
+            <option value="Annullata">Annullate</option>
+          </select>
+        </div>
+        <div class="toolbar__actions">
+          <button class="btn btn--ghost btn--small" type="button" id="aggiorna">Aggiorna</button>
+          <button class="btn btn--ghost btn--small" type="button" id="esporta">Esporta CSV</button>
+        </div>
+      </div>
+
+      <div class="alert alert--error" id="dash-errore" role="alert" hidden></div>
+
+      <div class="table-wrap">
+        <table class="richieste" id="tabella">
+          <thead>
+            <tr>
+              <th scope="col">Richiesta</th>
+              <th scope="col">Ospite</th>
+              <th scope="col">Soggiorno</th>
+              <th scope="col">Ospiti</th>
+              <th scope="col">Camera</th>
+              <th scope="col">Messaggio</th>
+              <th scope="col">Stato</th>
+            </tr>
+          </thead>
+          <tbody id="righe"></tbody>
+        </table>
+        <p class="empty" id="vuoto" hidden>Nessuna richiesta da mostrare.</p>
+        <p class="empty" id="caricamento" hidden>Carico le richieste…</p>
+      </div>
+    </section>
+  </main>
+
+  <template id="riga-template">
+    <tr>
+      <td data-label="Richiesta">
+        <span class="code r-id"></span>
+        <span class="r-ricevuta"></span>
+      </td>
+      <td data-label="Ospite">
+        <strong class="r-nome"></strong>
+        <a class="r-email"></a>
+        <a class="r-telefono"></a>
+      </td>
+      <td data-label="Soggiorno">
+        <span class="r-date"></span>
+        <span class="r-notti muted"></span>
+      </td>
+      <td data-label="Ospiti"><span class="r-ospiti"></span></td>
+      <td data-label="Camera"><span class="r-camera"></span></td>
+      <td data-label="Messaggio" class="cell-messaggio"><span class="r-messaggio"></span></td>
+      <td data-label="Stato">
+        <select class="r-stato stato" aria-label="Stato della richiesta">
+          <option value="Nuova">Nuova</option>
+          <option value="Risposta">Risposta</option>
+          <option value="Confermata">Confermata</option>
+          <option value="Annullata">Annullata</option>
+        </select>
+      </td>
+    </tr>
+  </template>
+
+  <script src="../config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
