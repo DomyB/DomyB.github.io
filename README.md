@@ -383,6 +383,7 @@ assets/fonts/    the Newsreader typeface
 assets/images/   icons, the social card and your images
 studio/          the Studio app (studio/app/ is built from studio-src/, don't edit it by hand)
 studio-src/      the Studio's source code (see studio-src/README.md)
+hotel/           a client's hotel site with a booking-request form stored in Google Sheets (see hotel/README.md)
 _config.yml      site settings
 ```
 

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Illustrazione: terrazza sul mare al tramonto">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde8cf"/>
+      <stop offset="0.6" stop-color="#f7cba6"/>
+      <stop offset="1" stop-color="#eaa98b"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a98a3"/>
+      <stop offset="1" stop-color="#0f5e6b"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e2c8"/>
+      <stop offset="1" stop-color="#e6cfae"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6e3" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#fff6e3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#sky)"/>
+  <circle cx="850" cy="470" r="230" fill="url(#glow)"/>
+  <circle cx="850" cy="470" r="96" fill="#fff3dc"/>
+
+  <path d="M0 505 C 180 440 340 462 520 492 S 860 430 1200 470 V 580 H 0 Z" fill="#cf957a" opacity="0.75"/>
+  <path d="M0 548 C 240 500 420 538 640 556 S 980 520 1200 536 V 600 H 0 Z" fill="#a37260" opacity="0.85"/>
+
+  <rect y="565" width="1200" height="335" fill="url(#sea)"/>
+
+  <g fill="#ffe9c4" opacity="0.6">
+    <rect x="790" y="585" width="120" height="7" rx="3.5"/>
+    <rect x="770" y="606" width="160" height="7" rx="3.5"/>
+    <rect x="800" y="628" width="100" height="6" rx="3"/>
+    <rect x="760" y="650" width="180" height="6" rx="3"/>
+    <rect x="810" y="673" width="80" height="5" rx="2.5"/>
+  </g>
+
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round">
+    <path d="M60 640 q 40 -14 80 0 t 80 0 t 80 0 t 80 0"/>
+    <path d="M420 700 q 40 -14 80 0 t 80 0 t 80 0"/>
+    <path d="M980 660 q 40 -14 80 0 t 80 0"/>
+    <path d="M140 740 q 40 -14 80 0 t 80 0 t 80 0 t 80 0 t 80 0"/>
+    <path d="M900 745 q 40 -14 80 0 t 80 0 t 80 0"/>
+  </g>
+
+  <rect y="790" width="1200" height="110" fill="url(#deck)"/>
+  <g stroke="#d9bf9b" stroke-width="2">
+    <line x1="0" y1="818" x2="1200" y2="818"/>
+    <line x1="0" y1="846" x2="1200" y2="846"/>
+    <line x1="0" y1="874" x2="1200" y2="874"/>
+  </g>
+
+  <g>
+    <line x1="300" y1="612" x2="300" y2="800" stroke="#6b4b3a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M150 635 Q 300 505 450 635 Z" fill="#f7f3ea"/>
+    <path d="M150 635 Q 300 505 450 635" fill="none" stroke="#dfd6c7" stroke-width="3"/>
+    <path d="M225 635 Q 300 540 375 635 Z" fill="#0f5e6b" opacity="0.9"/>
+    <path d="M150 635 Q 200 625 225 635" fill="none" stroke="#dfd6c7" stroke-width="3"/>
+    <path d="M375 635 Q 400 625 450 635" fill="none" stroke="#dfd6c7" stroke-width="3"/>
+  </g>
+
+  <g fill="#f7f3ea" stroke="#c9b394" stroke-width="3" stroke-linejoin="round">
+    <path d="M160 790 L 190 730 L 290 730 L 300 790 Z"/>
+    <path d="M330 790 L 360 730 L 460 730 L 470 790 Z"/>
+  </g>
+  <g fill="#0f5e6b" opacity="0.9">
+    <rect x="196" y="742" width="86" height="12" rx="6"/>
+    <rect x="366" y="742" width="86" height="12" rx="6"/>
+  </g>
+  <g fill="#6b4b3a">
+    <rect x="170" y="788" width="10" height="20" rx="3"/>
+    <rect x="286" y="788" width="10" height="20" rx="3"/>
+    <rect x="340" y="788" width="10" height="20" rx="3"/>
+    <rect x="456" y="788" width="10" height="20" rx="3"/>
+  </g>
+
+  <g fill="#f7f3ea" stroke="#c9b394" stroke-width="3">
+    <circle cx="560" cy="770" r="28"/>
+    <rect x="556" y="770" width="8" height="50" fill="#6b4b3a" stroke="none"/>
+  </g>
+  <g fill="#c2913f">
+    <circle cx="552" cy="762" r="6"/>
+    <circle cx="568" cy="758" r="5"/>
+  </g>
+
+  <g fill="#0f5e6b" opacity="0.55">
+    <path d="M1010 618 l 18 -10 l -4 12 Z"/>
+    <path d="M1070 640 l 14 -8 l -3 10 Z"/>
+  </g>
+  <g fill="none" stroke="#5a7d84" stroke-width="2" opacity="0.8">
+    <path d="M610 540 q 10 -10 20 0 q 10 -10 20 0"/>
+    <path d="M690 525 q 8 -8 16 0 q 8 -8 16 0"/>
+  </g>
+</svg>
