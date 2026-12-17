@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         {demoMode() ? (
           <p role="note" className="no-print fixed bottom-20 left-3 z-50 max-w-[17rem] border border-warn bg-paper px-3 py-2 text-xs leading-snug text-ink shadow-sm lg:bottom-3">
-            <strong className="font-semibold">Demonstration.</strong> Placeholder apartments and sample data that reset without notice. Do not enter real personal or payment details.
+            <strong className="font-semibold">Demonstration.</strong> Placeholder apartments and sample accounts, not a live booking site. Do not enter real personal or payment details.
           </p>
         ) : null}
       </body>
