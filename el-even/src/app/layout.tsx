@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-full flex-col">
         {children}
         {demoMode() ? (
-          <p role="note" className="no-print fixed bottom-20 left-3 z-50 max-w-[17rem] border border-brass bg-paper px-3 py-2 text-xs leading-snug text-ink shadow-sm lg:bottom-3">
+          <p role="note" className="no-print fixed bottom-20 left-3 z-50 max-w-[17rem] border border-brass bg-paper px-3 py-2 text-xs leading-snug text-ink shadow-sm lg:inset-x-0 lg:bottom-0 lg:max-w-none lg:border-x-0 lg:border-b-0 lg:py-1.5 lg:text-center">
             <strong className="font-semibold">Demonstration.</strong> Sample rooms, photographs and accounts<span className="hidden sm:inline">, not a live booking site. Do not enter real personal or payment details</span>.
           </p>
         ) : null}
