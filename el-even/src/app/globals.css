@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+/* Palette drawn from what the property actually shows: the travertine of the
+   Trevi photograph, the pines of the countryside image, and the red of the
+   El-Even mark (#CC0033), used only for actions and small accents. */
+@theme {
+  --color-paper: #fbf9f5;
+  --color-travertine: #f2ede4;
+  --color-stone: #dcd4c6;
+  --color-ink: #1e1c1a;
+  --color-muted: #625c54;
+  --color-night: #14120f;
+  --color-pine: #2c362c;
+  --color-rosso: #cc0033;
+  --color-rosso-deep: #a30029;
+  --color-ok: #2f6b45;
+  --color-warn: #8a5a00;
+
+  --font-display: var(--font-rufina), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif;
+
+  --ease-settle: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-rosso);
+  color: #fff;
+}
+
+/* One visible focus style everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-rosso);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.on-dark :focus-visible,
+.on-dark:focus-visible {
+  outline-color: #fff;
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 82rem;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.7rem 1.6rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+    cursor: pointer;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-rosso);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-rosso-deep);
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-ink:hover:not(:disabled) {
+    background: #000;
+  }
+  .btn-outline {
+    border-color: currentColor;
+    background: transparent;
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
+  }
+  .btn-light {
+    border-color: rgb(255 255 255 / 0.75);
+    color: #fff;
+  }
+  .btn-light:hover {
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.6875rem;
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .link:hover {
+    color: var(--color-rosso);
+  }
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 2.875rem;
+    border: 1px solid var(--color-stone);
+    background: #fff;
+    padding: 0.6rem 0.8rem;
+    font-size: 1rem;
+    color: var(--color-ink);
+    border-radius: 0;
+  }
+  .field:hover {
+    border-color: var(--color-muted);
+  }
+  .field:focus-visible {
+    outline-offset: 0;
+    border-color: var(--color-rosso);
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .rule {
+    border-top: 1px solid var(--color-stone);
+  }
+}
+
+/* Dialogs used by the gallery and the step-inside sequence. */
+dialog::backdrop {
+  background: rgb(10 9 8 / 0.92);
+}
+dialog.sheet {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-night);
+  color: #fff;
+  text-align: left; /* never inherit alignment from where the trigger sits */
+}
+
+/* Step inside: each frame pushes in slowly while it is on screen. */
+@keyframes push-in {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-settle);
+}
+.frame[data-active="true"] {
+  opacity: 1;
+}
+.frame[data-active="true"] .frame-media {
+  animation: push-in 7s linear forwards;
+}
+.frame[data-active="true"][data-final="true"] .frame-media {
+  animation: settle 4s var(--ease-settle) forwards;
+}
+.frame[data-paused="true"] .frame-media {
+  animation-play-state: paused;
+}
+.rise {
+  animation: rise 0.9s var(--ease-settle) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .frame {
+    transition-duration: 0.01s;
+  }
+  .frame .frame-media,
+  .rise {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01s !important;
+  }
+}
+
+/* Touch galleries: native horizontal scrolling with snap, no scroll hijacking. */
+.snap-row {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.snap-row::-webkit-scrollbar {
+  display: none;
+}
+.snap-row > * {
+  scroll-snap-align: start;
+  flex: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

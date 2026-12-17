@@ -110,6 +110,7 @@ exclude:
   - tools/
   - hotel/README.md
   - hotel/backend/
+  - el-even/
   - package.json
   - package-lock.json
   - vercel.json
