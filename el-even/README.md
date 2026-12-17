@@ -1,12 +1,12 @@
 # El-Even
 
-The website, booking engine, guest accounts and back office for El-Even (apartments in Rome, [el-even.com](https://el-even.com/)).
+The website, booking engine, guest accounts and back office for El-Even (one house in Rome, with all its rooms under one roof, [el-even.com](https://el-even.com/)).
 
 One Next.js application with three parts:
 
 | Part | Address | Who uses it |
 | --- | --- | --- |
-| Public site | `/`, `/apartments`, `/about`, `/location`, `/contact`, `/policies`, `/privacy`, `/book` | Anyone |
+| Public site | `/`, `/rooms`, `/about`, `/location`, `/contact`, `/policies`, `/privacy`, `/book` | Anyone |
 | Guest account | `/login`, `/register`, `/account` | Guests who booked: reservations, payment, requests, complaints |
 | Back office | `/staff` | Owner, manager, service staff, housekeeping |
 
@@ -51,22 +51,24 @@ For a real installation use `npm run setup` instead of the demo seed. It creates
 | Refund | yes | | | |
 | Requests and complaints | all | all | service queue only | housekeeping and faults only |
 | Housekeeping board | yes | yes | | yes |
-| Apartments: rates, closures, blocked dates | yes | | | |
+| Rooms: rates, closures, blocked dates | yes | | | |
 | Team, settings, activity log | yes | | | |
 
-Service staff see a guest's first name and apartment only. Housekeeping see no guest names, contacts or money. Every action is checked again on the server, so hiding a menu item is never the only protection. The matrix lives in `src/lib/permissions.ts`.
+Service staff see a guest's first name and room only. Housekeeping see no guest names, contacts or money. Every action is checked again on the server, so hiding a menu item is never the only protection. The matrix lives in `src/lib/permissions.ts`.
 
-## Changing the apartments
+## Changing the house and its rooms
 
-All guest-facing apartment content is in one file: `src/content/units.ts`. Property facts are in `src/content/property.ts`. Rates, capacity, minimum stay and closures are edited by the owner in the back office under **Apartments**.
+El-Even is one house at one address, and every room is inside it. The rooms are in one file, `src/content/units.ts` (each with its floor, so the drawing of the house on the home page can place it). The house itself is in `src/content/house.ts`: its address and map position, the story told on the home page (prologue, the door, the shared rooms, a day in the house) and the real places nearby shown on the map. Verified property facts are in `src/content/property.ts`. Rates, capacity, minimum stay and closures are edited by the owner in the back office under **Rooms & rates**.
 
-The three apartments in the file today (Casa Trevi, Casa Parioli, Attico Salaria) are **samples** (`verified: false`): invented names, details and addresses, illustrated with stock photographs from `public/photos/sample/` (sources in its `CREDITS.md`). They are hidden from the public site unless `DEMO_MODE=1` or `SHOW_PLACEHOLDER_UNITS=1`, and every page that shows them says they are samples. To publish a real apartment, fill in its entry from confirmed facts, add its photographs under `public/photos/`, and set `verified: true`.
+The four rooms in the file today (Il Giardino, Piano Nobile, La Loggia, L’Altana) and the house around them are **samples** (`verified: false`): invented names, details, story and street address, illustrated with stock photographs from `public/photos/sample/` (sources in its `CREDITS.md`). They are hidden from the public site unless `DEMO_MODE=1` or `SHOW_PLACEHOLDER_UNITS=1`, and every page that shows them says they are samples. To publish a real room, fill in its entry from confirmed facts, add its photographs under `public/photos/`, and set `verified: true`; do the same for the house in `house.ts`. Without a published house the home page falls back to the verified facts only.
 
-"Step inside" is art-directed per apartment in the same file: three stills (door, interior, view or strongest feature), each with its own crop focus and caption, and an optional short video.
+The map on `/location` is drawn with Leaflet on OpenStreetMap tiles. Old `/apartments` addresses redirect to `/rooms`.
+
+"Step inside" is art-directed per room in the same file: three stills (door, interior, view or strongest feature), each with its own crop focus and caption, and an optional short video.
 
 ## Booking
 
-Dates are chosen in a calendar that strikes out nights already taken for the apartment. A guest books with a name and an email: the guest account is opened automatically, they stay signed in on that device, and they are invited to choose a password afterwards (or can choose one while booking).
+Dates are chosen in a calendar that strikes out nights already taken for the room, and the total is shown as soon as the dates are chosen. On the last step the guest can say when they expect to arrive and what the occasion is; both reach the back office with the guest's note. A guest books with a name and an email: the guest account is opened automatically, they stay signed in on that device, and they are invited to choose a password afterwards (or can choose one while booking).
 
 ## Payments
 
@@ -95,9 +97,9 @@ The database is a Neon PostgreSQL database attached to the project through Verce
 
 ### Demonstration mode
 
-With `DEMO_MODE=1` the placeholder apartments are visible, the sample accounts above exist, every page carries a banner saying so, and search engines are told not to index the site. It is for showing the site around before launch.
+With `DEMO_MODE=1` the sample house and rooms are visible, the sample accounts above exist, every page carries a banner saying so, and search engines are told not to index the site. It is for showing the site around before launch.
 
-To go live: supply the real apartments, set the owner variables, remove `DEMO_MODE` and `SHOW_PLACEHOLDER_UNITS`, and redeploy. The seed step then switches the sample accounts off. Sample reservations made during the demonstration stay in the database until deleted, so starting the live site on a fresh database is cleaner.
+To go live: supply the real house and rooms, set the owner variables, remove `DEMO_MODE` and `SHOW_PLACEHOLDER_UNITS`, and redeploy. The seed step then switches the sample accounts off. Sample reservations made during the demonstration stay in the database until deleted, so starting the live site on a fresh database is cleaner.
 
 ## Checks
 
@@ -125,11 +127,11 @@ Both test commands need a local PostgreSQL server (defaults: databases `el_even_
 
 The owner's dashboard shows this list too (`launchBlockers` in `src/content/property.ts`).
 
-- **Inventory**: el-even.com lists no individual apartments yet. Names, sizes, beds, capacity, views and amenities are needed for each one.
-- **Photography**: the property's own photographs for the home page and for each apartment (door, interior, view or strongest feature, plus a gallery). Everything in `public/photos/sample/` is stock photography of other places.
+- **Inventory**: el-even.com lists no individual rooms yet. Names, floors, sizes, beds, capacity, views and amenities are needed for each one.
+- **Photography**: the property's own photographs for the house (street front, hall, shared rooms) and for each room (door, interior, view or strongest feature, plus a gallery). Everything in `public/photos/sample/` is stock photography of other places.
 - **Rates**: nightly rates, minimum stays, tourist tax and any cleaning fee.
 - **Payments**: a Stripe account for the operating company, with the webhook above.
-- **Addresses**: real guest-facing addresses. The addresses and map pins shown now are samples.
+- **The house**: its real guest-facing address and its own story. The address, the map pin and the story told on the home page are samples.
 - **Policies**: cancellation terms, check-in and check-out times, house rules.
 - **Legal**: VAT number, CIN codes, and a review of the privacy notice now that the site holds guest accounts and reservations.
 - **Email**: a sending domain so confirmations and password resets are delivered.
@@ -139,7 +141,7 @@ The owner's dashboard shows this list too (`launchBlockers` in `src/content/prop
 ## Layout
 
 ```
-src/content/     apartments and property facts (edit here)
+src/content/     the house, its rooms and property facts (edit here)
 src/app/(site)/  public pages, booking, guest account
 src/app/staff/   back office
 src/actions/     server actions (each one checks the caller's role)

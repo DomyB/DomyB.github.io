@@ -166,7 +166,7 @@ export async function updateHousekeeping(_: FormState, form: FormData): Promise<
     .set({ housekeeping: status, housekeepingNote: text(form, "note", 300) || null, housekeepingAt: Date.now(), housekeepingBy: user.name })
     .where(eq(units.id, unitId))
     .returning({ id: units.id });
-  if (!updated.length) return { error: "Apartment not found." };
+  if (!updated.length) return { error: "Room not found." };
   await logActivity(actor(user), `housekeeping.${status}`, "unit", unitId);
   revalidatePath("/staff/housekeeping");
   return { ok: "Saved." };
@@ -178,7 +178,7 @@ export async function reportIssue(_: FormState, form: FormData): Promise<FormSta
   const details = text(form, "details", 2000);
   if (details.length < 5) return { error: "Describe the problem." };
   const [unit] = await db.select().from(units).where(eq(units.id, unitId)).limit(1);
-  if (!unit) return { error: "Apartment not found." };
+  if (!unit) return { error: "Room not found." };
   const ticket = await createTicket({
     kind: "service",
     department: "maintenance",
@@ -196,7 +196,7 @@ export async function reportIssue(_: FormState, form: FormData): Promise<FormSta
   return { ok: `Reported as #${ticket.number}.` };
 }
 
-/* ------------------------------------------------------- Apartments, rates */
+/* ------------------------------------------------------------ Rooms, rates */
 
 export async function updateUnit(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireStaff("units");
@@ -209,7 +209,7 @@ export async function updateUnit(_: FormState, form: FormData): Promise<FormStat
   if (minNights < 1 || minNights > 30) return { error: "Minimum stay must be between 1 and 30 nights." };
   if (maxGuests < 1 || maxGuests > 20) return { error: "Guests must be between 1 and 20." };
   const bookable = form.get("bookable") === "on";
-  if (bookable && !rate) return { error: "Set a nightly rate before opening the apartment for booking." };
+  if (bookable && !rate) return { error: "Set a nightly rate before opening the room for booking." };
   await db.update(units).set({ nightlyRateCents: rate, minNights, maxGuests, bookable }).where(eq(units.id, unitId));
   await logActivity(actor(user), "unit.updated", "unit", unitId, `rate ${rateText || "none"}, min ${minNights}, guests ${maxGuests}, ${bookable ? "bookable" : "closed"}`);
   revalidatePath("/", "layout");

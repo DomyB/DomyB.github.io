@@ -9,7 +9,7 @@ export type StepFrame = { src: string; alt: string; caption: string; focus?: str
 const FRAME_MS = 5600;
 
 /** "Step inside": the door opens, a few steps in, and the sequence settles on the
-    apartment's real view or defining feature. Stills get a slow push-in and a
+    room's real view or defining feature. Stills get a slow push-in and a
     crossfade; real footage plays first when a unit has it. Nothing here is
     required to see the room or to book: it opens only on request, closes with
     Escape, can be stepped through by keyboard, and becomes a plain manual
@@ -132,7 +132,7 @@ export function StepInside({
                   </button>
                 ) : null}
                 <form method="dialog">
-                  <button className="grid size-11 place-items-center border border-white/70 hover:bg-white hover:text-ink" aria-label="Close and return to the apartment page" autoFocus>
+                  <button className="grid size-11 place-items-center border border-white/70 hover:bg-white hover:text-ink" aria-label="Close and return to the room page" autoFocus>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                       <path d="M5 5l14 14M19 5L5 19" />
                     </svg>
@@ -167,7 +167,7 @@ export function StepInside({
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
                   </button>
                   <Link href={bookHref} className="btn btn-primary ml-2">
-                    Book this apartment
+                    Book this room
                   </Link>
                 </div>
               </div>

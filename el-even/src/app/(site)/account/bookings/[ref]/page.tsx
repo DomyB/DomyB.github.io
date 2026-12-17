@@ -8,7 +8,10 @@ import { ChoosePassword } from "@/components/choose-password";
 import { BookingBadge, liveStatus, PAYMENT_CHOICE_LABELS, PAYMENT_METHOD_LABELS, TicketBadge } from "@/components/badges";
 import { db } from "@/db";
 import { tickets, users } from "@/db/schema";
+import { publicHouse } from "@/content/house";
 import { property } from "@/content/property";
+import { findUnit, placeholdersVisible } from "@/content/units";
+import { Photo } from "@/components/photo";
 import { requireGuest } from "@/lib/auth";
 import { getBookingByRef } from "@/lib/bookings";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/dates";
@@ -53,6 +56,29 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const mine = related.filter((t) => t.userId === user.id);
   const [account] = await db.select({ passwordSet: users.passwordSet }).from(users).where(eq(users.id, user.id)).limit(1);
 
+  const cover = (() => {
+    const content = findUnit(b.unitId);
+    return content && (content.verified || placeholdersVisible()) ? content.images[content.cover] : null;
+  })();
+  const house = publicHouse();
+  const day = (d: string) => d.replaceAll("-", "");
+  // An all-day calendar entry from the arrival date to the departure date.
+  const calendarFile = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//El-Even//Stay//EN",
+    "BEGIN:VEVENT",
+    `UID:${b.ref}@el-even`,
+    `DTSTAMP:${day(b.checkIn)}T000000Z`,
+    `DTSTART;VALUE=DATE:${day(b.checkIn)}`,
+    `DTEND;VALUE=DATE:${day(b.checkOut)}`,
+    `SUMMARY:${property.name}: ${unitName}`,
+    `DESCRIPTION:Reservation ${b.ref}`,
+    ...(house ? [`LOCATION:${house.address.street}\\, ${house.address.postcode} ${house.address.city}`] : []),
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
   const banner =
     status === "confirmed" && sp.checkout === "success"
       ? { tone: "ok", text: "Payment received. Your stay is confirmed and a confirmation email is on its way." }
@@ -71,14 +97,30 @@ export default async function BookingPage({ params, searchParams }: Props) {
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/account" className="hover:underline">My stay</Link> / <span aria-current="page">{b.ref}</span>
       </nav>
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="display text-4xl sm:text-6xl">{unitName}</h1>
-          <p className="mt-2 text-lg text-muted">
+      {/* The reservation, set like a card to keep. */}
+      <div className="mt-6 grid overflow-hidden border border-stone bg-white/70 shadow-[0_40px_80px_-55px_rgb(0_0_0/0.45)] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        {cover ? (
+          <div className="relative min-h-[13rem] overflow-hidden md:min-h-[20rem]">
+            <Photo image={cover} sizes="(min-width: 768px) 36vw, 92vw" preload className="absolute inset-0 h-full w-full object-cover" />
+          </div>
+        ) : null}
+        <div className="p-6 sm:p-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="eyebrow text-brass">Reservation {b.ref}</p>
+            <BookingBadge status={status} />
+          </div>
+          <h1 className="display mt-5 text-5xl sm:text-7xl">{unitName}</h1>
+          <p className="mt-3 text-lg text-muted">
             {formatDate(b.checkIn, "weekday")} to {formatDate(b.checkOut, "weekday")} · {b.nights} {b.nights === 1 ? "night" : "nights"}
           </p>
+          {status === "pending" || status === "confirmed" ? (
+            <p className="mt-7">
+              <a href={`data:text/calendar;charset=utf-8,${encodeURIComponent(calendarFile)}`} download={`el-even-${b.ref}.ics`} className="link-draw eyebrow">
+                Add to your calendar
+              </a>
+            </p>
+          ) : null}
         </div>
-        <BookingBadge status={status} />
       </div>
 
       {banner ? (

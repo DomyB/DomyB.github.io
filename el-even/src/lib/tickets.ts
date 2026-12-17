@@ -47,7 +47,7 @@ export async function setTicketStatus(ticketId: string, status: TicketStatus): P
 
 /** What a guest in house can ask for, and which team receives it. */
 export const SERVICE_CATEGORIES: { value: string; label: string; department: Department; hint: string }[] = [
-  { value: "service", label: "Food, drink or a delivery to the apartment", department: "service", hint: "Tell us what you would like and when." },
+  { value: "service", label: "Food, drink or a delivery to the room", department: "service", hint: "Tell us what you would like and when." },
   { value: "housekeeping", label: "Housekeeping, linen or towels", department: "housekeeping", hint: "For example fresh towels or a tidy-up." },
   { value: "maintenance", label: "Something needs fixing", department: "maintenance", hint: "Describe what is not working and where." },
   { value: "front_desk", label: "Anything else", department: "front_desk", hint: "Transfers, late arrival, questions about your stay." },

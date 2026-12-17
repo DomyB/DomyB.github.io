@@ -20,7 +20,7 @@ export default async function NewReservationPage() {
         {bookable.length ? (
           <ActionForm action={createStaffBooking} className="grid gap-4">
             <div>
-              <label className="label" htmlFor="unit">Apartment</label>
+              <label className="label" htmlFor="unit">Room</label>
               <select id="unit" name="unit" className="field" required>
                 {bookable.map((u) => <option key={u.id} value={u.id}>{u.name} · {formatMoney(u.nightlyRateCents!)} per night · up to {u.maxGuests}</option>)}
               </select>
@@ -39,7 +39,7 @@ export default async function NewReservationPage() {
             <div><SubmitButton pendingLabel="Checking availability…">Create confirmed reservation</SubmitButton></div>
           </ActionForm>
         ) : (
-          <p>No apartment is open for booking yet. An owner sets rates in <Link className="link" href="/staff/units">Apartments & rates</Link>.</p>
+          <p>No room is open for booking yet. An owner sets rates in <Link className="link" href="/staff/units">Rooms & rates</Link>.</p>
         )}
       </Panel>
     </>

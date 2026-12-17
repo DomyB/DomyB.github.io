@@ -37,10 +37,10 @@ export function quoteStay(unit: QuotableUnit, stay: StayInput, today: string): Q
     return fail("guests", "At least one adult is needed for a booking.");
   }
   if (stay.adults + stay.children > unit.maxGuests) {
-    return fail("guests", `This apartment sleeps up to ${unit.maxGuests} ${unit.maxGuests === 1 ? "guest" : "guests"}.`);
+    return fail("guests", `This room sleeps up to ${unit.maxGuests} ${unit.maxGuests === 1 ? "guest" : "guests"}.`);
   }
   if (!unit.bookable || unit.nightlyRateCents == null || unit.nightlyRateCents <= 0) {
-    return fail("not_bookable", "This apartment cannot be booked online yet. Please contact us.");
+    return fail("not_bookable", "This room cannot be booked online yet. Please contact us.");
   }
   if (nights < unit.minNights) return fail("min_nights", `The minimum stay here is ${unit.minNights} nights.`);
 

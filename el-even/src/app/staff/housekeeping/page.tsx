@@ -16,7 +16,7 @@ export default async function HousekeepingPage() {
   const tomorrow = addDays(today, 1);
   const [all, active] = await Promise.all([
     db.select().from(units).orderBy(units.name),
-    // Only what housekeeping needs: which apartment, which dates, how many people. No names, contacts or money.
+    // Only what housekeeping needs: which room, which dates, how many people. No names, contacts or money.
     db
       .select({ unitId: bookings.unitId, checkIn: bookings.checkIn, checkOut: bookings.checkOut, guests: bookings.adults, children: bookings.children, status: bookings.status })
       .from(bookings)
@@ -25,7 +25,7 @@ export default async function HousekeepingPage() {
 
   return (
     <>
-      <StaffTitle title="Housekeeping" lead={`${formatDate(today, "weekday")}. Update each apartment as you go.`} />
+      <StaffTitle title="Housekeeping" lead={`${formatDate(today, "weekday")}. Update each room as you go.`} />
       <div className="grid gap-5 lg:grid-cols-2">
         {all.map((u) => {
           const mine = active.filter((b) => b.unitId === u.id);

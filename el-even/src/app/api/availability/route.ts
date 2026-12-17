@@ -7,7 +7,7 @@ import { todayInRome } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
-/** Nights that cannot be booked for one apartment, as [first night, morning after the last night]
+/** Nights that cannot be booked for one room, as [first night, morning after the last night]
     pairs. Dates only: nothing about who booked. The booking itself is always checked again on the server. */
 export async function GET(request: Request) {
   const slug = new URL(request.url).searchParams.get("unit") ?? "";

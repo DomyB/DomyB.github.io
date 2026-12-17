@@ -38,7 +38,7 @@ export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 const WRITE_LOCK = 1107;
 
 /** Runs the steps as one transaction, one caller at a time across every server
-    instance. Each step that decides and then writes (is the apartment free? then
+    instance. Each step that decides and then writes (is the room free? then
     book it; has this payment been applied? then apply it) goes through here, so
     two simultaneous requests can never both pass the check. The lock is released
     when the transaction ends. Do not start another write transaction inside one. */

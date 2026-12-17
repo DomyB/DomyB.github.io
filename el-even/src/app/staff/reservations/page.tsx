@@ -65,7 +65,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
             <table className="w-full min-w-[46rem] text-left">
               <thead>
                 <tr className="border-b border-ink">
-                  {["Guest", "Apartment", "Stay", "Total", "Status", "Ref"].map((h) => <th key={h} scope="col" className="eyebrow py-2 pr-4 text-muted">{h}</th>)}
+                  {["Guest", "Room", "Stay", "Total", "Status", "Ref"].map((h) => <th key={h} scope="col" className="eyebrow py-2 pr-4 text-muted">{h}</th>)}
                 </tr>
               </thead>
               <tbody>

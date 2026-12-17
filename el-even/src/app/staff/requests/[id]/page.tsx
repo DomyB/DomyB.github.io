@@ -94,7 +94,7 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ id
           </Panel>
           <Panel title="Details">
             <dl className="divide-y divide-stone">
-              {row.unitName ? <div className="flex justify-between gap-4 py-2"><dt className="text-muted">Apartment</dt><dd>{row.unitName}</dd></div> : null}
+              {row.unitName ? <div className="flex justify-between gap-4 py-2"><dt className="text-muted">Room</dt><dd>{row.unitName}</dd></div> : null}
               <div className="flex justify-between gap-4 py-2"><dt className="text-muted">From</dt><dd>{full ? t.contactName : t.contactName.split(" ")[0]}</dd></div>
               {full && t.contactEmail ? <div className="flex justify-between gap-4 py-2"><dt className="text-muted">Email</dt><dd><a className="link break-all" href={`mailto:${t.contactEmail}`}>{t.contactEmail}</a></dd></div> : null}
               {full && row.bookingRef ? <div className="flex justify-between gap-4 py-2"><dt className="text-muted">Booking</dt><dd><Link className="link" href={`/staff/reservations/${row.bookingRef}`}>{row.bookingRef}</Link></dd></div> : null}

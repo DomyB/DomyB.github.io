@@ -1,10 +1,12 @@
 /* =============================================================================
    Property facts. Single source of truth for everything guest-facing.
 
-   Every value here was read from https://el-even.com/ on 17 Dec 2026 (the
-   `source` of each fact is noted). Anything the reference site does not state
-   is `null` and listed in `launchBlockers`; pages hide or flag null facts
-   instead of inventing them.
+   Values here were read from https://el-even.com/ on 17 Dec 2026 (the
+   `source` of each fact is noted), with one correction from the owner on the
+   same day: El-Even is a single house in Rome and its rooms are all inside it,
+   so where the reference site says "apartments" this site says "rooms".
+   Anything not stated is `null` and listed in `launchBlockers`; pages hide or
+   flag null facts instead of inventing them.
    ============================================================================= */
 
 export const property = {
@@ -21,21 +23,21 @@ export const property = {
     pendingTranslation: ["it"],
   },
 
-  /** Source: el-even.com home page, paraphrased closely. */
+  /** Source: el-even.com home page, paraphrased closely; "one house" from the owner. */
   introduction: [
-    "Unique, cosy and stylish apartments, set in Rome’s most exclusive areas, and the warmth of Italian hospitality from the moment you arrive.",
-    "A dedicated team looks after each stay, whether it is a romantic escape or a family holiday, with the personal service that makes an apartment feel like home.",
+    "One house in Rome, and a handful of rooms inside it: unique, cosy and stylish, with the warmth of Italian hospitality from the moment you arrive.",
+    "A dedicated team looks after each stay, whether it is a romantic escape or a family holiday, with the personal service that makes a room feel like home.",
   ],
 
   /** Only claims the property makes about itself. Source: el-even.com home page. */
   highlights: [
     {
-      title: "Apartments, not rooms",
-      body: "Each apartment is one of a kind: unique, cosy and stylish, in the property’s own words.",
+      title: "One house, not a hotel",
+      body: "Every room is under the same roof and each is one of a kind: unique, cosy and stylish, in the property’s own words.",
     },
     {
-      title: "Rome’s most exclusive areas",
-      body: "The collection is located in the neighbourhoods the property describes as Rome’s most exclusive.",
+      title: "One of Rome’s most exclusive areas",
+      body: "The house stands in the part of the city the property describes as among Rome’s most exclusive.",
     },
     {
       title: "A dedicated team",
@@ -74,11 +76,11 @@ export const property = {
   },
 
   /** Guest-facing addresses. The registered office above is a company address,
-      not confirmed as a place guests arrive at, so no map is shown yet. */
+      not confirmed as the house guests arrive at. The address shown on the
+      site while it is a demonstration is the sample in content/house.ts. */
   location: {
-    apartmentAddresses: null as string[] | null,
+    houseAddress: null as string | null,
     villaAddress: null as string | null,
-    mapUrl: null as string | null,
   },
 
   officialSite: "https://el-even.com/",
@@ -88,20 +90,24 @@ export const property = {
     to the owner and listed in the README; never shown to guests as facts. */
 export const launchBlockers: { area: string; needed: string }[] = [
   {
-    area: "Inventory",
+    area: "Rooms",
     needed:
-      "The real list of apartments: names, descriptions, size, beds, capacity, view, amenities. el-even.com lists none; the three apartments in the catalogue (Casa Trevi, Casa Parioli, Attico Salaria) are invented samples.",
+      "The real list of rooms: names, descriptions, size, beds, capacity, view, floor, amenities. The four rooms in the catalogue (Il Giardino, Piano Nobile, La Loggia, L’Altana) are invented samples.",
+  },
+  {
+    area: "The house",
+    needed:
+      "The real address of the house and its map position, what the house is like, its shared rooms and its story. Everything in content/house.ts, including the address on Viale Parioli, is a sample.",
   },
   {
     area: "Photography",
     needed:
-      "The property's own doorway, interior and view photographs (and ideally walk-in footage) for every apartment, plus a home page image. Everything in public/photos/sample is stock photography that shows other places.",
+      "The property's own photographs of the house, its door, each room and its view (and ideally walk-in footage). Everything in public/photos/sample is stock photography that shows other places.",
   },
-  { area: "Rates", needed: "Nightly rates, minimum stays and any seasonal pricing, entered by the owner in Staff → Apartments & rates." },
+  { area: "Rates", needed: "Nightly rates, minimum stays and any seasonal pricing, entered by the owner in Staff → Rooms & rates." },
   { area: "Payments", needed: "A Stripe account for the operating company, with the payment methods to offer switched on, and its keys in the environment." },
-  { area: "Addresses", needed: "Real guest-facing addresses and arrival instructions for each apartment. The addresses and map pins shown now are samples." },
   { area: "Policies", needed: "Check-in and check-out times, cancellation terms, house rules, city tourist tax handling. Times are set in Staff → Settings; the rest needs written policy text." },
-  { area: "Legal", needed: "VAT number, CIN code(s), and a privacy policy reviewed for bookings, accounts and payments. Guest registration with the police portal (Alloggiati Web) stays a manual process." },
+  { area: "Legal", needed: "VAT number, CIN code, and a privacy policy reviewed for bookings, accounts and payments. Guest registration with the police portal (Alloggiati Web) stays a manual process." },
   { area: "Email", needed: "An email provider key so confirmations, password resets and staff alerts are delivered." },
   { area: "Phone", needed: "A telephone or WhatsApp number, if the property wants to publish one. The reference site gives email only." },
 ];

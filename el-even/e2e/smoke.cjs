@@ -42,7 +42,7 @@ async function webhook(payload, { sign = true } = {}) {
   const ctx = async (opts = {}) => {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
     c.on("page", (p) => {
-      p.on("console", (m) => m.type() === "error" && !/favicon|404|401/.test(m.text()) && consoleErrors.push(`${p.url()} ${m.text()}`));
+      p.on("console", (m) => m.type() === "error" && !/favicon|404|401|tile\.openstreetmap/.test(m.text() + (m.location()?.url ?? "")) && consoleErrors.push(`${p.url()} ${m.text()}`));
       p.on("pageerror", (e) => consoleErrors.push(`${p.url()} ${e.message}`));
     });
     return c;
@@ -52,26 +52,42 @@ async function webhook(payload, { sign = true } = {}) {
   console.log("\nPublic site");
   const pub = await ctx();
   const page = await pub.newPage();
-  for (const path of ["/", "/apartments", "/apartments/apartment-a", "/apartments/apartment-b", "/apartments/apartment-c", "/about", "/location", "/contact", "/policies", "/privacy", "/book", "/login", "/register", "/forgot-password"]) {
+  for (const path of ["/", "/rooms", "/rooms/il-giardino", "/rooms/la-loggia", "/rooms/piano-nobile", "/about", "/location", "/contact", "/policies", "/privacy", "/book", "/login", "/register", "/forgot-password"]) {
     const res = await page.goto(BASE + path);
     const h1 = await page.locator("h1").count();
     check(`${path} loads with one main heading`, res.status() === 200 && h1 === 1, `status ${res.status()}, h1 ${h1}`);
   }
-  check("unknown apartment gives 404", (await page.goto(`${BASE}/apartments/penthouse`)).status() === 404);
+  check("unknown room gives 404", (await page.goto(`${BASE}/rooms/penthouse`)).status() === 404);
   check("account requires sign-in", (await page.goto(`${BASE}/account`), page.url().includes("/login?next=")));
   check("back office requires sign-in", (await page.goto(`${BASE}/staff/reservations`), page.url().includes("/login")));
   check("robots.txt and sitemap.xml are served", (await page.goto(`${BASE}/robots.txt`)).status() === 200 && (await page.goto(`${BASE}/sitemap.xml`)).status() === 200);
 
   await page.goto(BASE);
-  check("home: headline, nav and Book are present", (await page.getByRole("heading", { level: 1, name: "Unusual hospitality in Rome" }).isVisible()) && (await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Apartments" }).isVisible()) && (await page.getByRole("banner").getByRole("link", { name: "Book", exact: true }).isVisible()));
-  check("home: sample content is labelled as such", (await body(page)).includes("Sample content") && (await body(page)).includes("do not describe real units"));
+  check("home: headline, nav and Book are present", (await page.getByRole("heading", { level: 1, name: "Unusual hospitality in Rome" }).isVisible()) && (await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Rooms" }).isVisible()) && (await page.getByRole("banner").getByRole("link", { name: "Book", exact: true }).isVisible()));
+  check("home: sample content is labelled as such", (await body(page)).includes("Sample content") && (await body(page)).includes("samples for demonstration"));
   check("home: availability can be checked from the first screen", await page.getByRole("button", { name: "Check availability" }).first().isVisible());
 
+  /* ------------------------------------------------- One house, one address */
+  console.log("\nThe house");
+  check("home: the story is told in chapters", (await page.locator("#the-door, #the-house, #the-rooms, #a-day, #the-streets, #next-chapter").count()) === 6 && (await page.locator("#the-door h2").innerText()).replace(/\s+/g, " ").includes("Every stay begins with a key"));
+  await page.getByRole("tab", { name: /La Loggia/ }).click();
+  check("home: choosing a floor of the house shows its room", (await page.getByRole("tabpanel").innerText()).includes("stone bath") && (await page.getByRole("tabpanel").getByRole("link", { name: "See the room" }).getAttribute("href")) === "/rooms/la-loggia");
+  await page.getByRole("tab", { name: /La Loggia/ }).press("ArrowRight");
+  check("home: the rooms can be stepped through from the keyboard", (await page.getByRole("tab", { name: /Altana/ }).getAttribute("aria-selected")) === "true");
+  await page.goto(`${BASE}/apartments`);
+  check("old apartment addresses lead to the rooms", page.url().endsWith("/rooms"));
+  check("rooms: all four are listed floor by floor and compared", (await page.getByRole("heading", { level: 2 }).allInnerTexts()).slice(0, 4).join("|") === "Il Giardino|Piano Nobile|La Loggia|L’Altana" && (await page.getByRole("table").getByRole("row").count()) === 5);
+  await page.goto(`${BASE}/location`);
+  await page.locator(".leaflet-container").waitFor({ timeout: 15000 });
+  await page.getByRole("button", { name: /Villa Borghese/ }).click();
+  check("location: one house on the map, and places nearby can be chosen", (await page.locator(".leaflet-container .map-pin-house").count()) === 1 && (await page.getByRole("button", { name: /Villa Borghese/ }).getAttribute("aria-pressed")) === "true" && (await body(page)).includes("Viale Parioli, 00197 Roma"));
+  check("location: the single address is labelled as a sample", (await body(page)).includes("This address is a sample"));
+
   /* ------------------------------------------------ Room page + step inside */
-  console.log("\nApartment page, gallery, Step inside");
-  await page.goto(`${BASE}/apartments/apartment-a`);
-  check("name, rate, Book and Step inside are visible at once", (await page.getByRole("heading", { level: 1, name: "Casa Trevi" }).isVisible()) && (await page.getByRole("link", { name: "Book this apartment" }).first().isVisible()) && (await page.getByRole("button", { name: "Step inside" }).isVisible()) && (await body(page)).includes("€220"));
-  const dialog = page.getByRole("dialog", { name: "Step inside Casa Trevi" });
+  console.log("\nRoom page, gallery, Step inside");
+  await page.goto(`${BASE}/rooms/il-giardino`);
+  check("name, rate, Book and Step inside are visible at once", (await page.getByRole("heading", { level: 1, name: "Il Giardino" }).isVisible()) && (await page.getByRole("link", { name: "Book this room" }).first().isVisible()) && (await page.getByRole("button", { name: "Step inside" }).isVisible()) && (await body(page)).includes("€220"));
+  const dialog = page.getByRole("dialog", { name: "Step inside Il Giardino" });
   check("Step inside is closed until asked for, and loads no frames", !(await dialog.isVisible()) && (await dialog.locator("img").count()) === 0);
   await page.getByRole("button", { name: "Step inside" }).click();
   check("Step inside opens on the doorway", (await dialog.isVisible()) && (await dialog.innerText()).includes("1 of 3"));
@@ -81,15 +97,15 @@ async function webhook(payload, { sign = true } = {}) {
   await page.waitForTimeout(6400);
   check("sequence advances on its own", (await dialog.innerText()).includes("2 of 3"));
   await dialog.getByRole("button", { name: /Skip to the/ }).click();
-  check("skip jumps to the final frame, with name and booking action in reach", (await dialog.innerText()).includes("3 of 3") && (await dialog.getByRole("link", { name: "Book this apartment" }).isVisible()) && !(await dialog.getByRole("button", { name: /Skip/ }).isVisible()));
+  check("skip jumps to the final frame, with name and booking action in reach", (await dialog.innerText()).includes("3 of 3") && (await dialog.getByRole("link", { name: "Book this room" }).isVisible()) && !(await dialog.getByRole("button", { name: /Skip/ }).isVisible()));
   await page.keyboard.press("Escape");
   check("Escape closes and returns focus to the button", !(await dialog.isVisible()) && (await page.evaluate(() => document.activeElement?.textContent?.includes("Step inside"))));
 
   const calm = await ctx({ reducedMotion: "reduce" });
   const calmPage = await calm.newPage();
-  await calmPage.goto(`${BASE}/apartments/apartment-a`);
+  await calmPage.goto(`${BASE}/rooms/il-giardino`);
   await calmPage.getByRole("button", { name: "Step inside" }).click();
-  const calmDialog = calmPage.getByRole("dialog", { name: "Step inside Casa Trevi" });
+  const calmDialog = calmPage.getByRole("dialog", { name: "Step inside Il Giardino" });
   await calmPage.waitForTimeout(6400);
   check("reduced motion: no autoplay, no push-in, manual steps only", (await calmDialog.innerText()).includes("1 of 3") && (await calmDialog.getByRole("button", { name: "Pause" }).count()) === 0 && (await calmDialog.locator(".frame-media").first().evaluate((el) => getComputedStyle(el).animationName)) === "none");
   await calmDialog.getByRole("button", { name: "Next step" }).click();
@@ -108,7 +124,7 @@ async function webhook(payload, { sign = true } = {}) {
 
   /* ------------------------------------------------------------- Booking */
   console.log("\nBooking and payment");
-  await page.goto(`${BASE}/apartments/apartment-a`);
+  await page.goto(`${BASE}/rooms/il-giardino`);
   const form = page.locator("#book");
   await form.getByRole("button", { name: /Dates/ }).click();
   const calendar = form.getByRole("dialog", { name: "Choose your dates" });
@@ -122,17 +138,21 @@ async function webhook(payload, { sign = true } = {}) {
   check("the calendar closes with both dates chosen", !(await calendar.isVisible()) && (await form.locator('input[name="in"]').inputValue()) === IN && (await form.locator('input[name="out"]').inputValue()) === OUT);
   await Promise.all([page.waitForURL(/\/book\?/), page.getByRole("button", { name: "Check availability" }).click()]);
   const u = new URL(page.url());
-  check("apartment, dates and guests carry into booking", u.searchParams.get("unit") === "apartment-a" && u.searchParams.get("in") === IN && u.searchParams.get("out") === OUT && u.searchParams.get("adults") === "2");
+  check("room, dates and guests carry into booking", u.searchParams.get("unit") === "il-giardino" && u.searchParams.get("in") === IN && u.searchParams.get("out") === OUT && u.searchParams.get("adults") === "2");
   check("total is shown before any details are asked", (await body(page)).includes("€660") && (await page.getByRole("heading", { name: "Your details" }).isVisible()));
   await page.getByLabel("Full name").fill("Giulia Prova");
   await page.getByLabel("Email").fill("giulia@example.test");
   await page.getByText("Choose a password now (optional)").click();
   await page.getByLabel("Choose a password").fill("short");
+  await page.getByText("15:00 – 18:00").click();
+  await page.getByText("Anniversary", { exact: true }).click();
+  await page.getByLabel("Anything else we should know").fill("A cot, please.");
   await page.getByLabel(/privacy notice/).check();
   check("online payment is offered and preselected", await page.getByRole("radio", { name: /Pay securely online now/ }).isChecked());
   await page.getByLabel("Choose a password").fill("a-long-guest-password");
   await Promise.all([page.waitForURL(/\/account\/bookings\/EE-/, { timeout: 60000 }), page.getByRole("button", { name: "Continue" }).click()]);
   const ref1 = new URL(page.url()).pathname.split("/").pop();
+  check("the reservation can be added to a calendar", ((await page.getByRole("link", { name: "Add to your calendar" }).getAttribute("href")) ?? "").startsWith("data:text/calendar") );
   check("booking is created and held; unavailable payment page degrades gracefully", page.url().includes("checkout=unavailable") && (await body(page)).includes("Awaiting confirmation") && (await page.getByRole("button", { name: /Pay €660 now/ }).isVisible()), page.url());
   const row1 = (await db.query("select id from bookings where ref = $1", [ref1])).rows[0];
 
@@ -146,10 +166,10 @@ async function webhook(payload, { sign = true } = {}) {
 
   const g2 = await ctx();
   const p2 = await g2.newPage();
-  await p2.goto(`${BASE}/book?${stayQuery("apartment-a")}`);
-  check("the same nights cannot be booked twice", (await body(p2)).includes("Casa Trevi is not available for those dates") && (await body(p2)).includes("Not available for these dates"));
-  await p2.goto(`${BASE}/book?unit=apartment-a&in=${OUT}&out=${iso(45)}&adults=9&children=0`);
-  check("capacity is enforced", (await body(p2)).includes("sleeps up to 4"));
+  await p2.goto(`${BASE}/book?${stayQuery("il-giardino")}`);
+  check("the same nights cannot be booked twice", (await body(p2)).includes("Il Giardino is not available for those dates") && (await body(p2)).includes("Not available for these dates"));
+  await p2.goto(`${BASE}/book?unit=il-giardino&in=${OUT}&out=${iso(45)}&adults=9&children=0`);
+  check("capacity is enforced", (await body(p2)).includes("sleeps up to 2"));
 
   /* -------------------------------------------------------------- Owner */
   console.log("\nOwner");
@@ -169,11 +189,11 @@ async function webhook(payload, { sign = true } = {}) {
   await owner.goto(`${BASE}/policies`);
   check("stay information shows the owner's check-in time and payment methods", (await body(owner)).includes("From 15:00") && (await body(owner)).includes("Bank transfer"));
   await owner.goto(`${BASE}/staff/units`);
-  const unitC = owner.locator("section", { has: owner.getByRole("heading", { name: "Attico Salaria" }) });
+  const unitC = owner.locator("section", { has: owner.getByRole("heading", { name: "Piano Nobile" }) });
   await unitC.getByLabel("Per night (€)").fill("250");
   await unitC.getByRole("button", { name: "Save" }).click();
   await unitC.getByText("Saved.").waitFor();
-  await owner.goto(`${BASE}/apartments`);
+  await owner.goto(`${BASE}/rooms`);
   check("owner's rate change shows on the public site", (await body(owner)).includes("€250"));
   await owner.goto(`${BASE}/staff/team`);
   await owner.getByLabel("Name", { exact: true }).fill("Nuova Addetta");
@@ -189,7 +209,7 @@ async function webhook(payload, { sign = true } = {}) {
   check("owner cannot remove their own owner access", await self.getByText(/cannot remove your own owner access/).isVisible().catch(() => false) || (await self.getByText(/cannot remove your own/).waitFor({ timeout: 5000 }).then(() => true).catch(() => false)));
 
   /* -------------------------------------------- Second guest, bank transfer */
-  await p2.goto(`${BASE}/book?${stayQuery("apartment-b")}`);
+  await p2.goto(`${BASE}/book?${stayQuery("la-loggia")}`);
   await p2.getByLabel("Full name").fill("Henrik Test");
   await p2.getByLabel("Email").fill("henrik@example.test");
   await p2.getByRole("radio", { name: /Bank transfer/ }).check();
@@ -219,6 +239,7 @@ async function webhook(payload, { sign = true } = {}) {
   check("recording the transfer confirms the booking", (await body(mgr)).includes("Confirmed") && (await body(mgr)).includes("Bank transfer"));
   check("manager has no refund controls", !(await body(mgr)).includes("Record a refund"));
   await mgr.goto(`${BASE}/staff/reservations/${ref1}`);
+  check("the guest's arrival time, occasion and note reach the back office", (await body(mgr)).includes("Expected arrival: 15:00 to 18:00.") && (await body(mgr)).includes("Occasion: Anniversary.") && (await body(mgr)).includes("A cot, please."));
   check("online payment is shown on the reservation", (await body(mgr)).includes("Online (Stripe)") && (await body(mgr)).includes("card"));
   await mgr.getByRole("button", { name: "Check in" }).click();
   await mgr.getByText("In house", { exact: true }).waitFor();
@@ -287,8 +308,8 @@ async function webhook(payload, { sign = true } = {}) {
   const cln = await clnCtx.newPage();
   await login(cln, "housekeeping@example.test");
   t = await body(cln);
-  check("housekeeping staff land on the board with no guest names, contacts or money", cln.url().endsWith("/staff/housekeeping") && t.includes("Casa Trevi") && !t.includes("Giulia") && !t.includes("Henrik") && !t.includes("€"));
-  const cardB = cln.locator("section", { has: cln.getByRole("heading", { name: "Casa Parioli" }) });
+  check("housekeeping staff land on the board with no guest names, contacts or money", cln.url().endsWith("/staff/housekeeping") && t.includes("Il Giardino") && !t.includes("Giulia") && !t.includes("Henrik") && !t.includes("€"));
+  const cardB = cln.locator("section", { has: cln.getByRole("heading", { name: "La Loggia" }) });
   await cardB.getByLabel("Status").selectOption("cleaning");
   await cardB.getByRole("button", { name: "Save" }).click();
   await cardB.getByText("Saved.").waitFor();
@@ -321,8 +342,8 @@ async function webhook(payload, { sign = true } = {}) {
   await mgr.getByRole("button", { name: "Check out" }).click();
   await mgr.getByText("Checked out", { exact: true }).waitFor();
   await cln.goto(`${BASE}/staff/housekeeping`);
-  const cardA = cln.locator("section", { has: cln.getByRole("heading", { name: "Casa Trevi" }) });
-  check("check-out puts the apartment on the cleaning list", (await cardA.innerText()).includes("Needs cleaning"));
+  const cardA = cln.locator("section", { has: cln.getByRole("heading", { name: "Il Giardino" }) });
+  check("check-out puts the room on the cleaning list", (await cardA.innerText()).includes("Needs cleaning"));
 
   await page.goto(`${BASE}/contact`);
   await page.getByLabel("Name").fill("Prospective Guest");
@@ -376,7 +397,7 @@ async function webhook(payload, { sign = true } = {}) {
   for (const [label, viewport] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }]]) {
     const c = await ctx({ viewport, hasTouch: true });
     const m = await c.newPage();
-    for (const path of ["/", "/apartments", "/apartments/apartment-a", `/book?${stayQuery("apartment-c")}`, "/about", "/location", "/contact", "/policies"]) {
+    for (const path of ["/", "/rooms", "/rooms/il-giardino", `/book?${stayQuery("piano-nobile")}`, "/about", "/location", "/contact", "/policies"]) {
       await m.goto(BASE + path);
       check(`${label}: ${path.split("?")[0]} fits the screen without sideways scrolling`, await noOverflow(m));
     }
@@ -384,10 +405,10 @@ async function webhook(payload, { sign = true } = {}) {
       await m.goto(BASE);
       await m.getByRole("button", { name: "Open menu" }).click();
       const menu = m.getByRole("dialog", { name: "Menu" });
-      check("phone: menu opens with every destination and Book", (await menu.getByRole("link", { name: "Apartments" }).isVisible()) && (await menu.getByRole("link", { name: "Book a stay" }).isVisible()));
-      await Promise.all([m.waitForURL(/\/apartments$/), menu.getByRole("link", { name: "Apartments" }).click()]);
-      await m.goto(`${BASE}/apartments/apartment-a`);
-      check("phone: a Book button stays in reach on the apartment page", await m.locator("div.fixed").getByRole("link", { name: "Book" }).isVisible());
+      check("phone: menu opens with every destination and Book", (await menu.getByRole("link", { name: "Rooms" }).isVisible()) && (await menu.getByRole("link", { name: "Book a stay" }).isVisible()));
+      await Promise.all([m.waitForURL(/\/rooms$/), menu.getByRole("link", { name: "Rooms" }).click()]);
+      await m.goto(`${BASE}/rooms/il-giardino`);
+      check("phone: a Book button stays in reach on the room page", await m.locator("div.fixed").getByRole("link", { name: "Book" }).isVisible());
       await m.getByRole("button", { name: "Step inside" }).click();
       check("phone: Step inside works and can be closed", await m.getByRole("dialog", { name: /Step inside/ }).isVisible());
       await m.getByRole("button", { name: /Close and return/ }).click();

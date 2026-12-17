@@ -101,7 +101,7 @@ export default async function StaffDashboard() {
           <ul className="mb-4 flex flex-wrap gap-2 text-sm">
             <li className={`border px-2 py-1 ${stripeConfigured() ? "border-ok/40 text-ok" : "border-rosso/40 text-rosso-deep"}`}>Online payments: {stripeConfigured() ? "connected" : "not connected"}</li>
             <li className={`border px-2 py-1 ${emailConfigured() ? "border-ok/40 text-ok" : "border-rosso/40 text-rosso-deep"}`}>Email delivery: {emailConfigured() ? "connected" : "not connected"}</li>
-            <li className={`border px-2 py-1 ${placeholders ? "border-rosso/40 text-rosso-deep" : "border-ok/40 text-ok"}`}>{placeholders ? `${placeholders} sample apartments in the catalogue` : "All apartments verified"}</li>
+            <li className={`border px-2 py-1 ${placeholders ? "border-rosso/40 text-rosso-deep" : "border-ok/40 text-ok"}`}>{placeholders ? `${placeholders} sample rooms in the catalogue` : "All rooms verified"}</li>
           </ul>
           <dl className="divide-y divide-stone">
             {launchBlockers.map((b) => (

@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  async redirects() {
+    // The rooms were first published under /apartments.
+    return [
+      { source: "/apartments", destination: "/rooms", permanent: true },
+      { source: "/apartments/:slug", destination: "/rooms", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

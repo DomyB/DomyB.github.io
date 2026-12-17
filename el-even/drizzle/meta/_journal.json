@@ -15,6 +15,13 @@
       "when": 1797533452678,
       "tag": "0001_polite_celestials",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797536129223,
+      "tag": "0002_rooms_in_one_house",
+      "breakpoints": true
     }
   ]
 }

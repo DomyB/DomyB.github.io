@@ -1,72 +1,69 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapEmbed, directionsUrl } from "@/components/map-embed";
-import { PageIntro } from "@/components/page-intro";
+import { HouseMap } from "@/components/house-map";
+import { directionsUrl } from "@/components/map-embed";
 import { PreviewNotice } from "@/components/photo";
+import { formatDistance, nearbyPlaces, publicHouse } from "@/content/house";
 import { property } from "@/content/property";
-import { publicUnits } from "@/content/units";
 
 export const metadata: Metadata = {
   title: "Location",
-  description: "El-Even apartments are in Rome; a villa in the Roman countryside is on its way. Arrival details are shared with each booking.",
+  description: "Where the El-Even house is in Rome and what is around it. A villa in the Roman countryside is on its way.",
 };
 
 export default function LocationPage() {
-  const placed = publicUnits().filter((u) => u.location);
-  const anySample = placed.some((u) => !u.verified);
+  const house = publicHouse();
   return (
     <>
-      <PageIntro eyebrow="Location" title="In Rome’s most exclusive areas">
-        <p>The apartments are in Rome. A second address, a villa in the Roman countryside, is on its way.</p>
-      </PageIntro>
+      <header className="shell pb-14 pt-16 sm:pb-20 sm:pt-28">
+        <p className="eyebrow rise text-brass">Location</p>
+        <h1 className="display mt-6 max-w-5xl text-6xl leading-[0.98] sm:text-8xl">
+          <span className="line-mask">
+            <span>{house ? `${house.address.neighbourhood},` : "In one of Rome’s"}</span>
+          </span>
+          <span className="line-mask">
+            <span style={{ "--d": "120ms" } as React.CSSProperties}>
+              <span className="accent text-rosso">{house ? "Rome" : "most exclusive areas"}</span>
+            </span>
+          </span>
+        </h1>
+        <p className="rise mt-8 max-w-2xl text-lg text-muted" style={{ animationDelay: "350ms" }}>
+          {house
+            ? `One house, one address: ${house.address.street}, ${house.address.postcode} ${house.address.city}. Choose a place to see how it sits beside the house.`
+            : "El-Even is one house in Rome. Its address and directions are sent, with arrival instructions, once a stay is booked."}
+        </p>
+      </header>
 
       <div className="shell pb-24">
-        {placed.length ? (
-          <section aria-labelledby="loc-apartments">
-            <h2 id="loc-apartments" className="sr-only">
-              The apartments
+        {house ? (
+          <section aria-labelledby="loc-map">
+            <h2 id="loc-map" className="sr-only">
+              The house and what is nearby
             </h2>
-            <ul className="space-y-20">
-              {placed.map((unit, i) => (
-                <li key={unit.slug} className="grid items-center gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-                  <div className={i % 2 ? "lg:order-2" : ""}>
-                    <p className="eyebrow tick text-brass">{unit.location!.neighbourhood}</p>
-                    <h3 className="display text-4xl sm:text-5xl">{unit.name}</h3>
-                    <p className="mt-4 text-lg text-muted">{unit.location!.address}</p>
-                    <div className="mt-6 flex flex-wrap gap-3">
-                      <a href={directionsUrl(unit.location!.lat, unit.location!.lon)} className="btn btn-outline" target="_blank" rel="noopener">
-                        Directions
-                      </a>
-                      <Link href={`/apartments/${unit.slug}`} className="btn btn-ink">
-                        View apartment
-                      </Link>
-                    </div>
-                  </div>
-                  <MapEmbed lat={unit.location!.lat} lon={unit.location!.lon} label={`${unit.name}, ${unit.location!.address}`} className="h-80 sm:h-96" />
-                </li>
-              ))}
-            </ul>
-            {anySample ? (
-              <div className="mt-16 max-w-3xl">
-                <PreviewNotice>These addresses are samples chosen for demonstration. El-Even has not yet published where its apartments are.</PreviewNotice>
+            <HouseMap
+              house={{ label: house.name, address: `${house.address.street}, ${house.address.postcode} ${house.address.city}`, lat: house.address.lat, lon: house.address.lon }}
+              places={nearbyPlaces(house).map((p) => ({ name: p.name, kind: p.kind, note: p.note, lat: p.lat, lon: p.lon, distance: formatDistance(p.km) }))}
+              directionsHref={directionsUrl(house.address.lat, house.address.lon)}
+            />
+            {!house.verified ? (
+              <div className="mt-12 max-w-3xl">
+                <PreviewNotice>This address is a sample chosen for demonstration; El-Even has not yet published where the house is. The places around it are real, and their distances are measured from the sample address.</PreviewNotice>
               </div>
             ) : null}
           </section>
         ) : (
-          <section className="rule max-w-3xl pt-8" aria-labelledby="loc-apartments">
-            <h2 id="loc-apartments" className="display text-3xl sm:text-4xl">
-              The apartments
+          <section className="rule max-w-3xl pt-8" aria-labelledby="loc-house">
+            <h2 id="loc-house" className="display text-3xl sm:text-4xl">
+              The house
             </h2>
-            <p className="mt-6 text-muted">
-              Exact addresses and directions are not published here yet. The team sends them, with arrival instructions, once a stay is booked. If you need to know the neighbourhood before booking, just ask.
-            </p>
+            <p className="mt-6 text-muted">If you need to know the neighbourhood before booking, just ask.</p>
           </section>
         )}
 
         <div className="mt-24 grid gap-x-16 gap-y-14 lg:grid-cols-2">
-          <section aria-labelledby="loc-villa">
+          <section aria-labelledby="loc-villa" data-reveal>
             <p className="eyebrow tick text-brass">Coming soon</p>
-            <h2 id="loc-villa" className="display text-3xl sm:text-4xl">
+            <h2 id="loc-villa" className="display text-4xl sm:text-5xl">
               The villa
             </h2>
             <dl className="mt-6 divide-y divide-stone border-y border-stone">
@@ -80,14 +77,12 @@ export default function LocationPage() {
             <p className="mt-6 text-muted">Its location will be published when the villa opens.</p>
           </section>
 
-          <section className="bg-travertine p-8 sm:p-10" aria-labelledby="loc-arrival">
-            <h2 id="loc-arrival" className="display text-3xl">
+          <section className="bg-travertine p-8 sm:p-12" aria-labelledby="loc-arrival" data-reveal style={{ "--d": "150ms" } as React.CSSProperties}>
+            <h2 id="loc-arrival" className="display text-4xl">
               Planning your arrival
             </h2>
-            <p className="mt-3 text-muted">
-              Tell the team how and when you are arriving and they will help with the details. Guests with a booking can also send a message from their account.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <p className="mt-4 text-muted">Tell the team how and when you are arriving and they will help with the details. Guests with a booking can also send a message from their account.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <a href={`mailto:${property.contact.email}?subject=Arrival`} className="btn btn-ink">
                 {property.contact.email}
               </a>

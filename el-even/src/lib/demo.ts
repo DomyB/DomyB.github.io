@@ -1,7 +1,7 @@
 /* Demonstration mode, switched on with DEMO_MODE=1.
 
    For a deployment that is shown around before launch: the placeholder
-   apartments are visible, one sample account per role exists, every page says
+   rooms are visible, one sample account per role exists, every page says
    so, and search engines are told to stay away. Remove the variable to go
    live; the next `npm run db:seed` then switches the sample accounts off. */
 

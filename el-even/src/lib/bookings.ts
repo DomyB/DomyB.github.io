@@ -79,7 +79,7 @@ export async function createBooking(input: NewBooking): Promise<CreateBookingRes
   const result = await writeTransaction(
     async (tx): Promise<CreateBookingResult> => {
       const [unit] = await tx.select().from(units).where(eq(units.id, input.unitId)).limit(1);
-      if (!unit) return { ok: false, message: "That apartment could not be found." };
+      if (!unit) return { ok: false, message: "That room could not be found." };
 
       const quote = quoteStay(unit, input, todayInRome());
       if (!quote.ok) return { ok: false, message: quote.message };

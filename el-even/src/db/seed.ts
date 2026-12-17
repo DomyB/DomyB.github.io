@@ -28,7 +28,7 @@ async function main() {
   if (demo) {
     const password = process.env.SEED_DEMO_PASSWORD || DEMO_PASSWORD;
     await seedDemo(db, password);
-    console.log(`Demo accounts (owner@, manager@, service@, housekeeping@, guest@example.test) use the password "${password}". Sample rates set (EUR 220 / 290 / 340).`);
+    console.log(`Demo accounts (owner@, manager@, service@, housekeeping@, guest@example.test) use the password "${password}". Sample rates set for the sample rooms.`);
   } else {
     // The sample accounts share a published password, so they must never work outside demonstration mode.
     const emails = DEMO_ACCOUNTS.map((a) => a.email);

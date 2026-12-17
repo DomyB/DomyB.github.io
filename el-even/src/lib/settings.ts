@@ -68,7 +68,7 @@ export function paymentOptions(s: Settings): PaymentOption[] {
     options.push({
       choice: "bank_transfer",
       label: "Bank transfer",
-      detail: "We hold the apartment for 72 hours and confirm when your transfer arrives.",
+      detail: "We hold the room for 72 hours and confirm when your transfer arrives.",
     });
   }
   if (s.payments.onArrival.enabled) {

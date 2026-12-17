@@ -25,7 +25,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     can(role, "reservations") && { href: "/staff/reservations", label: "Reservations" },
     can(role, "tickets") && { href: "/staff/requests", label: full ? "Requests & complaints" : "Requests", count: open },
     can(role, "housekeeping") && { href: "/staff/housekeeping", label: "Housekeeping" },
-    can(role, "units") && { href: "/staff/units", label: "Apartments & rates" },
+    can(role, "units") && { href: "/staff/units", label: "Rooms & rates" },
     can(role, "team") && { href: "/staff/team", label: "Team" },
     can(role, "settings") && { href: "/staff/settings", label: "Settings" },
     can(role, "audit") && { href: "/staff/activity", label: "Activity log" },

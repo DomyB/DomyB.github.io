@@ -5,7 +5,7 @@ import { hashPassword, newId, passwordProblem } from "../lib/password";
 import type { Db } from "./index";
 import { units, users, type Role } from "./schema";
 
-/** Creates a database row for every apartment in the catalogue. Never overwrites rates or settings. */
+/** Creates a database row for every room in the catalogue. Never overwrites rates or settings. */
 export async function seedUnits(db: Db): Promise<void> {
   for (const u of unitCatalogue) {
     await db
@@ -28,8 +28,10 @@ export async function ensureUser(db: Db, email: string, password: string, name: 
 /** Sample accounts and sample rates. For development, tests and demonstration mode only. */
 export async function seedDemo(db: Db, password = DEMO_PASSWORD): Promise<void> {
   for (const a of DEMO_ACCOUNTS) await ensureUser(db, a.email, password, a.name, a.role);
-  const rates: Record<string, number> = { "apartment-a": 22000, "apartment-b": 29000, "apartment-c": 34000 };
-  for (const [id, nightlyRateCents] of Object.entries(rates)) {
-    await db.update(units).set({ nightlyRateCents, bookable: true, maxGuests: 4 }).where(eq(units.id, id));
+  const rates: Record<string, number> = { "il-giardino": 22000, "piano-nobile": 34000, "la-loggia": 29000, altana: 31000 };
+  for (const u of unitCatalogue) {
+    const nightlyRateCents = rates[u.slug];
+    if (!nightlyRateCents) continue;
+    await db.update(units).set({ nightlyRateCents, bookable: true, maxGuests: u.defaults.maxGuests }).where(eq(units.id, u.slug));
   }
 }

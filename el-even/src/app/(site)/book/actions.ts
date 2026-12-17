@@ -12,10 +12,11 @@ import { int, isEmail, text, type FormState } from "@/lib/form";
 import { createCheckout } from "@/lib/payments";
 import { isStaff } from "@/lib/permissions";
 import { getSettings, paymentOptions } from "@/lib/settings";
+import { composeNote } from "./options";
 
 export async function submitBooking(_: FormState, form: FormData): Promise<FormState> {
   const unitId = text(form, "unit", 80);
-  if (!findPublicUnit(unitId)) return { error: "That apartment is not available to book." };
+  if (!findPublicUnit(unitId)) return { error: "That room is not available to book." };
   if (form.get("privacy") !== "on") return { error: "Please confirm you have read the privacy notice." };
   if (!(await rateLimit(`book:${await clientIp()}`, 10, 60 * 60 * 1000))) return { error: "Too many booking attempts. Please try again later or email us." };
 
@@ -50,7 +51,7 @@ export async function submitBooking(_: FormState, form: FormData): Promise<FormS
     guestName: name,
     guestEmail: email,
     guestPhone: phone ?? user.phone,
-    guestNote: text(form, "note", 1500) || null,
+    guestNote: composeNote(text(form, "eta", 40), text(form, "occasion", 40), text(form, "note", 1200)),
     paymentChoice,
     source: "web",
   });
@@ -61,7 +62,7 @@ export async function submitBooking(_: FormState, form: FormData): Promise<FormS
     const [unit] = await db.select({ name: units.name }).from(units).where(eq(units.id, booking.unitId)).limit(1);
     let url: string | null = null;
     try {
-      const checkout = await createCheckout(booking, unit?.name ?? "El-Even apartment");
+      const checkout = await createCheckout(booking, unit?.name ?? "El-Even room");
       if (checkout.ok) url = checkout.url;
     } catch (e) {
       console.error("Could not open Stripe checkout", e);

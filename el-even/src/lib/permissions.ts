@@ -80,6 +80,6 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const ROLE_DESCRIPTIONS: Record<Exclude<Role, "guest">, string> = {
   owner: "Everything: reservations, payments and refunds, rates, team, settings, activity log.",
   manager: "Reservations, guest requests and complaints, recording payments, housekeeping. No rates, team or refunds.",
-  server: "The service queue only: food, drink and delivery requests with the apartment and guest first name.",
+  server: "The service queue only: food, drink and delivery requests with the room and guest first name.",
   cleaner: "The housekeeping board and housekeeping or maintenance requests. No guest contact details or payments.",
 };

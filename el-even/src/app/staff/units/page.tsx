@@ -9,7 +9,7 @@ import { blocks, units } from "@/db/schema";
 import { requireStaff } from "@/lib/auth";
 import { formatDate, todayInRome } from "@/lib/dates";
 
-export const metadata = { title: "Apartments & rates" };
+export const metadata = { title: "Rooms & rates" };
 
 export default async function UnitsPage() {
   await requireStaff("units");
@@ -18,7 +18,7 @@ export default async function UnitsPage() {
 
   return (
     <>
-      <StaffTitle title="Apartments & rates" lead="Set the nightly rate and open or close each apartment for online booking. Names, descriptions and photographs are edited in the site's catalogue file." />
+      <StaffTitle title="Rooms & rates" lead="Set the nightly rate and open or close each room for online booking. Names, descriptions and photographs are edited in the site's catalogue file." />
       <div className="grid gap-5">
         {all.map((u) => {
           const content = findUnit(u.id);
@@ -27,7 +27,7 @@ export default async function UnitsPage() {
             <Panel key={u.id}>
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="display text-3xl">{u.name}</h2>
-                {content && !content.verified ? <Badge tone="wait">Placeholder, not a real apartment</Badge> : null}
+                {content && !content.verified ? <Badge tone="wait">Sample, not a real room</Badge> : null}
                 {!content ? <Badge tone="bad">Not in the catalogue</Badge> : null}
                 <Badge tone={u.bookable && u.nightlyRateCents ? "good" : "muted"}>{u.bookable && u.nightlyRateCents ? "Open for booking" : "Closed for booking"}</Badge>
               </div>

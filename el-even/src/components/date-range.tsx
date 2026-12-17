@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
@@ -17,7 +17,7 @@ function pretty(date: string, long = false) {
 
 type Props = {
   today: string;
-  /** When set, nights already taken for this apartment are struck out. */
+  /** When set, nights already taken for this room are struck out. */
   unit?: string;
   checkIn: string;
   checkOut: string;
@@ -25,11 +25,15 @@ type Props = {
   /** The form owns whether the calendar is open, so it can open it when dates are missing. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Show the calendar in the page, always open, instead of under a field. */
+  inline?: boolean;
 };
 
 /** One field for both dates. Choose arrival, then departure, in a calendar that
     shows which nights are free. The values travel as plain `in` and `out` inputs. */
-export function DateRange({ today, unit, checkIn, checkOut, onChange, open, onOpenChange: setOpen }: Props) {
+export function DateRange({ today, unit, checkIn, checkOut, onChange, open: openProp, onOpenChange: setOpen, inline = false }: Props) {
+  const open = inline || openProp;
+  const uid = useId();
   const start = checkIn || today;
   const [view, setView] = useState({ y: Number(start.slice(0, 4)), m: Number(start.slice(5, 7)) - 1 });
   const [taken, setTaken] = useState<[string, string][] | null>(null);
@@ -51,19 +55,19 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open, onOp
   }, [open, unit, taken]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || inline) return;
     const away = (e: PointerEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
-  }, [open, setOpen]);
+  }, [open, inline, setOpen]);
 
   // The calendar opens below its field: bring it fully into view when it would fall off screen.
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (open) panel.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [open]);
+    if (open && !inline) panel.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [open, inline]);
 
   const nightTaken = useMemo(() => {
     const ranges = taken ?? [];
@@ -78,8 +82,10 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open, onOp
   const pick = (day: string) => {
     if (choosingDeparture && day > checkIn && rangeFree(checkIn, day)) {
       onChange(checkIn, day);
-      setOpen(false);
-      trigger.current?.focus();
+      if (!inline) {
+        setOpen(false);
+        trigger.current?.focus();
+      }
       return;
     }
     if (!nightTaken(day)) onChange(day, "");
@@ -100,6 +106,7 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open, onOp
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
+      if (inline) return;
       setOpen(false);
       trigger.current?.focus();
       return;
@@ -115,39 +122,43 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open, onOp
     <div ref={root} className="relative">
       <input type="hidden" name="in" value={checkIn} />
       <input type="hidden" name="out" value={checkOut} />
-      <span className="label" id="dates-label">Dates</span>
-      <button
-        ref={trigger}
-        type="button"
-        className="field flex items-center justify-between gap-3 text-left"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-labelledby="dates-label dates-value"
-        onClick={() => setOpen(!open)}
-      >
-        <span id="dates-value" className={checkIn ? "" : "text-muted"}>
-          {checkIn ? pretty(checkIn) : "Arrival"} <span className="px-1 text-brass" aria-hidden="true">→</span> <span className="sr-only">to</span>
-          {checkOut ? pretty(checkOut) : <span className="text-muted">Departure</span>}
-        </span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-          <rect x="3.5" y="5" width="17" height="15.5" />
-          <path d="M3.5 9.5h17M8 3v4M16 3v4" />
-        </svg>
-      </button>
+      {inline ? null : (
+        <>
+          <span className="label" id={`${uid}-label`}>Dates</span>
+          <button
+            ref={trigger}
+            type="button"
+            className="field flex items-center justify-between gap-3 text-left"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-labelledby={`${uid}-label ${uid}-value`}
+            onClick={() => setOpen(!open)}
+          >
+            <span id={`${uid}-value`} className={checkIn ? "" : "text-muted"}>
+              {checkIn ? pretty(checkIn) : "Arrival"} <span className="px-1 text-brass" aria-hidden="true">→</span> <span className="sr-only">to</span>
+              {checkOut ? pretty(checkOut) : <span className="text-muted">Departure</span>}
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15.5" />
+              <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+            </svg>
+          </button>
+        </>
+      )}
 
       {open ? (
         <div
           ref={panel}
-          role="dialog"
+          role={inline ? "group" : "dialog"}
           aria-label="Choose your dates"
-          className="absolute left-0 top-full z-50 mt-2 scroll-mb-6 w-[min(100vw-2.5rem,21rem)] border border-stone bg-paper p-4 text-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)] sm:w-[42rem] sm:p-6"
+          className={inline ? "text-ink" : "absolute left-0 top-full z-50 mt-2 scroll-mb-6 w-[min(100vw-2.5rem,21rem)] border border-stone bg-paper p-4 text-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)] sm:w-[42rem] sm:p-6"}
           onKeyDown={onKeyDown}
         >
           <div className="flex items-center justify-between">
             <button type="button" className="grid size-10 place-items-center border border-stone hover:border-ink disabled:opacity-30" onClick={() => move(-1)} disabled={atStart} aria-label="Previous month">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
-            <p className="text-sm text-muted" aria-live="polite">
+            <p className={inline ? "display text-xl sm:text-2xl" : "text-sm text-muted"} aria-live="polite">
               {choosingDeparture ? "Now choose your departure" : checkOut ? `${pretty(checkIn)} to ${pretty(checkOut)}` : "Choose your arrival"}
             </p>
             <button type="button" className="grid size-10 place-items-center border border-stone hover:border-ink" onClick={() => move(1)} aria-label="Next month">
@@ -197,7 +208,7 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open, onOp
             })}
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-stone pt-3 text-sm">
-            <p className="text-muted">{unit ? "Struck-out nights are already taken." : "Availability is shown in the next step."}</p>
+            <p className="text-muted">{unit ? "Struck-out nights are already taken." : "You will see which rooms are free in the next step."}</p>
             {checkIn ? (
               <button type="button" className="link" onClick={() => onChange("", "")}>
                 Clear

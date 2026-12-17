@@ -1,14 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { DateRange } from "./date-range";
+import { Stepper } from "./stepper";
 
-/** Dates and guests. Submits as a plain GET to /book, so the selected apartment,
-    dates and guest count travel in the address and can be shared or bookmarked. */
+const nightsBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+const euros = (cents: number) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+
+/** Dates and guests. Submits as a plain GET to /book, so the chosen room, dates
+    and guest count travel in the address and can be shared or bookmarked. */
 export function StayForm({
   today,
   unit,
-  maxGuests = 6,
+  maxGuests = 4,
+  nightlyRateCents,
   initial,
   submitLabel = "Check availability",
   layout = "row",
@@ -16,19 +21,60 @@ export function StayForm({
   today: string;
   unit?: string;
   maxGuests?: number;
+  /** When known, the cost of the chosen nights is shown straight away. The booking page has the final figure. */
+  nightlyRateCents?: number | null;
   initial?: { checkIn?: string; checkOut?: string; adults?: number; children?: number };
   submitLabel?: string;
-  layout?: "row" | "stack";
+  /** row: one line across the page. stack: a narrow column. open: the calendar sits in the page. */
+  layout?: "row" | "stack" | "open";
 }) {
   const [checkIn, setCheckIn] = useState(initial?.checkIn ?? "");
   const [checkOut, setCheckOut] = useState(initial?.checkOut ?? "");
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const uid = useId();
+  const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
+
+  const dates = (
+    <DateRange
+      today={today}
+      unit={unit}
+      checkIn={checkIn}
+      checkOut={checkOut}
+      open={calendarOpen}
+      onOpenChange={setCalendarOpen}
+      inline={layout === "open"}
+      onChange={(a, b) => {
+        setCheckIn(a);
+        setCheckOut(b);
+      }}
+    />
+  );
+  const guests = (
+    <>
+      <Stepper id={`${uid}-adults`} name="adults" label="Adults" min={1} max={maxGuests} initial={initial?.adults ?? 2} />
+      <Stepper id={`${uid}-children`} name="children" label="Children" min={0} max={Math.max(0, maxGuests - 1)} initial={initial?.children ?? 0} />
+    </>
+  );
+  const estimate =
+    nights > 0 ? (
+      <p className="text-sm text-muted" aria-live="polite">
+        <span className="text-ink">
+          {nights} {nights === 1 ? "night" : "nights"}
+        </span>
+        {nightlyRateCents ? (
+          <>
+            {" "}
+            · <span className="display text-xl text-ink">{euros(nights * nightlyRateCents)}</span>
+          </>
+        ) : null}
+      </p>
+    ) : null;
 
   return (
     <form
       action="/book"
       method="get"
-      className={layout === "row" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.7fr_0.6fr_0.6fr_auto] lg:items-end" : "grid gap-4"}
+      className={layout === "row" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.7fr_0.7fr_0.7fr_auto] lg:items-end" : layout === "open" ? "grid gap-10" : "grid gap-4"}
       onSubmit={(e) => {
         if (!checkIn || !checkOut) {
           e.preventDefault();
@@ -37,41 +83,29 @@ export function StayForm({
       }}
     >
       {unit ? <input type="hidden" name="unit" value={unit} /> : null}
-      <div className={layout === "row" ? "sm:col-span-2 lg:col-span-1" : ""}>
-        <DateRange
-          today={today}
-          unit={unit}
-          checkIn={checkIn}
-          checkOut={checkOut}
-          open={calendarOpen}
-          onOpenChange={setCalendarOpen}
-          onChange={(a, b) => {
-            setCheckIn(a);
-            setCheckOut(b);
-          }}
-        />
-      </div>
-      <div className={layout === "stack" ? "grid grid-cols-2 gap-3" : "contents"}>
-        <div>
-          <label className="label" htmlFor="stay-adults">Adults</label>
-          <select id="stay-adults" className="field" name="adults" defaultValue={initial?.adults ?? 2}>
-            {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="label" htmlFor="stay-children">Children</label>
-          <select id="stay-children" className="field" name="children" defaultValue={initial?.children ?? 0}>
-            {Array.from({ length: maxGuests }, (_, i) => i).map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <button type="submit" className="btn btn-primary w-full lg:w-auto">
-        {submitLabel}
-      </button>
+      {layout === "open" ? (
+        <>
+          {dates}
+          <div className="grid gap-6 border-t border-stone pt-8 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            {guests}
+            <div className="flex flex-col gap-2 sm:items-end">
+              {estimate}
+              <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={!nights}>
+                {submitLabel}
+              </button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={layout === "row" ? "sm:col-span-2 lg:col-span-1" : ""}>{dates}</div>
+          <div className={layout === "stack" ? "grid grid-cols-2 gap-3" : "contents"}>{guests}</div>
+          {layout === "stack" ? estimate : null}
+          <button type="submit" className="btn btn-primary w-full lg:w-auto">
+            {submitLabel}
+          </button>
+        </>
+      )}
     </form>
   );
 }
