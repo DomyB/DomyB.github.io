@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: { default: `${property.name} · ${property.tagline}`, template: `%s · ${property.name}` },
   description: "Unique, cosy and stylish apartments in Rome’s most exclusive areas, with the warmth of Italian hospitality.",
   icons: { icon: "/brand/el-even-logo.svg" },
+  ...(demoMode() ? { robots: { index: false, follow: false } } : {}),
   openGraph: {
     type: "website",
     siteName: property.name,
