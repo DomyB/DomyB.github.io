@@ -12,7 +12,7 @@ One Next.js application with three parts:
 
 ## Run it locally
 
-Needs Node.js 20.19 or newer.
+Needs Node.js 20.19 or newer and a PostgreSQL database. Any of these works: a local PostgreSQL server, `docker run -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=el_even postgres:16`, or a free Neon database (paste its address into `DATABASE_URL`).
 
 ```bash
 npm install
@@ -74,21 +74,26 @@ Online payment uses Stripe's hosted Checkout page. Card details never touch this
 
 Without Stripe keys, online payment is simply not offered. The owner can also switch on bank transfer (with IBAN) and payment at the property under **Settings**. A reservation is only shown as confirmed once money has actually arrived or a member of staff has confirmed it; nothing is simulated.
 
-## Putting it on Vercel
+## On Vercel
 
-The repository also holds a Jekyll blog at its root, so this app needs **its own Vercel project** with **Root Directory** set to `el-even`. Vercel then runs the `vercel-build` script (migrate, seed, build).
+The repository also holds a Jekyll blog at its root, so this app is **its own Vercel project** (`el-even`) with **Root Directory** set to `el-even`. Each deployment runs the `vercel-build` script: apply database migrations, seed, build.
 
-With no database configured, a Vercel deployment runs in **demonstration mode**: a temporary database that is wiped whenever the server restarts, the demo accounts above, and a banner saying so. That is for looking around only. For real use, set:
+The database is a Neon PostgreSQL database attached to the project through Vercel, which supplies `DATABASE_URL` and `DATABASE_URL_UNPOOLED` automatically.
 
 | Variable | Purpose |
 | --- | --- |
-| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | A Turso (libSQL) database. `DATABASE_URL` / `DATABASE_AUTH_TOKEN` also work. |
-| `APP_URL` | The public address, used in emails and payment return links |
-| `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD`, `SEED_OWNER_NAME` | The first owner account |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Set by the Neon integration |
+| `DEMO_MODE` | `1` while the site is a demonstration (see below). Remove to go live. |
+| `APP_URL` | The public address, used in emails and payment return links. Defaults to the Vercel production address. |
+| `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD`, `SEED_OWNER_NAME` | The first real owner account |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Online payment |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Email delivery. Without them, messages are stored (owner: **Activity**) but not sent. |
 
-Leave `SHOW_PLACEHOLDER_UNITS` unset in production.
+### Demonstration mode
+
+With `DEMO_MODE=1` the placeholder apartments are visible, the sample accounts above exist, every page carries a banner saying so, and search engines are told not to index the site. It is for showing the site around before launch.
+
+To go live: supply the real apartments, set the owner variables, remove `DEMO_MODE` and `SHOW_PLACEHOLDER_UNITS`, and redeploy. The seed step then switches the sample accounts off. Sample reservations made during the demonstration stay in the database until deleted, so starting the live site on a fresh database is cleaner.
 
 ## Checks
 
@@ -107,6 +112,8 @@ npm test
 ```bash
 npm run test:e2e
 ```
+
+Both test commands need a local PostgreSQL server (defaults: databases `el_even_test` and `el_even_e2e` on `localhost`, user and password `postgres`; override with `TEST_DATABASE_URL` and `E2E_DATABASE_URL`). They empty those databases on every run and refuse to touch a database that is not local.
 
 `npm test` covers pricing, dates, permissions, availability (including simultaneous requests for the same nights), holds, the reservation lifecycle and payment-event handling. `npm run test:e2e` builds the app, starts it on port 3200 with a fresh database, and drives a real browser through every public route, booking, each staff role, the guest account, keyboard and reduced-motion behaviour, and phone and tablet layouts.
 

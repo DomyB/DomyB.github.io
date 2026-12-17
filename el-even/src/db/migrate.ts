@@ -1,18 +1,21 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { migrate } from "drizzle-orm/libsql/migrator";
-import { databaseUrl, demoMode } from "../lib/demo";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { Pool } from "pg";
+import { databaseUrl } from "./index";
 
 async function main() {
-  if (demoMode()) return console.log("No database is configured on Vercel: the site will run in demonstration mode. Nothing to migrate.");
-  const url = databaseUrl();
-  if (url.startsWith("file:")) mkdirSync(dirname(url.slice(5)), { recursive: true });
-  const { db } = await import("./index");
-  await migrate(db, { migrationsFolder: "./drizzle" });
-  console.log(`Database is up to date (${url.startsWith("file:") ? url : "remote libSQL"}).`);
+  const pool = new Pool({ connectionString: databaseUrl(true), max: 1 });
+  try {
+    await migrate(drizzle(pool), { migrationsFolder: "./drizzle" });
+    console.log("Database is up to date.");
+  } finally {
+    await pool.end();
+  }
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });

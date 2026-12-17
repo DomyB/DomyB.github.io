@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import Stripe from "stripe";
-import { db } from "@/db";
+import { db, writeTransaction } from "@/db";
 import { bookings, payments, units, type Booking } from "@/db/schema";
 import { logActivity, SYSTEM, type Actor } from "./audit";
 import { ASYNC_PAYMENT_HOLD_MS, hasConflict, paidCents, sendBookingEmail } from "./bookings";
@@ -76,7 +76,7 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session): Pr
   const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
   const amount = session.amount_total ?? 0;
 
-  const outcome = await db.transaction(
+  const outcome = await writeTransaction(
     async (tx) => {
       const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
       if (!booking) return null;
@@ -119,7 +119,6 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session): Pr
       if (booking.status === "cancelled") return { booking, result: "paid_but_cancelled" as const };
       return { booking, result: "balance_paid" as const };
     },
-    { behavior: "immediate" },
   );
 
   if (!outcome) return;

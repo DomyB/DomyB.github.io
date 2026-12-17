@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, like, or } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, or } from "drizzle-orm";
 import Link from "next/link";
 import { BookingBadge, BOOKING_STATUS_LABELS, liveStatus } from "@/components/badges";
 import { Empty, Panel, StaffTitle } from "@/components/staff-ui";
@@ -26,7 +26,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
     .where(
       and(
         status ? eq(bookings.status, status) : undefined,
-        q ? or(like(bookings.guestName, pattern), like(bookings.guestEmail, pattern), like(bookings.ref, pattern)) : undefined,
+        q ? or(ilike(bookings.guestName, pattern), ilike(bookings.guestEmail, pattern), ilike(bookings.ref, pattern)) : undefined,
         when === "upcoming" && !q ? gte(bookings.checkOut, todayInRome()) : undefined,
       ),
     )

@@ -2,7 +2,7 @@ import { and, eq, gt, lt } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { db } from "@/db";
+import { db, writeTransaction } from "@/db";
 import { rateLimits, sessions, users, type User } from "@/db/schema";
 import { hashToken, newToken } from "./password";
 import { can, isStaff, staffHome, type Permission } from "./permissions";
@@ -84,7 +84,7 @@ export async function clientIp(): Promise<string> {
     Returns false when the caller is over the limit. */
 export async function rateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
   const nowMs = Date.now();
-  return db.transaction(
+  return writeTransaction(
     async (tx) => {
       const [row] = await tx.select().from(rateLimits).where(eq(rateLimits.key, key)).limit(1);
       if (!row || row.resetAt < nowMs) {
@@ -98,7 +98,6 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
       await tx.update(rateLimits).set({ count: row.count + 1 }).where(eq(rateLimits.key, key));
       return true;
     },
-    { behavior: "immediate" },
   );
 }
 

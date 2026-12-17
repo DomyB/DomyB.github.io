@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, writeTransaction } from "@/db";
 import { ticketMessages, tickets, type Department, type Ticket, type TicketKind, type TicketStatus } from "@/db/schema";
 import { newId } from "./password";
 
@@ -17,16 +17,15 @@ export type NewTicket = {
 };
 
 export async function createTicket(input: NewTicket): Promise<Ticket> {
-  return db.transaction(
+  return writeTransaction(
     async (tx) => {
-      const [{ next }] = await tx.select({ next: sql<number>`coalesce(max(${tickets.number}), 1000) + 1` }).from(tickets);
+      const [{ next }] = await tx.select({ next: sql<number>`(coalesce(max(${tickets.number}), 1000) + 1)::int` }).from(tickets);
       const [ticket] = await tx
         .insert(tickets)
         .values({ id: newId(), number: Number(next), ...input, urgent: input.urgent ?? false })
         .returning();
       return ticket;
     },
-    { behavior: "immediate" },
   );
 }
 

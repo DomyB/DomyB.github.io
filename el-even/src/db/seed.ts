@@ -1,15 +1,16 @@
+import { inArray } from "drizzle-orm";
 import { unitCatalogue } from "../content/units";
-import { demoMode, DEMO_PASSWORD } from "../lib/demo";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, demoMode } from "../lib/demo";
 
 /* npm run db:seed          units from the catalogue + the owner account
-   npm run db:seed:demo     also placeholder rates and one account per role,
-                            for local development and testing only */
+   npm run db:seed:demo     also placeholder rates and one account per role.
+                            The same happens when DEMO_MODE=1 is set. */
 
-const demo = process.argv.includes("--demo");
+const demo = process.argv.includes("--demo") || demoMode();
 
 async function main() {
-  if (demoMode()) return console.log("No database is configured on Vercel: the site will run in demonstration mode. Nothing to seed.");
   const { db } = await import("./index");
+  const { sessions, users } = await import("./schema");
   const { ensureUser, seedDemo, seedUnits } = await import("./seed-data");
 
   await seedUnits(db);
@@ -25,14 +26,23 @@ async function main() {
   }
 
   if (demo) {
-    if (process.env.VERCEL_ENV === "production") throw new Error("Demo data must not be seeded into a production database.");
     const password = process.env.SEED_DEMO_PASSWORD || DEMO_PASSWORD;
     await seedDemo(db, password);
     console.log(`Demo accounts (owner@, manager@, service@, housekeeping@, guest@example.test) use the password "${password}". Placeholder rates set (EUR 100 / 150 / 200).`);
+  } else {
+    // The sample accounts share a published password, so they must never work outside demonstration mode.
+    const emails = DEMO_ACCOUNTS.map((a) => a.email);
+    const closed = await db.update(users).set({ active: false }).where(inArray(users.email, emails)).returning({ id: users.id });
+    if (closed.length) {
+      await db.delete(sessions).where(inArray(sessions.userId, closed.map((u) => u.id)));
+      console.log(`Demonstration mode is off: ${closed.length} sample account(s) switched off.`);
+    }
   }
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });

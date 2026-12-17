@@ -1,25 +1,12 @@
-/* Database location, and "demonstration mode".
+/* Demonstration mode, switched on with DEMO_MODE=1.
 
-   A Vercel deployment has no writable disk except /tmp, which is emptied
-   whenever the server restarts. If the site is deployed there before a real
-   database is connected, it runs in demonstration mode: a throw-away database
-   with the placeholder apartments and one sample account per role, clearly
-   labelled on every page. Connecting a database (DATABASE_URL, or the
-   TURSO_DATABASE_URL that Vercel's Turso integration provides) ends it. */
-
-const configuredUrl = process.env.DATABASE_URL || process.env.TURSO_DATABASE_URL || "";
+   For a deployment that is shown around before launch: the placeholder
+   apartments are visible, one sample account per role exists, every page says
+   so, and search engines are told to stay away. Remove the variable to go
+   live; the next `npm run db:seed` then switches the sample accounts off. */
 
 export function demoMode(): boolean {
-  return Boolean(process.env.VERCEL) && !configuredUrl;
-}
-
-export function databaseUrl(): string {
-  if (configuredUrl) return configuredUrl;
-  return demoMode() ? "file:/tmp/el-even-demo.db" : "file:./data/el-even.db";
-}
-
-export function databaseAuthToken(): string | undefined {
-  return process.env.DATABASE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || undefined;
+  return process.env.DEMO_MODE === "1";
 }
 
 export const DEMO_PASSWORD = "el-even-demo-2026";

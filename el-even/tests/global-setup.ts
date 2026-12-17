@@ -1,9 +1,9 @@
 import { execSync } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+
+export const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL || "postgres://postgres:postgres@localhost:5432/el_even_test";
 
 /** Every test run starts from an empty database with the real migrations applied. */
 export default function setup() {
-  mkdirSync("./data", { recursive: true });
-  for (const f of ["test.db", "test.db-shm", "test.db-wal"]) rmSync(`./data/${f}`, { force: true });
-  execSync("npx tsx src/db/migrate.ts", { env: { ...process.env, DATABASE_URL: "file:./data/test.db" }, stdio: "pipe" });
+  const env = { ...process.env, DATABASE_URL: TEST_DATABASE_URL, DATABASE_URL_UNPOOLED: "" };
+  execSync("npx tsx src/db/reset.ts && npx tsx src/db/migrate.ts", { env, stdio: "pipe" });
 }

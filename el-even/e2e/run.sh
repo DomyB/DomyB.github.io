@@ -4,7 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export DATABASE_URL="file:./data/e2e.db"
+# A local Postgres database that this script empties before every run.
+export DATABASE_URL="${E2E_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/el_even_e2e}"
+export DATABASE_URL_UNPOOLED=""
+export DEMO_MODE=""
 export APP_URL="http://localhost:3200"
 export SHOW_PLACEHOLDER_UNITS=1
 # Dummy Stripe values: no real payment page can open, which exercises the
@@ -14,7 +17,7 @@ export STRIPE_WEBHOOK_SECRET="whsec_e2e_local_only"
 export RESEND_API_KEY="" EMAIL_FROM=""
 
 if curl -sf -o /dev/null http://localhost:3200/; then echo "Port 3200 is already in use. Stop that server first."; exit 1; fi
-rm -f data/e2e.db data/e2e.db-shm data/e2e.db-wal
+npx tsx src/db/reset.ts
 npx tsx src/db/migrate.ts
 npx tsx src/db/seed.ts --demo
 [ "${SKIP_BUILD:-0}" = "1" ] || npx next build

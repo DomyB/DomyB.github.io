@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
-import { db, type Tx } from "@/db";
+import { db, type Tx, writeTransaction } from "@/db";
 import { blocks, bookings, payments, units, type Booking, type BookingStatus, type Payment, type PaymentChoice, type PaymentMethod } from "@/db/schema";
 import { logActivity, SYSTEM, type Actor } from "./audit";
 import { formatDate, formatMoney, todayInRome } from "./dates";
@@ -76,7 +76,7 @@ export type CreateBookingResult = { ok: true; booking: Booking } | { ok: false; 
 /** Validates, prices and stores a booking. The availability check and the insert
     run inside one write transaction, so two guests cannot take the same nights. */
 export async function createBooking(input: NewBooking): Promise<CreateBookingResult> {
-  const result = await db.transaction(
+  const result = await writeTransaction(
     async (tx): Promise<CreateBookingResult> => {
       const [unit] = await tx.select().from(units).where(eq(units.id, input.unitId)).limit(1);
       if (!unit) return { ok: false, message: "That apartment could not be found." };
@@ -89,41 +89,39 @@ export async function createBooking(input: NewBooking): Promise<CreateBookingRes
       }
 
       const confirmed = Boolean(input.confirmNow);
-      const id = newId();
-      for (let attempt = 0; ; attempt++) {
-        try {
-          const [booking] = await tx
-            .insert(bookings)
-            .values({
-              id,
-              ref: newBookingRef(),
-              unitId: unit.id,
-              userId: input.userId,
-              checkIn: input.checkIn,
-              checkOut: input.checkOut,
-              nights: quote.nights,
-              adults: input.adults,
-              children: input.children,
-              nightlyRateCents: quote.nightlyRateCents,
-              totalCents: quote.totalCents,
-              status: confirmed ? "confirmed" : "pending",
-              paymentChoice: input.paymentChoice,
-              guestName: input.guestName,
-              guestEmail: input.guestEmail,
-              guestPhone: input.guestPhone,
-              guestNote: input.guestNote,
-              source: input.source,
-              holdExpiresAt: confirmed ? null : Date.now() + HOLD_MS[input.paymentChoice],
-            })
-            .returning();
-          return { ok: true, booking };
-        } catch (e) {
-          // A reference collision is astronomically unlikely; retry a few times, then give up.
-          if (attempt >= 4 || !String(e).includes("UNIQUE")) throw e;
-        }
+      // References are random; on the rare collision, draw again.
+      let ref = newBookingRef();
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const [taken] = await tx.select({ id: bookings.id }).from(bookings).where(eq(bookings.ref, ref)).limit(1);
+        if (!taken) break;
+        ref = newBookingRef();
       }
+      const [booking] = await tx
+        .insert(bookings)
+        .values({
+          id: newId(),
+          ref,
+          unitId: unit.id,
+          userId: input.userId,
+          checkIn: input.checkIn,
+          checkOut: input.checkOut,
+          nights: quote.nights,
+          adults: input.adults,
+          children: input.children,
+          nightlyRateCents: quote.nightlyRateCents,
+          totalCents: quote.totalCents,
+          status: confirmed ? "confirmed" : "pending",
+          paymentChoice: input.paymentChoice,
+          guestName: input.guestName,
+          guestEmail: input.guestEmail,
+          guestPhone: input.guestPhone,
+          guestNote: input.guestNote,
+          source: input.source,
+          holdExpiresAt: confirmed ? null : Date.now() + HOLD_MS[input.paymentChoice],
+        })
+        .returning();
+      return { ok: true, booking };
     },
-    { behavior: "immediate" },
   );
 
   if (result.ok) {
@@ -139,7 +137,7 @@ export async function createBooking(input: NewBooking): Promise<CreateBookingRes
 
 export async function paidCents(ex: Executor, bookingId: string): Promise<number> {
   const [row] = await ex
-    .select({ total: sql<number>`coalesce(sum(${payments.amountCents}), 0)` })
+    .select({ total: sql<number>`coalesce(sum(${payments.amountCents}), 0)::int` })
     .from(payments)
     .where(and(eq(payments.bookingId, bookingId), eq(payments.status, "succeeded")));
   return Number(row?.total ?? 0);
@@ -176,7 +174,7 @@ export function allowedTransitions(status: BookingStatus): BookingStatus[] {
 export type StatusResult = { ok: true; booking: Booking } | { ok: false; message: string };
 
 export async function setBookingStatus(bookingId: string, next: BookingStatus, actor: Actor): Promise<StatusResult> {
-  const result = await db.transaction(
+  const result = await writeTransaction(
     async (tx): Promise<StatusResult & { previous?: BookingStatus }> => {
       const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
       if (!booking) return { ok: false, message: "Booking not found." };
@@ -206,7 +204,6 @@ export async function setBookingStatus(bookingId: string, next: BookingStatus, a
       }
       return { ok: true, booking: updated, previous: current };
     },
-    { behavior: "immediate" },
   );
   if (result.ok) {
     await logActivity(actor, `booking.${next}`, "booking", result.booking.ref, `from ${result.previous}`);
@@ -223,7 +220,7 @@ export async function recordManualPayment(
   actor: Actor,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!Number.isInteger(input.amountCents) || input.amountCents === 0) return { ok: false, message: "Enter an amount." };
-  const outcome = await db.transaction(
+  const outcome = await writeTransaction(
     async (tx) => {
       const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
       if (!booking) return { ok: false as const, message: "Booking not found." };
@@ -245,7 +242,6 @@ export async function recordManualPayment(
       });
       return { ok: true as const, booking, paidInFull: already + input.amountCents >= booking.totalCents };
     },
-    { behavior: "immediate" },
   );
   if (!outcome.ok) return outcome;
   await logActivity(actor, input.amountCents < 0 ? "payment.refund_recorded" : "payment.recorded", "booking", outcome.booking.ref, `${formatMoney(input.amountCents)} ${input.method}`);

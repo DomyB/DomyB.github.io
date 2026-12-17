@@ -1,11 +1,11 @@
 /* Browser run-through of the whole guest and staff journey. Started by e2e/run.sh. */
 const { chromium } = require("playwright");
-const { createClient } = require("@libsql/client");
+const { Pool } = require("pg");
 const Stripe = require("stripe");
 
 const BASE = process.env.APP_URL || "http://localhost:3200";
 const PASSWORD = process.env.SEED_DEMO_PASSWORD || "el-even-demo-2026";
-const db = createClient({ url: process.env.DATABASE_URL });
+const db = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
 
 const results = [];
 const check = (name, ok, detail = "") => {
@@ -123,14 +123,14 @@ async function webhook(payload, { sign = true } = {}) {
   await Promise.all([page.waitForURL(/\/account\/bookings\/EE-/, { timeout: 60000 }), page.getByRole("button", { name: "Continue" }).click()]);
   const ref1 = new URL(page.url()).pathname.split("/").pop();
   check("booking is created and held; unavailable payment page degrades gracefully", page.url().includes("checkout=unavailable") && (await body(page)).includes("Awaiting confirmation") && (await page.getByRole("button", { name: /Pay €300 now/ }).isVisible()), page.url());
-  const row1 = (await db.execute({ sql: "select id from bookings where ref = ?", args: [ref1] })).rows[0];
+  const row1 = (await db.query("select id from bookings where ref = $1", [ref1])).rows[0];
 
   const event = { id: "evt_e2e_1", object: "event", type: "checkout.session.completed", data: { object: { id: "cs_test_e2e_1", object: "checkout.session", status: "complete", payment_status: "paid", amount_total: 30000, payment_intent: "pi_e2e_1", client_reference_id: ref1, payment_method_types: ["card"], metadata: { bookingId: row1.id, bookingRef: ref1 } } } };
   check("webhook rejects a forged payment notification", (await webhook(event, { sign: false })) === 400);
   check("booking is still unpaid after the forged notification", (await page.reload(), (await body(page)).includes("Awaiting confirmation")));
   check("webhook accepts a correctly signed notification", (await webhook(event)) === 200 && (await webhook(event)) === 200);
   await page.reload();
-  const paidCount = (await db.execute({ sql: "select count(*) as n from payments where booking_id = ?", args: [row1.id] })).rows[0].n;
+  const paidCount = Number((await db.query("select count(*) as n from payments where booking_id = $1", [row1.id])).rows[0].n);
   check("paid booking is confirmed exactly once, balance zero", (await body(page)).includes("Confirmed") && (await body(page)).includes("€0") && Number(paidCount) === 1, `payments ${paidCount}`);
 
   const g2 = await ctx();
@@ -245,7 +245,7 @@ async function webhook(payload, { sign = true } = {}) {
     await srv.goto(BASE + path);
     check(`service staff are kept out of ${path}`, srv.url().endsWith("/staff/requests"), srv.url());
   }
-  const complaintId = (await db.execute("select id from tickets where kind = 'complaint' limit 1")).rows[0].id;
+  const complaintId = (await db.query("select id from tickets where kind = 'complaint' limit 1")).rows[0].id;
   check("service staff cannot open a complaint by address", (await srv.goto(`${BASE}/staff/requests/${complaintId}`)).status() === 404);
   check("service staff cannot list complaints by address", (await srv.goto(`${BASE}/staff/requests?kind=complaint`), !(await body(srv)).includes("Noise from the street")));
   await srv.goto(`${BASE}/staff/requests`);
@@ -384,6 +384,7 @@ async function webhook(payload, { sign = true } = {}) {
 
   check("no browser console errors anywhere", consoleErrors.length === 0, consoleErrors.slice(0, 5).join(" | "));
   await browser.close();
+  await db.end();
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length} of ${results.length} checks passed.`);
   if (failed.length) {

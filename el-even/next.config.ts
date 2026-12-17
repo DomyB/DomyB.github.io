@@ -11,8 +11,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // The migration files are read at start-up in demonstration mode.
-  outputFileTracingIncludes: { "/**": ["./drizzle/**"] },
   images: {
     formats: ["image/avif", "image/webp"],
   },

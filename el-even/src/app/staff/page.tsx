@@ -34,7 +34,7 @@ export default async function StaffDashboard() {
   if (can(user.role, "revenue")) {
     const monthStart = Date.parse(`${today.slice(0, 7)}-01T00:00:00+01:00`);
     const [row] = await db
-      .select({ total: sql<number>`coalesce(sum(${payments.amountCents}), 0)` })
+      .select({ total: sql<number>`coalesce(sum(${payments.amountCents}), 0)::int` })
       .from(payments)
       .where(and(eq(payments.status, "succeeded"), gte(payments.createdAt, monthStart)));
     revenue = Number(row.total);

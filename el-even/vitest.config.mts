@@ -7,6 +7,11 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     fileParallelism: false,
     globalSetup: "./tests/global-setup.ts",
-    env: { DATABASE_URL: "file:./data/test.db", STRIPE_SECRET_KEY: "", RESEND_API_KEY: "" },
+    env: {
+      DATABASE_URL: process.env.TEST_DATABASE_URL || "postgres://postgres:postgres@localhost:5432/el_even_test",
+      DATABASE_URL_UNPOOLED: "",
+      STRIPE_SECRET_KEY: "",
+      RESEND_API_KEY: "",
+    },
   },
 });

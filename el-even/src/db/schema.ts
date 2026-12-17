@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { bigint, boolean, index, integer, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
 
 /* All money is integer euro cents. All stay dates are ISO "YYYY-MM-DD" strings
    in the property's local calendar. Timestamps are epoch milliseconds. */
@@ -36,63 +36,63 @@ export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export const HOUSEKEEPING_STATUSES = ["clean", "dirty", "cleaning", "inspect", "out_of_order"] as const;
 export type HousekeepingStatus = (typeof HOUSEKEEPING_STATUSES)[number];
 
-const now = sql`(unixepoch() * 1000)`;
+const now = sql`(extract(epoch from now()) * 1000)::bigint`;
 
-export const users = sqliteTable("users", {
+export const users = pgTable("users", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
   phone: text("phone"),
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ROLES }).notNull().default("guest"),
-  active: integer("active", { mode: "boolean" }).notNull().default(true),
-  createdAt: integer("created_at").notNull().default(now),
+  active: boolean("active").notNull().default(true),
+  createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
 });
 
-export const sessions = sqliteTable(
+export const sessions = pgTable(
   "sessions",
   {
     id: text("id").primaryKey(), // sha-256 of the cookie token
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    expiresAt: integer("expires_at").notNull(),
-    createdAt: integer("created_at").notNull().default(now),
+    expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
   },
   (t) => [index("sessions_user").on(t.userId)],
 );
 
 /** One-time tokens (password reset). Only the hash is stored. */
-export const tokens = sqliteTable("tokens", {
+export const tokens = pgTable("tokens", {
   id: text("id").primaryKey(), // sha-256 of the token
   userId: text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   purpose: text("purpose").notNull(),
-  expiresAt: integer("expires_at").notNull(),
+  expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
 });
 
-export const rateLimits = sqliteTable("rate_limits", {
+export const rateLimits = pgTable("rate_limits", {
   key: text("key").primaryKey(),
   count: integer("count").notNull(),
-  resetAt: integer("reset_at").notNull(),
+  resetAt: bigint("reset_at", { mode: "number" }).notNull(),
 });
 
 /** Operational record of a unit. Editorial content lives in src/content/units.ts. */
-export const units = sqliteTable("units", {
+export const units = pgTable("units", {
   id: text("id").primaryKey(), // slug, matches the content catalogue
   name: text("name").notNull(),
   nightlyRateCents: integer("nightly_rate_cents"), // null = rate not set, cannot be booked
   minNights: integer("min_nights").notNull().default(1),
   maxGuests: integer("max_guests").notNull().default(2),
-  bookable: integer("bookable", { mode: "boolean" }).notNull().default(false),
+  bookable: boolean("bookable").notNull().default(false),
   housekeeping: text("housekeeping", { enum: HOUSEKEEPING_STATUSES }).notNull().default("clean"),
   housekeepingNote: text("housekeeping_note"),
-  housekeepingAt: integer("housekeeping_at"),
+  housekeepingAt: bigint("housekeeping_at", { mode: "number" }),
   housekeepingBy: text("housekeeping_by"),
 });
 
-export const bookings = sqliteTable(
+export const bookings = pgTable(
   "bookings",
   {
     id: text("id").primaryKey(),
@@ -117,10 +117,10 @@ export const bookings = sqliteTable(
     guestNote: text("guest_note"),
     staffNote: text("staff_note"),
     source: text("source", { enum: ["web", "staff"] }).notNull().default("web"),
-    holdExpiresAt: integer("hold_expires_at"),
+    holdExpiresAt: bigint("hold_expires_at", { mode: "number" }),
     stripeSessionId: text("stripe_session_id"),
-    createdAt: integer("created_at").notNull().default(now),
-    cancelledAt: integer("cancelled_at"),
+    createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
+    cancelledAt: bigint("cancelled_at", { mode: "number" }),
   },
   (t) => [
     uniqueIndex("bookings_ref").on(t.ref),
@@ -130,7 +130,7 @@ export const bookings = sqliteTable(
 );
 
 /** Dates the owner closes for a unit (maintenance, owner use). */
-export const blocks = sqliteTable(
+export const blocks = pgTable(
   "blocks",
   {
     id: text("id").primaryKey(),
@@ -140,12 +140,12 @@ export const blocks = sqliteTable(
     startDate: text("start_date").notNull(),
     endDate: text("end_date").notNull(), // exclusive, like a check-out
     reason: text("reason"),
-    createdAt: integer("created_at").notNull().default(now),
+    createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
   },
   (t) => [index("blocks_unit").on(t.unitId)],
 );
 
-export const payments = sqliteTable(
+export const payments = pgTable(
   "payments",
   {
     id: text("id").primaryKey(),
@@ -161,7 +161,7 @@ export const payments = sqliteTable(
     methodDetail: text("method_detail"), // e.g. "card", "paypal", "klarna" as reported by Stripe
     note: text("note"),
     recordedBy: text("recorded_by"), // staff user id, null when recorded by the payment provider
-    createdAt: integer("created_at").notNull().default(now),
+    createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
   },
   (t) => [
     index("payments_booking").on(t.bookingId),
@@ -171,7 +171,7 @@ export const payments = sqliteTable(
 );
 
 /** Service requests, complaints and website enquiries share one queue model. */
-export const tickets = sqliteTable(
+export const tickets = pgTable(
   "tickets",
   {
     id: text("id").primaryKey(),
@@ -179,7 +179,7 @@ export const tickets = sqliteTable(
     kind: text("kind", { enum: TICKET_KINDS }).notNull(),
     department: text("department", { enum: DEPARTMENTS }).notNull(),
     status: text("status", { enum: TICKET_STATUSES }).notNull().default("open"),
-    urgent: integer("urgent", { mode: "boolean" }).notNull().default(false),
+    urgent: boolean("urgent").notNull().default(false),
     subject: text("subject").notNull(),
     body: text("body").notNull(),
     bookingId: text("booking_id").references(() => bookings.id),
@@ -188,13 +188,13 @@ export const tickets = sqliteTable(
     contactName: text("contact_name").notNull(),
     contactEmail: text("contact_email"),
     assignedTo: text("assigned_to").references(() => users.id),
-    createdAt: integer("created_at").notNull().default(now),
-    updatedAt: integer("updated_at").notNull().default(now),
+    createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull().default(now),
   },
   (t) => [uniqueIndex("tickets_number").on(t.number), index("tickets_queue").on(t.kind, t.department, t.status)],
 );
 
-export const ticketMessages = sqliteTable(
+export const ticketMessages = pgTable(
   "ticket_messages",
   {
     id: text("id").primaryKey(),
@@ -203,20 +203,20 @@ export const ticketMessages = sqliteTable(
       .references(() => tickets.id, { onDelete: "cascade" }),
     authorId: text("author_id"),
     authorName: text("author_name").notNull(),
-    fromStaff: integer("from_staff", { mode: "boolean" }).notNull(),
-    internal: integer("internal", { mode: "boolean" }).notNull().default(false), // staff-only note
+    fromStaff: boolean("from_staff").notNull(),
+    internal: boolean("internal").notNull().default(false), // staff-only note
     body: text("body").notNull(),
-    createdAt: integer("created_at").notNull().default(now),
+    createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
   },
   (t) => [index("ticket_messages_ticket").on(t.ticketId)],
 );
 
-export const settings = sqliteTable("settings", {
+export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(), // JSON
 });
 
-export const audit = sqliteTable(
+export const audit = pgTable(
   "audit",
   {
     id: text("id").primaryKey(),
@@ -226,19 +226,19 @@ export const audit = sqliteTable(
     entity: text("entity").notNull(),
     entityId: text("entity_id"),
     detail: text("detail"),
-    createdAt: integer("created_at").notNull().default(now),
+    createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
   },
   (t) => [index("audit_time").on(t.createdAt)],
 );
 
-export const outbox = sqliteTable("outbox", {
+export const outbox = pgTable("outbox", {
   id: text("id").primaryKey(),
   toEmail: text("to_email").notNull(),
   subject: text("subject").notNull(),
   body: text("body").notNull(),
   status: text("status", { enum: ["sent", "failed", "not_configured"] }).notNull(),
   error: text("error"),
-  createdAt: integer("created_at").notNull().default(now),
+  createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
 });
 
 export type User = typeof users.$inferSelect;
