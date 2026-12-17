@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { UnitImage } from "@/content/units";
 
-/** A unit photograph. Placeholder frames are vector files and are served as they are. */
+/** A unit photograph, cropped around its subject. */
 export function Photo({
   image,
   sizes,
@@ -23,6 +23,7 @@ export function Photo({
       preload={preload}
       unoptimized={image.src.endsWith(".svg")}
       className={className}
+      style={image.focus ? { objectPosition: image.focus } : undefined}
     />
   );
 }
@@ -30,17 +31,20 @@ export function Photo({
 /** Marks anything that is not yet real property content. */
 export function PlaceholderTag({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-block bg-ink px-2 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-white ${className}`}>
-      Development placeholder
+    <span className={`inline-block border border-current px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.2em] ${className}`}>
+      Sample
     </span>
   );
 }
 
+/** A quiet, honest line wherever sample content is on show. */
 export function PreviewNotice({ children }: { children: React.ReactNode }) {
   return (
-    <aside className="border-l-2 border-warn bg-warn/5 px-4 py-3 text-sm text-ink" role="note">
-      <strong className="font-semibold">Preview build. </strong>
-      {children}
+    <aside className="flex gap-3 border-l border-brass pl-4 text-sm text-muted" role="note">
+      <p>
+        <strong className="font-semibold text-ink">Sample content. </strong>
+        {children}
+      </p>
     </aside>
   );
 }

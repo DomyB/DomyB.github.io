@@ -18,7 +18,7 @@ export default function AboutPage() {
       </div>
 
       <section className="shell grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_2fr]">
-        <h2 className="eyebrow text-rosso">The idea</h2>
+        <h2 className="eyebrow text-brass">The idea</h2>
         <div className="max-w-2xl space-y-6 text-lg">
           <p className="display text-3xl leading-snug sm:text-4xl">{property.tagline}.</p>
           {property.introduction.map((p) => (
@@ -35,7 +35,7 @@ export default function AboutPage() {
           <ol className="mt-12 grid gap-12 md:grid-cols-3">
             {property.highlights.map((h, i) => (
               <li key={h.title} className="border-t border-ink pt-6">
-                <span className="eyebrow text-rosso">{String(i + 1).padStart(2, "0")}</span>
+                <span className="eyebrow text-brass">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="display mt-3 text-3xl">{h.title}</h3>
                 <p className="mt-3 text-muted">{h.body}</p>
               </li>
@@ -45,7 +45,7 @@ export default function AboutPage() {
       </section>
 
       <section className="shell grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_2fr]" aria-labelledby="about-villa">
-        <p className="eyebrow text-rosso">Coming soon</p>
+        <p className="eyebrow text-brass">Coming soon</p>
         <div className="max-w-2xl">
           <h2 id="about-villa" className="display text-4xl sm:text-5xl">
             {property.villa.title}

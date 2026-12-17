@@ -1,18 +1,20 @@
 @import "tailwindcss";
 
-/* Palette drawn from what the property actually shows: the travertine of the
-   Trevi photograph, the pines of the countryside image, and the red of the
-   El-Even mark (#CC0033), used only for actions and small accents. */
+/* Palette: warm ivory and travertine for the page, near-black espresso for
+   type, deep cypress for dark sections, an oxblood taken from the El-Even
+   mark for actions, and a muted brass for small labels and hairlines. Flat
+   colour only: no gradients on surfaces, no metallic effects. */
 @theme {
-  --color-paper: #fbf9f5;
-  --color-travertine: #f2ede4;
-  --color-stone: #dcd4c6;
-  --color-ink: #1e1c1a;
-  --color-muted: #625c54;
-  --color-night: #14120f;
-  --color-pine: #2c362c;
-  --color-rosso: #cc0033;
-  --color-rosso-deep: #a30029;
+  --color-paper: #f8f4ed;
+  --color-travertine: #efe9de;
+  --color-stone: #d8cfc0;
+  --color-ink: #1a1815;
+  --color-muted: #685f54;
+  --color-night: #100f0c;
+  --color-pine: #1d2721;
+  --color-rosso: #7a1b29;
+  --color-rosso-deep: #5a111c;
+  --color-brass: #846634;
   --color-ok: #2f6b45;
   --color-warn: #8a5a00;
 
@@ -69,9 +71,9 @@ p {
     line-height: 1.04;
   }
   .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.26em;
     text-transform: uppercase;
   }
   .shell {
@@ -85,11 +87,11 @@ p {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.875rem;
-    padding: 0.7rem 1.6rem;
-    font-size: 0.8125rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.9rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     border: 1px solid transparent;
     transition:
@@ -134,6 +136,13 @@ p {
     background: #fff;
     color: var(--color-ink);
   }
+  .btn-ivory {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .btn-ivory:hover {
+    background: #fff;
+  }
   .btn-sm {
     min-height: 2.25rem;
     padding: 0.4rem 0.9rem;
@@ -176,6 +185,51 @@ p {
   }
   .rule {
     border-top: 1px solid var(--color-stone);
+  }
+  /* A short brass hairline used above section labels. */
+  .tick::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 1px;
+    margin-bottom: 1.1rem;
+    background: var(--color-brass);
+  }
+  .on-dark .tick::before,
+  .on-dark.tick::before {
+    background: rgb(255 255 255 / 0.55);
+  }
+
+  /* Calendar used by the date picker. */
+  .cal-day {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    font-size: 0.9375rem;
+    border-radius: 9999px;
+    cursor: pointer;
+  }
+  .cal-day:hover:not(:disabled) {
+    background: var(--color-travertine);
+  }
+  .cal-day:disabled {
+    color: var(--color-stone);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .cal-day[data-in-range="true"] {
+    background: var(--color-travertine);
+    border-radius: 0;
+  }
+  .cal-day[data-edge="true"],
+  .cal-day[data-edge="true"]:hover {
+    background: var(--color-ink);
+    color: #fff;
+    border-radius: 9999px;
+  }
+  .cal-day[data-today="true"]:not([data-edge="true"]) {
+    box-shadow: inset 0 0 0 1px var(--color-brass);
   }
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
-import { Photo, PlaceholderTag, PreviewNotice } from "@/components/photo";
+import { Photo, PreviewNotice } from "@/components/photo";
 import { property } from "@/content/property";
 import { specRows } from "@/content/units";
 import { formatMoney } from "@/lib/dates";
@@ -26,14 +26,6 @@ export default async function ApartmentsPage() {
       </PageIntro>
 
       <div className="shell pb-24">
-        {anyPlaceholder ? (
-          <div className="mb-12">
-            <PreviewNotice>
-              These are placeholder entries. El-Even has not yet published its apartments, so names, details, rates and images here are not real and are hidden on the live site.
-            </PreviewNotice>
-          </div>
-        ) : null}
-
         {units.length === 0 ? (
           <div className="rule max-w-2xl pt-10">
             <p className="display text-3xl">The individual apartments are not yet listed online.</p>
@@ -43,17 +35,17 @@ export default async function ApartmentsPage() {
             </a>
           </div>
         ) : (
-          <ul className="space-y-20">
+          <ul className="space-y-24 sm:space-y-32">
             {units.map(({ content: unit, ops, canBook }, i) => {
               const rows = specRows(unit, ops?.maxGuests);
               return (
                 <li key={unit.slug} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
                   <Link href={`/apartments/${unit.slug}`} className={`group relative block overflow-hidden ${i % 2 ? "lg:order-2" : ""}`} aria-label={`${unit.name}: view apartment`}>
-                    <Photo image={unit.images[0]} sizes="(min-width: 1024px) 50vw, 92vw" preload={i === 0} className="aspect-[16/11] h-auto w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]" />
-                    {!unit.verified ? <PlaceholderTag className="absolute left-3 top-3" /> : null}
+                    <Photo image={unit.images[unit.cover]} sizes="(min-width: 1024px) 50vw, 92vw" preload={i === 0} className="aspect-[5/4] h-auto w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]" />
                   </Link>
                   <div>
-                    <h2 className="display text-4xl sm:text-5xl">{unit.name}</h2>
+                    {unit.specs.neighbourhood ? <p className="eyebrow tick text-brass">{unit.specs.neighbourhood}</p> : null}
+                    <h2 className="display text-4xl sm:text-6xl">{unit.name}</h2>
                     <p className="mt-4 text-lg text-muted">{unit.summary}</p>
                     <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-stone py-5 sm:grid-cols-3">
                       {rows.length ? (
@@ -96,6 +88,14 @@ export default async function ApartmentsPage() {
             })}
           </ul>
         )}
+
+        {anyPlaceholder ? (
+          <div className="mt-20 max-w-3xl">
+            <PreviewNotice>
+              El-Even has not yet published its apartments. The names, details, rates, locations and photographs here are samples for demonstration, and are hidden on the live site.
+            </PreviewNotice>
+          </div>
+        ) : null}
 
         {compared.length > 1 ? (
           <section className="mt-24" aria-labelledby="compare">

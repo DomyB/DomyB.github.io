@@ -64,13 +64,14 @@ async function webhook(payload, { sign = true } = {}) {
 
   await page.goto(BASE);
   check("home: headline, nav and Book are present", (await page.getByRole("heading", { level: 1, name: "Unusual hospitality in Rome" }).isVisible()) && (await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Apartments" }).isVisible()) && (await page.getByRole("banner").getByRole("link", { name: "Book", exact: true }).isVisible()));
-  check("home: placeholders are labelled as such", (await body(page)).includes("DEVELOPMENT PLACEHOLDER") || (await body(page)).toLowerCase().includes("development placeholder"));
+  check("home: sample content is labelled as such", (await body(page)).includes("Sample content") && (await body(page)).includes("do not describe real units"));
+  check("home: availability can be checked from the first screen", await page.getByRole("button", { name: "Check availability" }).first().isVisible());
 
   /* ------------------------------------------------ Room page + step inside */
   console.log("\nApartment page, gallery, Step inside");
   await page.goto(`${BASE}/apartments/apartment-a`);
-  check("name, rate, Book and Step inside are visible at once", (await page.getByRole("heading", { level: 1, name: "Apartment A" }).isVisible()) && (await page.getByRole("link", { name: "Book this apartment" }).first().isVisible()) && (await page.getByRole("button", { name: "Step inside" }).isVisible()) && (await body(page)).includes("€100"));
-  const dialog = page.getByRole("dialog", { name: "Step inside Apartment A" });
+  check("name, rate, Book and Step inside are visible at once", (await page.getByRole("heading", { level: 1, name: "Casa Trevi" }).isVisible()) && (await page.getByRole("link", { name: "Book this apartment" }).first().isVisible()) && (await page.getByRole("button", { name: "Step inside" }).isVisible()) && (await body(page)).includes("€220"));
+  const dialog = page.getByRole("dialog", { name: "Step inside Casa Trevi" });
   check("Step inside is closed until asked for, and loads no frames", !(await dialog.isVisible()) && (await dialog.locator("img").count()) === 0);
   await page.getByRole("button", { name: "Step inside" }).click();
   check("Step inside opens on the doorway", (await dialog.isVisible()) && (await dialog.innerText()).includes("1 of 3"));
@@ -88,44 +89,54 @@ async function webhook(payload, { sign = true } = {}) {
   const calmPage = await calm.newPage();
   await calmPage.goto(`${BASE}/apartments/apartment-a`);
   await calmPage.getByRole("button", { name: "Step inside" }).click();
-  const calmDialog = calmPage.getByRole("dialog", { name: "Step inside Apartment A" });
+  const calmDialog = calmPage.getByRole("dialog", { name: "Step inside Casa Trevi" });
   await calmPage.waitForTimeout(6400);
   check("reduced motion: no autoplay, no push-in, manual steps only", (await calmDialog.innerText()).includes("1 of 3") && (await calmDialog.getByRole("button", { name: "Pause" }).count()) === 0 && (await calmDialog.locator(".frame-media").first().evaluate((el) => getComputedStyle(el).animationName)) === "none");
   await calmDialog.getByRole("button", { name: "Next step" }).click();
   check("reduced motion: Next still works", (await calmDialog.innerText()).includes("2 of 3"));
   await calm.close();
 
-  const firstPhoto = page.getByRole("button", { name: "Enlarge photo 1 of 3" });
+  const firstPhoto = page.getByRole("button", { name: "Enlarge photo 1 of 5" });
   await firstPhoto.focus();
   await page.keyboard.press("Enter");
   const lightbox = page.getByRole("dialog", { name: /enlarged photograph/ });
-  check("gallery opens from the keyboard", (await lightbox.isVisible()) && (await lightbox.innerText()).includes("1 / 3"));
+  check("gallery opens from the keyboard", (await lightbox.isVisible()) && (await lightbox.innerText()).includes("1 / 5"));
   await page.keyboard.press("ArrowRight");
-  check("gallery arrow keys move between photos", (await lightbox.innerText()).includes("2 / 3"));
+  check("gallery arrow keys move between photos", (await lightbox.innerText()).includes("2 / 5"));
   await page.keyboard.press("Escape");
   check("gallery closes with Escape", !(await lightbox.isVisible()));
 
   /* ------------------------------------------------------------- Booking */
   console.log("\nBooking and payment");
   await page.goto(`${BASE}/apartments/apartment-a`);
-  await page.getByLabel("Arrival").fill(IN);
-  await page.getByLabel("Departure").fill(OUT);
+  const form = page.locator("#book");
+  await form.getByRole("button", { name: /Dates/ }).click();
+  const calendar = form.getByRole("dialog", { name: "Choose your dates" });
+  const day = async (date) => {
+    for (let i = 0; i < 24 && (await calendar.locator(`[data-date="${date}"]:visible`).count()) === 0; i++) await calendar.getByRole("button", { name: "Next month" }).click();
+    return calendar.locator(`[data-date="${date}"]:visible`);
+  };
+  check("past days cannot be chosen in the calendar", await calendar.locator(`[data-date="${iso(-1)}"]`).first().isDisabled().catch(() => true));
+  await (await day(IN)).click();
+  await (await day(OUT)).click();
+  check("the calendar closes with both dates chosen", !(await calendar.isVisible()) && (await form.locator('input[name="in"]').inputValue()) === IN && (await form.locator('input[name="out"]').inputValue()) === OUT);
   await Promise.all([page.waitForURL(/\/book\?/), page.getByRole("button", { name: "Check availability" }).click()]);
   const u = new URL(page.url());
   check("apartment, dates and guests carry into booking", u.searchParams.get("unit") === "apartment-a" && u.searchParams.get("in") === IN && u.searchParams.get("out") === OUT && u.searchParams.get("adults") === "2");
-  check("total is shown before any details are asked", (await body(page)).includes("€300") && (await page.getByRole("heading", { name: "Your details" }).isVisible()));
+  check("total is shown before any details are asked", (await body(page)).includes("€660") && (await page.getByRole("heading", { name: "Your details" }).isVisible()));
   await page.getByLabel("Full name").fill("Giulia Prova");
   await page.getByLabel("Email").fill("giulia@example.test");
+  await page.getByText("Choose a password now (optional)").click();
   await page.getByLabel("Choose a password").fill("short");
   await page.getByLabel(/privacy notice/).check();
   check("online payment is offered and preselected", await page.getByRole("radio", { name: /Pay securely online now/ }).isChecked());
   await page.getByLabel("Choose a password").fill("a-long-guest-password");
   await Promise.all([page.waitForURL(/\/account\/bookings\/EE-/, { timeout: 60000 }), page.getByRole("button", { name: "Continue" }).click()]);
   const ref1 = new URL(page.url()).pathname.split("/").pop();
-  check("booking is created and held; unavailable payment page degrades gracefully", page.url().includes("checkout=unavailable") && (await body(page)).includes("Awaiting confirmation") && (await page.getByRole("button", { name: /Pay €300 now/ }).isVisible()), page.url());
+  check("booking is created and held; unavailable payment page degrades gracefully", page.url().includes("checkout=unavailable") && (await body(page)).includes("Awaiting confirmation") && (await page.getByRole("button", { name: /Pay €660 now/ }).isVisible()), page.url());
   const row1 = (await db.query("select id from bookings where ref = $1", [ref1])).rows[0];
 
-  const event = { id: "evt_e2e_1", object: "event", type: "checkout.session.completed", data: { object: { id: "cs_test_e2e_1", object: "checkout.session", status: "complete", payment_status: "paid", amount_total: 30000, payment_intent: "pi_e2e_1", client_reference_id: ref1, payment_method_types: ["card"], metadata: { bookingId: row1.id, bookingRef: ref1 } } } };
+  const event = { id: "evt_e2e_1", object: "event", type: "checkout.session.completed", data: { object: { id: "cs_test_e2e_1", object: "checkout.session", status: "complete", payment_status: "paid", amount_total: 66000, payment_intent: "pi_e2e_1", client_reference_id: ref1, payment_method_types: ["card"], metadata: { bookingId: row1.id, bookingRef: ref1 } } } };
   check("webhook rejects a forged payment notification", (await webhook(event, { sign: false })) === 400);
   check("booking is still unpaid after the forged notification", (await page.reload(), (await body(page)).includes("Awaiting confirmation")));
   check("webhook accepts a correctly signed notification", (await webhook(event)) === 200 && (await webhook(event)) === 200);
@@ -136,7 +147,7 @@ async function webhook(payload, { sign = true } = {}) {
   const g2 = await ctx();
   const p2 = await g2.newPage();
   await p2.goto(`${BASE}/book?${stayQuery("apartment-a")}`);
-  check("the same nights cannot be booked twice", (await body(p2)).includes("Apartment A is not available for those dates") && (await body(p2)).includes("Not available for these dates"));
+  check("the same nights cannot be booked twice", (await body(p2)).includes("Casa Trevi is not available for those dates") && (await body(p2)).includes("Not available for these dates"));
   await p2.goto(`${BASE}/book?unit=apartment-a&in=${OUT}&out=${iso(45)}&adults=9&children=0`);
   check("capacity is enforced", (await body(p2)).includes("sleeps up to 4"));
 
@@ -158,7 +169,7 @@ async function webhook(payload, { sign = true } = {}) {
   await owner.goto(`${BASE}/policies`);
   check("stay information shows the owner's check-in time and payment methods", (await body(owner)).includes("From 15:00") && (await body(owner)).includes("Bank transfer"));
   await owner.goto(`${BASE}/staff/units`);
-  const unitC = owner.locator("section", { has: owner.getByRole("heading", { name: "Apartment C" }) });
+  const unitC = owner.locator("section", { has: owner.getByRole("heading", { name: "Attico Salaria" }) });
   await unitC.getByLabel("Per night (€)").fill("250");
   await unitC.getByRole("button", { name: "Save" }).click();
   await unitC.getByText("Saved.").waitFor();
@@ -181,12 +192,16 @@ async function webhook(payload, { sign = true } = {}) {
   await p2.goto(`${BASE}/book?${stayQuery("apartment-b")}`);
   await p2.getByLabel("Full name").fill("Henrik Test");
   await p2.getByLabel("Email").fill("henrik@example.test");
-  await p2.getByLabel("Choose a password").fill("another-guest-password");
   await p2.getByRole("radio", { name: /Bank transfer/ }).check();
   await p2.getByLabel(/privacy notice/).check();
   await Promise.all([p2.waitForURL(/\/account\/bookings\/EE-/, { timeout: 30000 }), p2.getByRole("button", { name: "Continue" }).click()]);
   const ref2 = new URL(p2.url()).pathname.split("/").pop().split("?")[0];
-  check("bank-transfer booking shows the property's bank details and the reference", (await body(p2)).includes("IT60X0542811101000000123456") && (await body(p2)).includes(ref2) && (await body(p2)).includes("€450"));
+  check("bank-transfer booking shows the property's bank details and the reference", (await body(p2)).includes("IT60X0542811101000000123456") && (await body(p2)).includes(ref2) && (await body(p2)).includes("€870"));
+  check("a guest who booked without a password is invited to choose one", await p2.getByRole("heading", { name: "Keep this booking within reach" }).isVisible());
+  await p2.locator("#bk-password").fill("another-guest-password");
+  await p2.getByRole("button", { name: "Save password" }).click();
+  await p2.getByText(/Password saved/).waitFor();
+  check("after choosing a password the invitation is gone", (await p2.reload(), (await p2.getByRole("heading", { name: "Keep this booking within reach" }).count()) === 0));
   check("a guest cannot open another guest's booking", (await p2.goto(`${BASE}/account/bookings/${ref1}`)).status() === 404);
   check("a guest cannot enter the back office", (await p2.goto(`${BASE}/staff`), p2.url().endsWith("/account")));
 
@@ -272,8 +287,8 @@ async function webhook(payload, { sign = true } = {}) {
   const cln = await clnCtx.newPage();
   await login(cln, "housekeeping@example.test");
   t = await body(cln);
-  check("housekeeping staff land on the board with no guest names, contacts or money", cln.url().endsWith("/staff/housekeeping") && t.includes("Apartment A") && !t.includes("Giulia") && !t.includes("Henrik") && !t.includes("€"));
-  const cardB = cln.locator("section", { has: cln.getByRole("heading", { name: "Apartment B" }) });
+  check("housekeeping staff land on the board with no guest names, contacts or money", cln.url().endsWith("/staff/housekeeping") && t.includes("Casa Trevi") && !t.includes("Giulia") && !t.includes("Henrik") && !t.includes("€"));
+  const cardB = cln.locator("section", { has: cln.getByRole("heading", { name: "Casa Parioli" }) });
   await cardB.getByLabel("Status").selectOption("cleaning");
   await cardB.getByRole("button", { name: "Save" }).click();
   await cardB.getByText("Saved.").waitFor();
@@ -306,7 +321,7 @@ async function webhook(payload, { sign = true } = {}) {
   await mgr.getByRole("button", { name: "Check out" }).click();
   await mgr.getByText("Checked out", { exact: true }).waitFor();
   await cln.goto(`${BASE}/staff/housekeeping`);
-  const cardA = cln.locator("section", { has: cln.getByRole("heading", { name: "Apartment A" }) });
+  const cardA = cln.locator("section", { has: cln.getByRole("heading", { name: "Casa Trevi" }) });
   check("check-out puts the apartment on the cleaning list", (await cardA.innerText()).includes("Needs cleaning"));
 
   await page.goto(`${BASE}/contact`);
@@ -326,7 +341,7 @@ async function webhook(payload, { sign = true } = {}) {
   await owner.locator("#rf-amount").fill("50");
   await owner.getByRole("button", { name: "Record refund" }).click();
   await owner.getByText("Refund recorded.").waitFor();
-  check("owner records a refund and the balance follows", (await owner.reload(), (await body(owner)).includes("€400") && (await body(owner)).includes("-€50")));
+  check("owner records a refund and the balance follows", (await owner.reload(), (await body(owner)).includes("€820") && (await body(owner)).includes("-€50")));
   await owner.goto(`${BASE}/staff/activity`);
   t = await body(owner);
   check("activity log names who did what", t.includes("Marco Manager") && t.includes("booking.checked_in") && t.includes("payment.recorded") && t.includes("Olivia Owner") && t.includes("settings.updated"));

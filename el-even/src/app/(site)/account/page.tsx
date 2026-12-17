@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { changePassword, logout, updateProfile } from "@/actions/auth";
 import { ActionForm, SubmitButton } from "@/components/action-form";
+import { ChoosePassword } from "@/components/choose-password";
 import { BookingBadge, liveStatus, TicketBadge } from "@/components/badges";
 import { db } from "@/db";
-import { bookings, tickets, units } from "@/db/schema";
+import { bookings, tickets, units, users } from "@/db/schema";
 import { requireGuest } from "@/lib/auth";
 import { formatDate, formatMoney, todayInRome } from "@/lib/dates";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
@@ -17,6 +18,8 @@ const GUEST_TICKET_LABELS = { open: "Received", in_progress: "In progress", done
 
 export default async function AccountPage() {
   const user = await requireGuest("/account");
+  const [account] = await db.select({ passwordSet: users.passwordSet }).from(users).where(eq(users.id, user.id)).limit(1);
+  const hasPassword = account?.passwordSet ?? true;
   const today = todayInRome();
   const [mine, requests] = await Promise.all([
     db
@@ -52,7 +55,7 @@ export default async function AccountPage() {
     <div className="shell py-12 sm:py-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow text-rosso">My stay</p>
+          <p className="eyebrow text-brass">My stay</p>
           <h1 className="display mt-3 text-4xl sm:text-6xl">Welcome, {user.name.split(" ")[0]}</h1>
         </div>
         <form action={logout}>
@@ -120,17 +123,21 @@ export default async function AccountPage() {
         </div>
         <div>
           <h2 className="display text-3xl">Password</h2>
-          <ActionForm action={changePassword} resetOnSuccess className="mt-5 grid gap-4">
-            <div>
-              <label className="label" htmlFor="pw-current">Current password</label>
-              <input id="pw-current" name="current" type="password" className="field" required autoComplete="current-password" />
-            </div>
-            <div>
-              <label className="label" htmlFor="pw-new">New password</label>
-              <input id="pw-new" name="password" type="password" className="field" required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" />
-            </div>
-            <div><SubmitButton className="btn btn-ink">Change password</SubmitButton></div>
-          </ActionForm>
+          {hasPassword ? (
+            <ActionForm action={changePassword} resetOnSuccess className="mt-5 grid gap-4">
+              <div>
+                <label className="label" htmlFor="pw-current">Current password</label>
+                <input id="pw-current" name="current" type="password" className="field" required autoComplete="current-password" />
+              </div>
+              <div>
+                <label className="label" htmlFor="pw-new">New password</label>
+                <input id="pw-new" name="password" type="password" className="field" required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" />
+              </div>
+              <div><SubmitButton className="btn btn-ink">Change password</SubmitButton></div>
+            </ActionForm>
+          ) : (
+            <ChoosePassword />
+          )}
         </div>
       </section>
     </div>

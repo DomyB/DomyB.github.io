@@ -90,12 +90,16 @@ export const launchBlockers: { area: string; needed: string }[] = [
   {
     area: "Inventory",
     needed:
-      "The real list of apartments: names, descriptions, size, beds, capacity, view, amenities. el-even.com lists none; the three units in the catalogue are development placeholders.",
+      "The real list of apartments: names, descriptions, size, beds, capacity, view, amenities. el-even.com lists none; the three apartments in the catalogue (Casa Trevi, Casa Parioli, Attico Salaria) are invented samples.",
   },
-  { area: "Photography", needed: "Doorway, interior and view/feature photographs (and ideally walk-in footage) for every apartment. Only a logo and two general images exist." },
+  {
+    area: "Photography",
+    needed:
+      "The property's own doorway, interior and view photographs (and ideally walk-in footage) for every apartment, plus a home page image. Everything in public/photos/sample is stock photography that shows other places.",
+  },
   { area: "Rates", needed: "Nightly rates, minimum stays and any seasonal pricing, entered by the owner in Staff → Apartments & rates." },
   { area: "Payments", needed: "A Stripe account for the operating company, with the payment methods to offer switched on, and its keys in the environment." },
-  { area: "Addresses", needed: "Guest-facing addresses and arrival instructions for each apartment, so the Location page can show a map." },
+  { area: "Addresses", needed: "Real guest-facing addresses and arrival instructions for each apartment. The addresses and map pins shown now are samples." },
   { area: "Policies", needed: "Check-in and check-out times, cancellation terms, house rules, city tourist tax handling. Times are set in Staff → Settings; the rest needs written policy text." },
   { area: "Legal", needed: "VAT number, CIN code(s), and a privacy policy reviewed for bookings, accounts and payments. Guest registration with the police portal (Alloggiati Web) stays a manual process." },
   { area: "Email", needed: "An email provider key so confirmations, password resets and staff alerts are delivered." },

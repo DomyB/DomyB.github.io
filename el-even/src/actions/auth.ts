@@ -90,7 +90,7 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
     .where(and(eq(tokens.id, hashToken(token)), eq(tokens.purpose, "password_reset"), gt(tokens.expiresAt, Date.now())))
     .limit(1);
   if (!row) return { error: "This link has expired or was already used. Please request a new one." };
-  await db.update(users).set({ passwordHash: await hashPassword(password) }).where(eq(users.id, row.userId));
+  await db.update(users).set({ passwordHash: await hashPassword(password), passwordSet: true }).where(eq(users.id, row.userId));
   await db.delete(tokens).where(eq(tokens.userId, row.userId));
   await destroyAllSessions(row.userId);
   redirect("/login?reset=1");
@@ -105,6 +105,20 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   return { ok: "Saved." };
 }
 
+/** For an account opened automatically while booking: the first password needs no old one. */
+export async function choosePassword(_: FormState, form: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Please sign in again." };
+  const [row] = await db.select({ passwordSet: users.passwordSet }).from(users).where(eq(users.id, user.id)).limit(1);
+  if (!row || row.passwordSet) return { error: "This account already has a password. Change it from your account page." };
+  const next = String(form.get("password") ?? "");
+  const problem = passwordProblem(next);
+  if (problem) return { error: problem };
+  await db.update(users).set({ passwordHash: await hashPassword(next), passwordSet: true }).where(eq(users.id, user.id));
+  // No refresh here: the confirmation stays on screen until the guest moves on.
+  return { ok: "Password saved. You can now sign in from any device." };
+}
+
 export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
   const user = await getCurrentUser();
   if (!user) return { error: "Please sign in again." };
@@ -113,7 +127,7 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   const next = String(form.get("password") ?? "");
   const problem = passwordProblem(next);
   if (problem) return { error: problem };
-  await db.update(users).set({ passwordHash: await hashPassword(next) }).where(eq(users.id, user.id));
+  await db.update(users).set({ passwordHash: await hashPassword(next), passwordSet: true }).where(eq(users.id, user.id));
   // Sign out every other device, then keep this one signed in.
   await destroyAllSessions(user.id);
   await createSession(user);

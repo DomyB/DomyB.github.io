@@ -4,9 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cancelBooking, createComplaint, createRequest, payBooking } from "@/actions/guest";
 import { ActionForm, SubmitButton } from "@/components/action-form";
+import { ChoosePassword } from "@/components/choose-password";
 import { BookingBadge, liveStatus, PAYMENT_CHOICE_LABELS, PAYMENT_METHOD_LABELS, TicketBadge } from "@/components/badges";
 import { db } from "@/db";
-import { tickets } from "@/db/schema";
+import { tickets, users } from "@/db/schema";
 import { property } from "@/content/property";
 import { requireGuest } from "@/lib/auth";
 import { getBookingByRef } from "@/lib/bookings";
@@ -50,6 +51,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const hasMoney = payments.some((p) => p.status !== "failed");
   const related = await db.select().from(tickets).where(eq(tickets.bookingId, b.id)).orderBy(desc(tickets.updatedAt));
   const mine = related.filter((t) => t.userId === user.id);
+  const [account] = await db.select({ passwordSet: users.passwordSet }).from(users).where(eq(users.id, user.id)).limit(1);
 
   const banner =
     status === "confirmed" && sp.checkout === "success"
@@ -81,6 +83,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
       {banner ? (
         <p role="status" className={`mt-8 border-l-2 px-4 py-3 ${banner.tone === "ok" ? "border-ok bg-ok/5 text-ok" : "border-warn bg-warn/5 text-ink"}`}>{banner.text}</p>
+      ) : null}
+      {account && !account.passwordSet ? (
+        <section className="mt-8 max-w-xl border border-stone bg-white p-6" aria-labelledby="save-booking">
+          <h2 id="save-booking" className="display text-2xl">Keep this booking within reach</h2>
+          <ChoosePassword id="bk" />
+        </section>
       ) : null}
       {status === "pending" && b.holdExpiresAt && !processing ? (
         <p className="mt-4 text-muted">Your dates are held until {formatDateTime(b.holdExpiresAt)} (Rome time).</p>
@@ -176,7 +184,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
         <aside className="space-y-8 self-start">
           <section className="bg-travertine p-6 sm:p-8" aria-labelledby="b-payment">
-            <h2 id="b-payment" className="eyebrow text-rosso">Payment</h2>
+            <h2 id="b-payment" className="eyebrow text-brass">Payment</h2>
             <dl className="mt-4 space-y-2">
               <div className="flex justify-between"><dt className="text-muted">{b.nights} × {formatMoney(b.nightlyRateCents)}</dt><dd>{formatMoney(b.totalCents)}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">Paid</dt><dd>{formatMoney(paidCents)}</dd></div>

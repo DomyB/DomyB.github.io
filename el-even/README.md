@@ -60,9 +60,13 @@ Service staff see a guest's first name and apartment only. Housekeeping see no g
 
 All guest-facing apartment content is in one file: `src/content/units.ts`. Property facts are in `src/content/property.ts`. Rates, capacity, minimum stay and closures are edited by the owner in the back office under **Apartments**.
 
-The three apartments in the file today are **development placeholders** (`verified: false`). They are hidden from the public site unless `SHOW_PLACEHOLDER_UNITS=1`, and their pictures are labelled placeholder artwork, not photographs. To publish a real apartment, fill in its entry from confirmed facts, add its photographs under `public/photos/`, and set `verified: true`.
+The three apartments in the file today (Casa Trevi, Casa Parioli, Attico Salaria) are **samples** (`verified: false`): invented names, details and addresses, illustrated with stock photographs from `public/photos/sample/` (sources in its `CREDITS.md`). They are hidden from the public site unless `DEMO_MODE=1` or `SHOW_PLACEHOLDER_UNITS=1`, and every page that shows them says they are samples. To publish a real apartment, fill in its entry from confirmed facts, add its photographs under `public/photos/`, and set `verified: true`.
 
 "Step inside" is art-directed per apartment in the same file: three stills (door, interior, view or strongest feature), each with its own crop focus and caption, and an optional short video.
+
+## Booking
+
+Dates are chosen in a calendar that strikes out nights already taken for the apartment. A guest books with a name and an email: the guest account is opened automatically, they stay signed in on that device, and they are invited to choose a password afterwards (or can choose one while booking).
 
 ## Payments
 
@@ -122,10 +126,10 @@ Both test commands need a local PostgreSQL server (defaults: databases `el_even_
 The owner's dashboard shows this list too (`launchBlockers` in `src/content/property.ts`).
 
 - **Inventory**: el-even.com lists no individual apartments yet. Names, sizes, beds, capacity, views and amenities are needed for each one.
-- **Photography**: door, interior and view (or strongest feature) for each apartment, plus a gallery. The countryside picture taken from el-even.com looks like a stock photograph and should be replaced with one of the estate.
+- **Photography**: the property's own photographs for the home page and for each apartment (door, interior, view or strongest feature, plus a gallery). Everything in `public/photos/sample/` is stock photography of other places.
 - **Rates**: nightly rates, minimum stays, tourist tax and any cleaning fee.
 - **Payments**: a Stripe account for the operating company, with the webhook above.
-- **Addresses**: guest-facing addresses, needed before any map is shown.
+- **Addresses**: real guest-facing addresses. The addresses and map pins shown now are samples.
 - **Policies**: cancellation terms, check-in and check-out times, house rules.
 - **Legal**: VAT number, CIN codes, and a review of the privacy notice now that the site holds guest accounts and reservations.
 - **Email**: a sending domain so confirmations and password resets are delivered.

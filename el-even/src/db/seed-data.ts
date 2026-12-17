@@ -25,10 +25,10 @@ export async function ensureUser(db: Db, email: string, password: string, name: 
   return true;
 }
 
-/** Sample accounts and round, obviously artificial rates. For development, tests and demonstration mode only. */
+/** Sample accounts and sample rates. For development, tests and demonstration mode only. */
 export async function seedDemo(db: Db, password = DEMO_PASSWORD): Promise<void> {
   for (const a of DEMO_ACCOUNTS) await ensureUser(db, a.email, password, a.name, a.role);
-  const rates: Record<string, number> = { "apartment-a": 10000, "apartment-b": 15000, "apartment-c": 20000 };
+  const rates: Record<string, number> = { "apartment-a": 22000, "apartment-b": 29000, "apartment-c": 34000 };
   for (const [id, nightlyRateCents] of Object.entries(rates)) {
     await db.update(units).set({ nightlyRateCents, bookable: true, maxGuests: 4 }).where(eq(units.id, id));
   }

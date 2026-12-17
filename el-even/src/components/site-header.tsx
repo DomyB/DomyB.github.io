@@ -39,7 +39,7 @@ export function SiteHeader() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
         Skip to content
       </a>
-      <div className="shell flex h-[4.5rem] items-center justify-between gap-6">
+      <div className="shell flex h-[4.75rem] items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-3" aria-label="El-Even, home">
           <span className={`grid size-11 place-items-center rounded-full ${light ? "bg-white" : ""}`}>
             <Image src="/brand/el-even-logo.svg" alt="" width={44} height={44} unoptimized />
@@ -64,7 +64,7 @@ export function SiteHeader() {
           <Link href="/account" className="eyebrow hidden py-1 hover:underline sm:block">
             My stay
           </Link>
-          <Link href="/book" className="btn btn-primary btn-sm sm:min-h-[2.75rem] sm:px-6 sm:text-[0.75rem]">
+          <Link href="/book" className={`btn ${light ? "btn-ivory" : "btn-primary"} btn-sm sm:min-h-[2.75rem] sm:px-7 sm:text-[0.6875rem]`}>
             Book
           </Link>
           <button

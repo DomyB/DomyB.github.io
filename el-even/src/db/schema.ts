@@ -46,6 +46,8 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ROLES }).notNull().default("guest"),
   active: boolean("active").notNull().default(true),
+  /** False for an account made automatically while booking, until the guest chooses a password. */
+  passwordSet: boolean("password_set").notNull().default(true),
   createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
 });
 

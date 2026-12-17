@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-function plusDays(iso: string, days: number) {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
+import { DateRange } from "./date-range";
 
 /** Dates and guests. Submits as a plain GET to /book, so the selected apartment,
     dates and guest count travel in the address and can be shared or bookmarked. */
@@ -27,32 +22,34 @@ export function StayForm({
 }) {
   const [checkIn, setCheckIn] = useState(initial?.checkIn ?? "");
   const [checkOut, setCheckOut] = useState(initial?.checkOut ?? "");
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   return (
-    <form action="/book" method="get" className={layout === "row" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.7fr_0.7fr_auto] lg:items-end" : "grid gap-4"}>
+    <form
+      action="/book"
+      method="get"
+      className={layout === "row" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.7fr_0.6fr_0.6fr_auto] lg:items-end" : "grid gap-4"}
+      onSubmit={(e) => {
+        if (!checkIn || !checkOut) {
+          e.preventDefault();
+          setCalendarOpen(true);
+        }
+      }}
+    >
       {unit ? <input type="hidden" name="unit" value={unit} /> : null}
-      <div className={layout === "stack" ? "grid grid-cols-2 gap-3" : "contents"}>
-        <div>
-          <label className="label" htmlFor="stay-in">Arrival</label>
-          <input
-            id="stay-in"
-            className="field"
-            type="date"
-            name="in"
-            required
-            min={today}
-            value={checkIn}
-            onChange={(e) => {
-              const v = e.target.value;
-              setCheckIn(v);
-              if (v && (!checkOut || checkOut <= v)) setCheckOut(plusDays(v, 1));
-            }}
-          />
-        </div>
-        <div>
-          <label className="label" htmlFor="stay-out">Departure</label>
-          <input id="stay-out" className="field" type="date" name="out" required min={checkIn ? plusDays(checkIn, 1) : plusDays(today, 1)} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
-        </div>
+      <div className={layout === "row" ? "sm:col-span-2 lg:col-span-1" : ""}>
+        <DateRange
+          today={today}
+          unit={unit}
+          checkIn={checkIn}
+          checkOut={checkOut}
+          open={calendarOpen}
+          onOpenChange={setCalendarOpen}
+          onChange={(a, b) => {
+            setCheckIn(a);
+            setCheckOut(b);
+          }}
+        />
       </div>
       <div className={layout === "stack" ? "grid grid-cols-2 gap-3" : "contents"}>
         <div>

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type StepFrame = { src: string; alt: string; caption: string; placeholder?: boolean };
+export type StepFrame = { src: string; alt: string; caption: string; focus?: string };
 
 const FRAME_MS = 5600;
 
@@ -104,6 +104,7 @@ export function StepInside({
                   loading={i <= index + 1 ? "eager" : "lazy"}
                   unoptimized={f.src.endsWith(".svg")}
                   className="frame-media object-cover"
+                  style={f.focus ? { objectPosition: f.focus } : undefined}
                 />
               </div>
             ))}
@@ -123,7 +124,7 @@ export function StepInside({
 
             {/* Top controls */}
             <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-gradient-to-b from-black/55 to-transparent px-4 pb-10 pt-4 sm:px-8 sm:pt-6">
-              <p className="eyebrow text-white/85">{frame.placeholder ? "Placeholder sequence · photography pending" : unitName}</p>
+              <p className="eyebrow text-white/85">{unitName}</p>
               <div className="flex items-center gap-2">
                 {!atEnd ? (
                   <button type="button" className="btn btn-light btn-sm" onClick={() => go(last)}>
