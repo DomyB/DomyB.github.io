@@ -4,17 +4,18 @@ import { ChapterNav, type Chapter } from "@/components/chapter-nav";
 import { DayStory } from "@/components/day-story";
 import { DragRow } from "@/components/drag-row";
 import { HouseExplorer } from "@/components/house-explorer";
-import { PreviewNotice } from "@/components/photo";
+import { PreviewNotice } from "@/components/sample";
 import { ScrollText } from "@/components/scroll-text";
 import { StayForm } from "@/components/stay-form";
 import { formatDistance, nearbyPlaces, publicHouse, type HouseImage } from "@/content/house";
-import { property } from "@/content/property";
-import { formatMoney, todayInRome } from "@/lib/dates";
+import { localizeHouse, localizeProperty } from "@/content/localize";
+import { fmt } from "@/i18n/format";
+import { rich } from "@/i18n/rich";
+import { getI18n } from "@/i18n/server";
+import { todayInRome } from "@/lib/dates";
 import { listPublicUnits } from "@/lib/units";
 
 export const dynamic = "force-dynamic"; // rates and the earliest bookable day come from the database and the clock
-
-const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
 function ChapterMark({ numeral, children, dark = false }: { numeral: string; children: React.ReactNode; dark?: boolean }) {
   return (
@@ -34,25 +35,33 @@ function Plate({ image, sizes, className = "", drift = false, delay = 0 }: { ima
   );
 }
 
+/** A heading whose <accent>…</accent> part is set in the italic accent. */
+const accented = (template: string, className: string) => rich(template, { accent: (c) => <span className={className}>{c}</span> });
+
 export default async function HomePage() {
-  const house = publicHouse();
-  const units = await listPublicUnits();
+  const { locale, m, f } = await getI18n();
+  const t = m.home;
+  const original = publicHouse();
+  const house = original ? localizeHouse(original, locale) : null;
+  const property = localizeProperty(locale);
+  const units = await listPublicUnits(locale);
   const today = todayInRome();
   const anySample = units.some((u) => !u.content.verified) || Boolean(house && !house.verified);
   const canBook = units.some((u) => u.canBook);
+  const roomCount = t.roomNumbers[units.length] ?? f.number(units.length);
 
   const chapters: Chapter[] = house
     ? [
-        { id: "the-door", numeral: "I", label: "The door" },
-        { id: "the-house", numeral: "II", label: "The house" },
-        { id: "the-rooms", numeral: "III", label: "The rooms" },
-        { id: "a-day", numeral: "IV", label: "A day here" },
-        { id: "the-streets", numeral: "V", label: "The streets" },
-        { id: "next-chapter", numeral: "VI", label: "What comes next" },
+        { id: "the-door", numeral: "I", label: t.chapters.door },
+        { id: "the-house", numeral: "II", label: t.chapters.house },
+        { id: "the-rooms", numeral: "III", label: t.chapters.rooms },
+        { id: "a-day", numeral: "IV", label: t.chapters.day },
+        { id: "the-streets", numeral: "V", label: t.chapters.streets },
+        { id: "next-chapter", numeral: "VI", label: t.chapters.next },
       ]
     : [];
 
-  const opening: HouseImage = house?.images.opening ?? { src: "/photos/rome-trevi-fountain.jpg", alt: "The Trevi Fountain in Rome, lit at night", width: 2560, height: 1106 };
+  const opening: HouseImage = house?.images.opening ?? { src: "/photos/rome-trevi-fountain.jpg", alt: t.hero.fallbackImageAlt, width: 2560, height: 1106 };
 
   return (
     <>
@@ -68,25 +77,23 @@ export default async function HomePage() {
         </div>
         <div className={`shell hero-fade relative ${canBook ? "pb-40 sm:pb-48" : "pb-20"}`}>
           <p className="eyebrow rise text-white/80" style={{ animationDelay: "900ms" }}>
-            A house in Rome
+            {t.hero.eyebrow}
           </p>
           <h1 className="display mt-4 text-[clamp(3rem,9.5vw,8.5rem)] leading-[0.98]">
             <span className="line-mask">
-              <span style={{ "--d": "500ms" } as React.CSSProperties}>Unusual hospitality</span>
+              <span style={{ "--d": "500ms" } as React.CSSProperties}>{t.hero.line1}</span>
             </span>
             <span className="line-mask">
-              <span style={{ "--d": "650ms" } as React.CSSProperties}>
-                in <span className="accent">Rome</span>
-              </span>
+              <span style={{ "--d": "650ms" } as React.CSSProperties}>{accented(t.hero.line2, "accent")}</span>
             </span>
           </h1>
           <div className="rise mt-8 flex flex-wrap items-end justify-between gap-6" style={{ animationDelay: "1100ms" }}>
             <p className="max-w-md text-lg text-white/85">
-              {house ? `One house, ${COUNT[units.length]?.toLowerCase() ?? units.length} rooms, and a story that begins at the door.` : `${property.promise}.`}
+              {house ? f.plural(units.length, t.hero.lead, { count: roomCount.toLowerCase() }) : `${property.promise}.`}
             </p>
             {house ? (
               <a href="#prologue" className="cue eyebrow hidden text-center text-white/80 hover:text-white sm:block">
-                The story
+                {t.hero.cue}
               </a>
             ) : null}
           </div>
@@ -98,9 +105,9 @@ export default async function HomePage() {
         <section className="shell relative z-10 -mt-20 sm:-mt-24" aria-labelledby="home-book">
           <div className="border border-stone bg-paper p-5 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55)] sm:p-8">
             <h2 id="home-book" className="eyebrow mb-5 flex items-center gap-4 text-brass">
-              Reserve your stay
+              {t.book.heading}
               <span className="h-px flex-1 bg-stone" aria-hidden="true" />
-              <span className="hidden normal-case tracking-normal text-muted sm:inline">Booked directly with the house</span>
+              <span className="hidden normal-case tracking-normal text-muted sm:inline">{t.book.direct}</span>
             </h2>
             <StayForm today={today} />
           </div>
@@ -110,7 +117,7 @@ export default async function HomePage() {
       {/* Prologue */}
       <section id="prologue" className="shell scroll-mt-24 py-28 sm:py-40">
         <p className="eyebrow text-center text-brass" data-reveal="fade">
-          Prologue
+          {t.prologue}
         </p>
         <ScrollText text={house ? house.story.prologue : property.introduction[0]} className="display mx-auto mt-10 max-w-5xl text-center text-[clamp(1.9rem,4.4vw,3.9rem)] leading-[1.16]" />
         <p className="mx-auto mt-12 max-w-xl text-center text-lg text-muted" data-reveal>
@@ -129,7 +136,7 @@ export default async function HomePage() {
               </div>
               <div className="pt-6 lg:pt-0">
                 <ChapterMark numeral="I" dark>
-                  The door
+                  {t.chapters.door}
                 </ChapterMark>
                 <h2 id="ch-door" className="display mt-8 text-5xl leading-[1.02] sm:text-7xl" data-reveal>
                   {house.story.door.title[0]} <span className="accent text-plaster">{house.story.door.title[1]}</span>
@@ -141,7 +148,7 @@ export default async function HomePage() {
                 </div>
                 <p className="mt-10" data-reveal style={{ "--d": "220ms" } as React.CSSProperties}>
                   <Link href="/about" className="link-draw eyebrow">
-                    The story of the house
+                    {t.door.storyLink}
                   </Link>
                 </p>
               </div>
@@ -152,16 +159,16 @@ export default async function HomePage() {
           <section id="the-house" className="py-24 sm:py-36" aria-labelledby="ch-house">
             <div className="shell grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-end">
               <div>
-                <ChapterMark numeral="II">The house</ChapterMark>
+                <ChapterMark numeral="II">{t.chapters.house}</ChapterMark>
                 <h2 id="ch-house" className="display mt-8 text-5xl leading-[1.02] sm:text-7xl" data-reveal>
-                  A home, <span className="accent text-rosso">not</span> a hotel
+                  {accented(t.house.title, "accent text-rosso")}
                 </h2>
               </div>
               <p className="max-w-xl text-lg text-muted lg:justify-self-end" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
-                Between the front door and your own there is a house to use as you please: rooms to read in, a table to linger at, a staircase worn by a century of feet.
+                {t.house.lead}
               </p>
             </div>
-            <DragRow label="Rooms of the house, scroll sideways" className="mt-14 sm:mt-20">
+            <DragRow label={t.house.rowLabel} className="mt-14 sm:mt-20">
               {house.story.shared.map((s, i) => {
                 const image = house.images[s.image];
                 return (
@@ -180,9 +187,9 @@ export default async function HomePage() {
                 );
               })}
               <div className="flex w-[70vw] flex-col justify-center sm:w-[30vw] lg:w-[24vw]">
-                <p className="display text-3xl sm:text-4xl">And then, your own door.</p>
+                <p className="display text-3xl sm:text-4xl">{t.house.ownDoor}</p>
                 <a href="#the-rooms" className="link-draw eyebrow mt-6 self-start">
-                  The rooms
+                  {t.chapters.rooms}
                 </a>
               </div>
             </DragRow>
@@ -193,13 +200,13 @@ export default async function HomePage() {
             <div className="shell">
               <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-end">
                 <div>
-                  <ChapterMark numeral="III">The rooms</ChapterMark>
+                  <ChapterMark numeral="III">{t.chapters.rooms}</ChapterMark>
                   <h2 id="ch-rooms" className="display mt-8 text-5xl leading-[1.02] sm:text-7xl" data-reveal>
-                    {COUNT[units.length] ?? units.length} rooms, <span className="accent text-rosso">no two alike</span>
+                    {accented(f.plural(units.length, t.rooms.title, { count: roomCount }), "accent text-rosso")}
                   </h2>
                 </div>
                 <p className="max-w-xl text-lg text-muted lg:justify-self-end" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
-                  {house.story.rooms.body} Choose a floor on the drawing, or a name.
+                  {fmt(t.rooms.lead, { body: house.story.rooms.body })}
                 </p>
               </div>
               <div className="mt-14 sm:mt-20" data-reveal>
@@ -212,8 +219,8 @@ export default async function HomePage() {
                     mood: u.mood,
                     summary: u.summary,
                     floor: u.specs.floor,
-                    facts: [u.specs.sleeps ? `Sleeps ${u.specs.sleeps}` : null, u.specs.sizeSqm ? `${u.specs.sizeSqm} sqm` : null].filter((f): f is string => Boolean(f)),
-                    rate: open && ops?.nightlyRateCents ? formatMoney(ops.nightlyRateCents) : null,
+                    facts: [u.specs.sleeps ? f.plural(u.specs.sleeps, t.rooms.sleeps) : null, u.specs.sizeSqm ? fmt(t.rooms.size, { n: f.number(u.specs.sizeSqm) }) : null].filter((fact): fact is string => Boolean(fact)),
+                    rate: open && ops?.nightlyRateCents ? f.money(ops.nightlyRateCents) : null,
                     canBook: open,
                     image: u.images[u.cover],
                   }))}
@@ -221,7 +228,7 @@ export default async function HomePage() {
               </div>
               <p className="mt-16" data-reveal>
                 <Link href="/rooms" className="link-draw eyebrow">
-                  All the rooms, side by side
+                  {t.rooms.allLink}
                 </Link>
               </p>
             </div>
@@ -230,9 +237,9 @@ export default async function HomePage() {
           {/* IV. A day here */}
           <section id="a-day" aria-labelledby="ch-day">
             <div className="shell py-24 sm:pb-10 sm:pt-36 lg:pb-0">
-              <ChapterMark numeral="IV">A day here</ChapterMark>
+              <ChapterMark numeral="IV">{t.chapters.day}</ChapterMark>
               <h2 id="ch-day" className="display mt-8 max-w-4xl text-5xl leading-[1.02] sm:text-7xl" data-reveal>
-                From the first coffee <span className="accent text-rosso">to the last light</span>
+                {accented(t.day.title, "accent text-rosso")}
               </h2>
             </div>
             <DayStory steps={house.story.day} />
@@ -247,17 +254,17 @@ export default async function HomePage() {
             <div className="shell relative grid gap-14 py-24 sm:py-36 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
               <div>
                 <ChapterMark numeral="V" dark>
-                  The streets
+                  {t.chapters.streets}
                 </ChapterMark>
                 <h2 id="ch-streets" className="display mt-8 text-5xl leading-[1.02] sm:text-7xl" data-reveal>
-                  {house.address.neighbourhood}, <span className="accent text-plaster">on foot</span>
+                  {accented(fmt(t.streets.title, { place: house.address.neighbourhood }), "accent text-plaster")}
                 </h2>
                 <p className="mt-8 max-w-xl text-lg text-white/80" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
-                  The house is on {house.address.street}, in one of the quarters El-Even calls Rome’s most exclusive: residential, green, and a few minutes from the great park and the old centre beyond it.
+                  {fmt(t.streets.lead, { street: house.address.street })}
                 </p>
                 <p className="mt-10" data-reveal style={{ "--d": "220ms" } as React.CSSProperties}>
                   <Link href="/location" className="btn btn-light">
-                    Explore the map
+                    {t.streets.mapLink}
                   </Link>
                 </p>
               </div>
@@ -270,7 +277,7 @@ export default async function HomePage() {
                         <span className="display text-2xl">{p.name}</span>
                         <span className="eyebrow ml-3 text-white/55">{p.kind}</span>
                       </span>
-                      <span className="tabular-nums text-white/75">{formatDistance(p.km)}</span>
+                      <span className="tabular-nums text-white/75">{formatDistance(p.km, f)}</span>
                     </li>
                   ))}
               </ol>
@@ -282,7 +289,7 @@ export default async function HomePage() {
         <section className="bg-travertine py-24 sm:py-32" aria-labelledby="home-highlights">
           <div className="shell">
             <h2 id="home-highlights" className="sr-only">
-              What to expect
+              {t.fallback.heading}
             </h2>
             <ol className="grid gap-14 md:grid-cols-3">
               {property.highlights.map((h, i) => (
@@ -294,10 +301,10 @@ export default async function HomePage() {
               ))}
             </ol>
             <div className="mt-16 max-w-2xl" data-reveal>
-              <p className="display text-2xl sm:text-3xl">The rooms are not yet listed online.</p>
-              <p className="mt-4 text-lg text-muted">Write to the team with your dates and they will reply personally with what is available.</p>
-              <a href={`mailto:${property.contact.email}?subject=Stay%20enquiry`} className="btn btn-primary mt-8">
-                Enquire by email
+              <p className="display text-2xl sm:text-3xl">{t.fallback.notListed}</p>
+              <p className="mt-4 text-lg text-muted">{t.fallback.write}</p>
+              <a href={`mailto:${property.contact.email}?subject=${encodeURIComponent(t.fallback.enquirySubject)}`} className="btn btn-primary mt-8">
+                {t.fallback.enquire}
               </a>
             </div>
           </div>
@@ -310,7 +317,7 @@ export default async function HomePage() {
           <div className="relative min-h-[26rem] overflow-hidden lg:min-h-[48rem]" data-reveal="shutter">
             <Image
               src={house ? house.images.villa.src : "/photos/countryside-walk.jpg"}
-              alt={house ? house.images.villa.alt : "A man carrying a pail along a path through tall trees and wild grass"}
+              alt={house ? house.images.villa.alt : t.villa.fallbackImageAlt}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="drift object-cover"
@@ -319,19 +326,19 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-col justify-center px-[clamp(1.25rem,5vw,5rem)] py-20 sm:py-28">
             <ChapterMark numeral={house ? "VI" : "·"} dark>
-              Coming soon
+              {t.villa.mark}
             </ChapterMark>
             <h2 id="home-villa" className="display mt-8 text-5xl leading-[1.02] sm:text-6xl" data-reveal>
-              The next chapter is <span className="accent text-plaster">in the countryside</span>
+              {accented(t.villa.title, "accent text-plaster")}
             </h2>
             <p className="mt-6 max-w-xl text-lg text-white/80" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
               {property.villa.body}
             </p>
             <dl className="mt-10 grid max-w-xl gap-x-6 border-t border-white/20 sm:grid-cols-3 sm:pt-6" data-reveal style={{ "--d": "200ms" } as React.CSSProperties}>
-              {property.villa.facts.map((f) => (
-                <div key={f.label} className="flex items-baseline justify-between gap-4 border-b border-white/20 py-3 sm:block sm:border-0 sm:py-0">
-                  <dt className="eyebrow text-white/60">{f.label}</dt>
-                  <dd className="display text-2xl sm:mt-2 sm:text-3xl">{f.value}</dd>
+              {property.villa.facts.map((fact) => (
+                <div key={fact.label} className="flex items-baseline justify-between gap-4 border-b border-white/20 py-3 sm:block sm:border-0 sm:py-0">
+                  <dt className="eyebrow text-white/60">{fact.label}</dt>
+                  <dd className="display text-2xl sm:mt-2 sm:text-3xl">{fact.value}</dd>
                 </div>
               ))}
             </dl>
@@ -342,29 +349,27 @@ export default async function HomePage() {
       {/* The last page is the guest's own. */}
       <section className="shell py-28 text-center sm:py-40" aria-labelledby="home-close">
         <p className="eyebrow text-brass" data-reveal="fade">
-          Your chapter
+          {t.close.mark}
         </p>
         <h2 id="home-close" className="display mx-auto mt-8 max-w-4xl text-5xl leading-[1.02] sm:text-8xl" data-reveal>
-          The rest of the story <span className="accent text-rosso">is yours</span>
+          {accented(t.close.title, "accent text-rosso")}
         </h2>
         <p className="mx-auto mt-8 max-w-lg text-lg text-muted" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
-          {canBook ? "Choose your dates and your room. You book directly with the house, and the team takes it from there." : "Write to the team with your dates. They reply personally."}
+          {canBook ? t.close.canBook : t.close.cannotBook}
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3" data-reveal style={{ "--d": "200ms" } as React.CSSProperties}>
           {canBook ? (
             <Link href="/book" className="btn btn-primary">
-              Reserve your stay
+              {t.close.reserve}
             </Link>
           ) : null}
           <a href={`mailto:${property.contact.email}`} className="btn btn-outline">
-            Write to us
+            {t.close.write}
           </a>
         </div>
         {anySample ? (
           <div className="mx-auto mt-20 max-w-2xl text-left">
-            <PreviewNotice>
-              El-Even is one house in Rome; that much is confirmed. The address, the rooms, their rates, the story told on this page and every photograph are samples for demonstration, and are replaced before launch.
-            </PreviewNotice>
+            <PreviewNotice>{t.close.sample}</PreviewNotice>
           </div>
         ) : null}
       </section>

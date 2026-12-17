@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { db, writeTransaction } from "@/db";
 import { ticketMessages, tickets, type Department, type Ticket, type TicketKind, type TicketStatus } from "@/db/schema";
+import type { Locale } from "@/i18n/config";
 import { newId } from "./password";
 
 export type NewTicket = {
@@ -14,6 +15,8 @@ export type NewTicket = {
   userId: string | null;
   contactName: string;
   contactEmail: string | null;
+  /** The language to reply in by email. Defaults to English. */
+  locale?: Locale;
 };
 
 export async function createTicket(input: NewTicket): Promise<Ticket> {
@@ -45,21 +48,11 @@ export async function setTicketStatus(ticketId: string, status: TicketStatus): P
   await db.update(tickets).set({ status, updatedAt: Date.now() }).where(eq(tickets.id, ticketId));
 }
 
-/** What a guest in house can ask for, and which team receives it. */
-export const SERVICE_CATEGORIES: { value: string; label: string; department: Department; hint: string }[] = [
-  { value: "service", label: "Food, drink or a delivery to the room", department: "service", hint: "Tell us what you would like and when." },
-  { value: "housekeeping", label: "Housekeeping, linen or towels", department: "housekeeping", hint: "For example fresh towels or a tidy-up." },
-  { value: "maintenance", label: "Something needs fixing", department: "maintenance", hint: "Describe what is not working and where." },
-  { value: "front_desk", label: "Anything else", department: "front_desk", hint: "Transfers, late arrival, questions about your stay." },
+/** What a guest in house can ask for, and which team receives it.
+    Labels and hints are in the messages, under common.ticket.categories. */
+export const SERVICE_CATEGORIES: { value: "service" | "housekeeping" | "maintenance" | "front_desk"; department: Department }[] = [
+  { value: "service", department: "service" },
+  { value: "housekeeping", department: "housekeeping" },
+  { value: "maintenance", department: "maintenance" },
+  { value: "front_desk", department: "front_desk" },
 ];
-
-export const KIND_LABELS: Record<TicketKind, string> = { service: "Request", complaint: "Complaint", enquiry: "Enquiry" };
-
-export const DEPARTMENT_LABELS: Record<Department, string> = {
-  service: "Service",
-  housekeeping: "Housekeeping",
-  maintenance: "Maintenance",
-  front_desk: "Front desk",
-};
-
-export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = { open: "New", in_progress: "In progress", done: "Done", closed: "Closed" };

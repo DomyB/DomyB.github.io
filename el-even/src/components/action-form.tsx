@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
+import { useI18n } from "@/i18n/client";
 import type { FormState } from "@/lib/form";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
@@ -53,7 +54,7 @@ export function ActionForm({
 export function SubmitButton({
   children,
   className = "btn btn-primary",
-  pendingLabel = "Working…",
+  pendingLabel,
   name,
   value,
 }: {
@@ -64,9 +65,10 @@ export function SubmitButton({
   value?: string;
 }) {
   const { pending } = useFormStatus();
+  const { t } = useI18n();
   return (
     <button type="submit" className={className} disabled={pending} name={name} value={value}>
-      {pending ? pendingLabel : children}
+      {pending ? (pendingLabel ?? t.form.working) : children}
     </button>
   );
 }

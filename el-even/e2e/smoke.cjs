@@ -39,8 +39,11 @@ async function webhook(payload, { sign = true } = {}) {
 (async () => {
   const browser = await chromium.launch();
   const consoleErrors = [];
-  const ctx = async (opts = {}) => {
+  // Every session reads the site in English unless it asks for another language
+  // (`lang: "de"`) or for none at all (`lang: null`, to test what a new visitor gets).
+  const ctx = async ({ lang = "en", ...opts } = {}) => {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+    if (lang) await c.addCookies([{ name: "ee_locale", value: lang, url: BASE }]);
     c.on("page", (p) => {
       p.on("console", (m) => m.type() === "error" && !/favicon|404|401|tile\.openstreetmap/.test(m.text() + (m.location()?.url ?? "")) && consoleErrors.push(`${p.url()} ${m.text()}`));
       p.on("pageerror", (e) => consoleErrors.push(`${p.url()} ${e.message}`));
@@ -239,7 +242,7 @@ async function webhook(payload, { sign = true } = {}) {
   check("recording the transfer confirms the booking", (await body(mgr)).includes("Confirmed") && (await body(mgr)).includes("Bank transfer"));
   check("manager has no refund controls", !(await body(mgr)).includes("Record a refund"));
   await mgr.goto(`${BASE}/staff/reservations/${ref1}`);
-  check("the guest's arrival time, occasion and note reach the back office", (await body(mgr)).includes("Expected arrival: 15:00 to 18:00.") && (await body(mgr)).includes("Occasion: Anniversary.") && (await body(mgr)).includes("A cot, please."));
+  check("the guest's arrival time, occasion and note reach the back office", (await body(mgr)).includes("15:00 – 18:00") && (await body(mgr)).includes("Anniversary") && (await body(mgr)).includes("A cot, please."));
   check("online payment is shown on the reservation", (await body(mgr)).includes("Online (Stripe)") && (await body(mgr)).includes("card"));
   await mgr.getByRole("button", { name: "Check in" }).click();
   await mgr.getByText("In house", { exact: true }).waitFor();
@@ -365,7 +368,7 @@ async function webhook(payload, { sign = true } = {}) {
   check("owner records a refund and the balance follows", (await owner.reload(), (await body(owner)).includes("€820") && (await body(owner)).includes("-€50")));
   await owner.goto(`${BASE}/staff/activity`);
   t = await body(owner);
-  check("activity log names who did what", t.includes("Marco Manager") && t.includes("booking.checked_in") && t.includes("payment.recorded") && t.includes("Olivia Owner") && t.includes("settings.updated"));
+  check("activity log names who did what", t.includes("Marco Manager") && t.includes("Guest checked in") && t.includes("Payment recorded") && t.includes("Olivia Owner") && t.includes("Settings changed"));
   check("emails are stored when no provider is connected", t.includes("stored, not sent") && t.includes("giulia@example.test"));
 
   /* ---------------------------------------------------------------- Auth */
@@ -391,6 +394,115 @@ async function webhook(payload, { sign = true } = {}) {
   const cookies = await pub.cookies();
   const sess = cookies.find((c) => c.name === "ee_session");
   check("session cookie is HttpOnly and SameSite=Lax", sess && sess.httpOnly && sess.sameSite === "Lax");
+
+  /* ------------------------------------------------------------ Languages */
+  console.log("\nLanguages");
+  const OTHER_LANGUAGES = ["it", "de", "fr", "es"];
+  const SITE_PATHS = ["/", "/rooms", "/rooms/il-giardino", "/rooms/altana", "/about", "/location", "/contact", "/policies", "/privacy", "/book", `/book?${stayQuery("piano-nobile")}`, "/login", "/register", "/forgot-password", "/nothing-here"];
+  const STAFF_PATHS = ["/staff", "/staff/reservations", "/staff/reservations/new", `/staff/reservations/${ref1}`, "/staff/requests", "/staff/housekeeping", "/staff/units", "/staff/team", "/staff/settings", "/staff/activity"];
+  // Lines of running text on a page: anything of four words or more.
+  const sentences = async (p) => (await body(p)).split("\n").map((l) => l.trim()).filter((l) => l.split(/\s+/).length >= 4 && /[a-z]{3}/.test(l));
+  // Text that is rightly the same in every language: addresses, names, credits, and whatever people typed.
+  const typed = (await db.query("select subject as t from tickets union select body from tickets union select body from ticket_messages union select guest_note from bookings union select staff_note from bookings union select detail from audit union select guest_name from bookings union select name from users union select subject from outbox")).rows.map((r) => r.t).filter(Boolean);
+  const sameEverywhere = (l) => /Viale Parioli|s\.r\.l\.s|OpenStreetMap|Stanza Singola|@example\.test|^(Auditorium Parco della Musica|Galleria Nazionale d’Arte Moderna)/i.test(l) || typed.some((t) => l.includes(t) || t.includes(l));
+  const leftovers = async (p, paths, english) => {
+    const broken = [], left = [];
+    const lang = await p.context().cookies().then((c) => c.find((k) => k.name === "ee_locale").value);
+    for (const path of paths) {
+      const res = await p.goto(BASE + path);
+      const expected = path === "/nothing-here" ? 404 : 200;
+      if (res.status() !== expected || (await p.locator("h1").count()) !== 1 || (await p.locator("html").getAttribute("lang")) !== lang) broken.push(path.split("?")[0]);
+      if (english) for (const l of await sentences(p)) if (english[path].has(l) && !sameEverywhere(l)) left.push(`${path.split("?")[0]}: ${l}`);
+    }
+    return { broken, left };
+  };
+  const collect = async (p, paths) => {
+    const out = {};
+    for (const path of paths) { await p.goto(BASE + path); out[path] = new Set(await sentences(p)); }
+    return out;
+  };
+  const enGuest = await (await ctx()).newPage();
+  const englishSite = await collect(enGuest, SITE_PATHS);
+  const englishStaff = await collect(owner, STAFF_PATHS);
+  for (const lang of OTHER_LANGUAGES) {
+    const lc = await ctx({ lang });
+    const lp = await lc.newPage();
+    const site = await leftovers(lp, SITE_PATHS, englishSite);
+    check(`${lang}: every public page loads in that language`, site.broken.length === 0, site.broken.join(", "));
+    check(`${lang}: no English sentences left on the public pages`, site.left.length === 0, `${site.left.length}: ${site.left.slice(0, 8).join(" | ")}`);
+    const tight = [];
+    for (const width of [390, 1024]) {
+      await lp.setViewportSize({ width, height: 844 });
+      for (const path of ["/", "/rooms", "/rooms/il-giardino", `/book?${stayQuery("piano-nobile")}`, "/location", "/contact"]) {
+        await lp.goto(BASE + path);
+        if (!(await noOverflow(lp))) tight.push(`${width}px ${path.split("?")[0]}`);
+      }
+    }
+    check(`${lang}: longer words still fit a phone and a small laptop`, tight.length === 0, tight.join(", "));
+    await lp.setViewportSize({ width: 1440, height: 900 });
+    await lp.goto(`${BASE}/login`);
+    await lp.locator('input[name="email"]').fill("owner@example.test");
+    await lp.locator('input[name="password"]').fill(PASSWORD);
+    await Promise.all([lp.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 15000 }), lp.locator('input[name="password"]').press("Enter")]);
+    const staff = await leftovers(lp, STAFF_PATHS, englishStaff);
+    check(`${lang}: every back-office page loads in that language`, staff.broken.length === 0, staff.broken.join(", "));
+    check(`${lang}: no English sentences left in the back office`, staff.left.length === 0, `${staff.left.length}: ${staff.left.slice(0, 8).join(" | ")}`);
+    await lp.setViewportSize({ width: 390, height: 844 });
+    const tightStaff = [];
+    for (const path of STAFF_PATHS) {
+      await lp.goto(BASE + path);
+      if (!(await noOverflow(lp))) tightStaff.push(path);
+    }
+    check(`${lang}: the back office fits a phone`, tightStaff.length === 0, tightStaff.join(", "));
+    await lc.close();
+  }
+
+  // What a first-time visitor gets, before choosing anything.
+  const htmlLang = (p) => p.locator("html").getAttribute("lang");
+  const german = await (await ctx({ lang: null, locale: "de-DE" })).newPage();
+  await german.goto(BASE);
+  check("a visitor with a German browser is greeted in German", (await htmlLang(german)) === "de");
+  const other = await (await ctx({ lang: null, locale: "ja-JP" })).newPage();
+  await other.goto(BASE);
+  check("a visitor whose language is not offered gets English", (await htmlLang(other)) === "en" && (await body(other)).includes("Unusual hospitality in Rome"));
+  await german.locator("header summary").click();
+  await german.locator("header").getByRole("button", { name: "Italiano" }).click();
+  await german.waitForFunction(() => document.documentElement.lang === "it");
+  await german.goto(`${BASE}/rooms`);
+  check("the language chosen in the header is kept from page to page", (await htmlLang(german)) === "it");
+  await german.locator("header summary").focus();
+  await german.keyboard.press("Enter");
+  await german.locator("header").getByRole("button", { name: "Français" }).focus();
+  await german.keyboard.press("Enter");
+  await german.waitForFunction(() => document.documentElement.lang === "fr");
+  check("the language can be changed with the keyboard alone", (await htmlLang(german)) === "fr");
+
+  // The back office opens in the house language for a member of staff who has not chosen one.
+  const fresh = await (await ctx({ lang: null })).newPage();
+  await login(fresh, "manager@example.test");
+  await fresh.goto(`${BASE}/staff/reservations`);
+  check("the back office opens in Italian by default", (await htmlLang(fresh)) === "it" && (await fresh.locator("h1").innerText()).trim() === "Prenotazioni", await fresh.locator("h1").innerText());
+  await fresh.locator("aside summary").click();
+  await fresh.locator("aside").getByRole("button", { name: "English" }).click();
+  await fresh.waitForFunction(() => document.documentElement.lang === "en");
+  check("staff can switch the back office to another language", (await fresh.locator("h1").innerText()).trim() === "Reservations");
+
+  // A guest who books in Italian is written to in Italian, and the team sees which language they used.
+  const itGuest = await (await ctx({ lang: "it" })).newPage();
+  await itGuest.goto(`${BASE}/book?unit=altana&in=${iso(60)}&out=${iso(62)}&adults=2&children=0`);
+  await itGuest.locator('input[name="name"]').fill("Marta Esempio");
+  await itGuest.locator('input[name="email"]').fill("marta@example.test");
+  await itGuest.locator('input[name="payment"][value="on_arrival"]').check().catch(() => {});
+  await itGuest.locator('input[name="eta"][value="18_21"]').check({ force: true });
+  await itGuest.locator('input[name="privacy"]').check();
+  await Promise.all([itGuest.waitForURL(/\/account\/bookings\/EE-/, { timeout: 60000 }), itGuest.locator('form:has(input[name="privacy"]) button:not([type="button"])').last().click()]);
+  const refIt = new URL(itGuest.url()).pathname.split("/").pop();
+  const stored = (await db.query("select locale, arrival_window from bookings where ref = $1", [refIt])).rows[0];
+  const mail = (await db.query("select subject, body from outbox where to_email = 'marta@example.test' order by created_at desc limit 1")).rows[0];
+  check("a booking made in Italian is stored with its language and arrival time", stored?.locale === "it" && stored?.arrival_window === "18_21", JSON.stringify(stored));
+  check("the guest's email is written in Italian", !!mail && /prenotazione|richiesta/i.test(mail.subject) && /Ciao|Gentile|Buongiorno/.test(mail.body), mail?.subject);
+  await owner.goto(`${BASE}/staff/reservations/${refIt}`);
+  check("the back office shows the guest's language and arrival time", (await body(owner)).includes("Italiano") && (await body(owner)).includes("18:00 – 21:00"));
 
   /* ------------------------------------------------------ Phone and tablet */
   console.log("\nPhone and tablet");

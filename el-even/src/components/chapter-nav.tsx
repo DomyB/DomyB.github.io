@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/i18n/client";
 
 export type Chapter = { id: string; numeral: string; label: string };
 
 /** A quiet index of the story down the edge of wide screens. It shows where
     you are and jumps on request; it never moves the page by itself. */
 export function ChapterNav({ chapters }: { chapters: Chapter[] }) {
+  const { t } = useI18n();
   const [active, setActive] = useState("");
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function ChapterNav({ chapters }: { chapters: Chapter[] }) {
 
   return (
     <nav
-      aria-label="Chapters"
+      aria-label={t.chapters}
       className={`no-print pointer-events-none fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 text-white mix-blend-difference transition-opacity duration-500 2xl:block ${active ? "opacity-100" : "opacity-0"}`}
     >
       <ol className="pointer-events-auto flex flex-col items-end gap-3">

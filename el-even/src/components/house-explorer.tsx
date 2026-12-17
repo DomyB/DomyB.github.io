@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 
 export type ExplorerRoom = {
   slug: string;
@@ -44,6 +46,7 @@ function Window({ x, y, w, h, pediment = false, arched = false }: { x: number; y
 }
 
 export function HouseExplorer({ rooms }: { rooms: ExplorerRoom[] }) {
+  const { t } = useI18n();
   const [current, setCurrent] = useState(rooms[0]?.slug ?? "");
   const room = rooms.find((r) => r.slug === current) ?? rooms[0];
   if (!room) return null;
@@ -131,7 +134,7 @@ export function HouseExplorer({ rooms }: { rooms: ExplorerRoom[] }) {
       </div>
 
       <div>
-        <div role="tablist" aria-label="Rooms, floor by floor" aria-orientation="horizontal" className="flex flex-wrap gap-x-7 gap-y-2 border-b border-stone">
+        <div role="tablist" aria-label={t.explorer.tabs} aria-orientation="horizontal" className="flex flex-wrap gap-x-7 gap-y-2 border-b border-stone">
           {rooms.map((r) => (
             <button
               key={r.slug}
@@ -177,14 +180,14 @@ export function HouseExplorer({ rooms }: { rooms: ExplorerRoom[] }) {
             <h3 className="display mt-3 text-4xl sm:text-5xl">{room.name}</h3>
             <p className="accent mt-2 text-xl text-muted">{room.mood}</p>
             <p className="mt-5 text-muted">{room.summary}</p>
-            <p className="mt-5 text-sm">{[...room.facts, room.rate ? `${room.rate} per night` : null].filter(Boolean).join("  ·  ")}</p>
+            <p className="mt-5 text-sm">{[...room.facts, room.rate ? fmt(t.explorer.perNight, { rate: room.rate }) : null].filter(Boolean).join("  ·  ")}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href={`/rooms/${room.slug}`} className="btn btn-ink">
-                See the room
+                {t.explorer.see}
               </Link>
               {room.canBook ? (
                 <Link href={`/book?unit=${room.slug}`} className="btn btn-outline">
-                  Reserve
+                  {t.explorer.reserve}
                 </Link>
               ) : null}
             </div>

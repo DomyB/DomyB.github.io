@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function StaffNav({ items }: { items: { href: string; label: string; count?: number }[] }) {
+export function StaffNav({ items, label }: { items: { href: string; label: string; count?: number }[]; /** Names the navigation for screen readers. */ label: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Back office" className="flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
+    <nav aria-label={label} className="flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
       {items.map((item) => {
         const current = item.href === "/staff" ? pathname === "/staff" : pathname.startsWith(item.href);
         return (

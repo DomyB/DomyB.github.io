@@ -66,9 +66,39 @@ The map on `/location` is drawn with Leaflet on OpenStreetMap tiles. Old `/apart
 
 "Step inside" is art-directed per room in the same file: three stills (door, interior, view or strongest feature), each with its own crop focus and caption, and an optional short video.
 
+## Languages
+
+The guest site and the back office are available in English, Italian, German, French and Spanish. The switcher is in the header, in the footer, in the phone menu and in the back-office sidebar.
+
+- **Which language a visitor gets.** Their own choice, kept in a cookie (`ee_locale`) for a year. Without a choice, signed-in staff get the house language (Italian, `HOUSE_LOCALE` in `src/i18n/config.ts`) and everyone else gets the best match for their browser's language, falling back to English.
+- **One address per page.** The language is not part of the URL, so there are no per-language addresses and no `hreflang` links for search engines. If the site should rank separately in each language, move the language into the path (`/it/rooms`) before launch.
+- **Emails.** A guest's emails are written in the language they booked or wrote in (stored on the reservation and on the request). Alerts to the team are written in the house language.
+- **What staff type stays as typed.** Notes, replies, request subjects and messages are not translated.
+
+Where the words live:
+
+| What | Where |
+| --- | --- |
+| Interface text, one file per area and language | `src/i18n/messages/<language>/<area>.ts` (English is the original and defines the keys) |
+| The rooms, the house and the property facts | English in `src/content/*.ts`; other languages in `src/content/translations/<file>.<language>.ts`, text only, lists in the same order |
+| Dates, prices, plurals | `src/i18n/format.ts` |
+| Error messages from the booking engine | codes in `src/lib/errors.ts`, sentences in `messages/<language>/errors.ts` |
+
+After changing any text, run:
+
+```bash
+npx tsx scripts/check-i18n.ts
+```
+
+It lists keys missing in a language, placeholders that differ from the English, and content left untranslated. `npm test` fails if a language is missing a key.
+
+To add a language: add its code to `LOCALES`, `LOCALE_NAMES` and `INTL_TAG` in `src/i18n/config.ts`, copy `src/i18n/messages/en` to a new folder and translate it, register it in `src/i18n/messages/index.ts`, and add the three files under `src/content/translations/`.
+
+The Italian, German, French and Spanish texts have not been read by native speakers yet; see **Before launch**.
+
 ## Booking
 
-Dates are chosen in a calendar that strikes out nights already taken for the room, and the total is shown as soon as the dates are chosen. On the last step the guest can say when they expect to arrive and what the occasion is; both reach the back office with the guest's note. A guest books with a name and an email: the guest account is opened automatically, they stay signed in on that device, and they are invited to choose a password afterwards (or can choose one while booking).
+Dates are chosen in a calendar that strikes out nights already taken for the room, and the total is shown as soon as the dates are chosen. On the last step the guest can say when they expect to arrive and what the occasion is; both reach the back office with the guest's note, together with the language the guest booked in. A guest books with a name and an email: the guest account is opened automatically, they stay signed in on that device, and they are invited to choose a password afterwards (or can choose one while booking).
 
 ## Payments
 
@@ -136,12 +166,13 @@ The owner's dashboard shows this list too (`launchBlockers` in `src/content/prop
 - **Legal**: VAT number, CIN codes, and a review of the privacy notice now that the site holds guest accounts and reservations.
 - **Email**: a sending domain so confirmations and password resets are delivered.
 - **Phone**: a guest contact number.
-- **Italian**: the site is in English only, as el-even.com is today.
+- **Translations**: the Italian, German, French and Spanish texts need reading by a native speaker of each language, the privacy notice and the policies first.
 
 ## Layout
 
 ```
-src/content/     the house, its rooms and property facts (edit here)
+src/content/     the house, its rooms and property facts (edit here), with their translations
+src/i18n/        languages: interface text, formats, language choice
 src/app/(site)/  public pages, booking, guest account
 src/app/staff/   back office
 src/actions/     server actions (each one checks the caller's role)

@@ -1,0 +1,72 @@
+/* Signing in, opening an account and choosing a password, and what those
+   actions answer with. The reset email itself is in `emails`. */
+
+export const auth = {
+  login: {
+    metaTitle: "Sign in",
+    title: "Sign in",
+    lead: "See your booking, pay, and message the team during your stay.",
+    staffTitle: "Staff sign-in",
+    staffLead: "For the El-Even team.",
+    reset: "Your password has been changed. Sign in with the new one.",
+    email: "Email",
+    password: "Password",
+    submitting: "Signing in…",
+    submit: "Sign in",
+    forgot: "Forgotten your password?",
+    register: "Create an account",
+    demo: {
+      title: "Demonstration accounts",
+      password: "Password for all of them: <code>{password}</code>",
+    },
+  },
+  register: {
+    metaTitle: "Create an account",
+    title: "Create an account",
+    lead: "One place for your bookings, payments and requests during your stay.",
+    name: "Full name",
+    email: "Email",
+    phone: "Telephone <small>(optional)</small>",
+    password: "Password",
+    passwordHint: "At least {min} characters.",
+    submitting: "Creating…",
+    submit: "Create account",
+    already: "Already registered? <a>Sign in</a>",
+  },
+  forgot: {
+    metaTitle: "Reset your password",
+    title: "Reset your password",
+    lead: "Enter the email you booked or registered with and we will send you a link.",
+    email: "Email",
+    submitting: "Sending…",
+    submit: "Send the link",
+    back: "Back to sign in",
+  },
+  reset: {
+    metaTitle: "Choose a new password",
+    title: "Choose a new password",
+    invalidTitle: "Link not valid",
+    invalidLead: "This reset link is incomplete.",
+    requestNew: "Request a new link",
+    password: "New password",
+    hint: "At least {min} characters. You will be signed out on all devices.",
+    save: "Save password",
+  },
+  actions: {
+    credentials: "Enter your email and password.",
+    tooManyAttempts: "Too many attempts. Please wait fifteen minutes and try again, or reset your password.",
+    noMatch: "That email and password do not match an active account.",
+    tooManyAccounts: "Too many accounts created from this connection. Please try later.",
+    resetSent: "If an account exists for that address, a link to choose a new password is on its way. It is valid for one hour.",
+    linkExpired: "This link has expired or was already used. Please request a new one.",
+    signInAgain: "Please sign in again.",
+    nameRequired: "Please enter your name.",
+    saved: "Saved.",
+    hasPassword: "This account already has a password. Change it from your account page.",
+    passwordSaved: "Password saved. You can now sign in from any device.",
+    wrongCurrent: "Your current password is not correct.",
+    passwordChanged: "Password changed. Other devices have been signed out.",
+  },
+};
+
+export type AuthMessages = typeof auth;

@@ -2,19 +2,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { publicHouse } from "@/content/house";
 import { property } from "@/content/property";
+import { getI18n } from "@/i18n/server";
+import { LanguageSwitcher } from "./language-switcher";
 import { RomeClock } from "./rome-clock";
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const house = publicHouse();
+  const { m } = await getI18n();
+  const nav = m.client.nav;
+  const t = m.common.footer;
   return (
     <footer className="on-dark no-print mt-auto overflow-hidden bg-night text-white">
       <div className="shell pt-20 sm:pt-28">
         <div className="flex flex-wrap items-end justify-between gap-8 border-b border-white/15 pb-12">
           <p className="display max-w-2xl text-4xl leading-[1.1] sm:text-6xl">
-            The door is open. <span className="accent text-white/70">Come in.</span>
+            {t.invitation} <span className="accent text-white/70">{t.invitationAccent}</span>
           </p>
           <Link href="/book" className="btn btn-ivory">
-            Book a stay
+            {nav.bookStay}
           </Link>
         </div>
 
@@ -26,7 +31,7 @@ export function SiteFooter() {
               </span>
               <span className="display text-3xl">El-Even</span>
             </div>
-            <p className="mt-5 max-w-sm text-white/70">{property.tagline}.</p>
+            <p className="mt-5 max-w-sm text-white/70">{m.common.site.tagline}.</p>
             {house ? (
               <p className="mt-3 text-white/70">
                 {house.address.street}, {house.address.postcode} {house.address.city}
@@ -39,14 +44,14 @@ export function SiteFooter() {
               <RomeClock />
             </p>
           </div>
-          <nav aria-label="Footer">
-            <h2 className="eyebrow text-white/50">The house</h2>
+          <nav aria-label={t.footerNav}>
+            <h2 className="eyebrow text-white/50">{t.theHouse}</h2>
             <ul className="mt-4 space-y-2">
               {[
-                ["/about", "The House"],
-                ["/rooms", "Rooms"],
-                ["/location", "Location"],
-                ["/book", "Book a stay"],
+                ["/about", nav.house],
+                ["/rooms", nav.rooms],
+                ["/location", nav.location],
+                ["/book", nav.bookStay],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="hover:underline">
@@ -56,14 +61,14 @@ export function SiteFooter() {
               ))}
             </ul>
           </nav>
-          <nav aria-label="Guest information">
-            <h2 className="eyebrow text-white/50">For guests</h2>
+          <nav aria-label={t.guestNav}>
+            <h2 className="eyebrow text-white/50">{t.forGuests}</h2>
             <ul className="mt-4 space-y-2">
               {[
-                ["/account", "My stay"],
-                ["/contact", "Contact"],
-                ["/policies", "Stay information"],
-                ["/privacy", "Privacy"],
+                ["/account", nav.myStay],
+                ["/contact", nav.contact],
+                ["/policies", t.stayInfo],
+                ["/privacy", t.privacy],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="hover:underline">
@@ -86,9 +91,12 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {property.name} · {property.legal.company} · {property.legal.registeredOffice}
           </p>
-          <Link href="/login?next=/staff" className="hover:text-white hover:underline">
-            Staff sign-in
-          </Link>
+          <div className="flex items-center gap-6">
+            <LanguageSwitcher placement="up" />
+            <Link href="/login?next=/staff" className="hover:text-white hover:underline">
+              {t.staffSignIn}
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -3,6 +3,8 @@
 import "leaflet/dist/leaflet.css";
 import type { Map as LeafletMap, Marker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 
 export type MapPlace = { name: string; kind: string; note: string; lat: number; lon: number; distance: string };
 
@@ -10,6 +12,7 @@ export type MapPlace = { name: string; kind: string; note: string; lat: number; 
     place in the list brings it and the house into view together. The wheel
     never zooms the map, so scrolling the page past it always works. */
 export function HouseMap({ house, places, directionsHref }: { house: { label: string; address: string; lat: number; lon: number }; places: MapPlace[]; directionsHref: string }) {
+  const { t } = useI18n();
   const holder = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const pins = useRef<Marker[]>([]);
@@ -94,13 +97,13 @@ export function HouseMap({ house, places, directionsHref }: { house: { label: st
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-sm text-muted">Distances are in a straight line from the house.</p>
+        <p className="mt-4 text-sm text-muted">{t.map.distances}</p>
       </div>
 
       <div className="relative order-first self-start lg:sticky lg:top-28 lg:order-none">
-        <div ref={holder} className="house-map h-[26rem] w-full border border-stone bg-travertine sm:h-[34rem] lg:h-[calc(100svh-9rem)] lg:max-h-[46rem]" role="application" aria-label={`Map of ${house.label} and the places nearby`} />
+        <div ref={holder} className="house-map h-[26rem] w-full border border-stone bg-travertine sm:h-[34rem] lg:h-[calc(100svh-9rem)] lg:max-h-[46rem]" role="application" aria-label={fmt(t.map.label, { house: house.label })} />
         <a href={directionsHref} target="_blank" rel="noopener" className="btn btn-ivory btn-sm absolute left-3 top-3 z-[500] shadow-sm">
-          Directions
+          {t.map.directions}
         </a>
       </div>
     </div>

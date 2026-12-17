@@ -117,6 +117,11 @@ export const bookings = pgTable(
     guestEmail: text("guest_email").notNull(),
     guestPhone: text("guest_phone"),
     guestNote: text("guest_note"),
+    /** When the guest expects to arrive and what the stay is for, as chosen on the booking form (codes, see lib/stay-options.ts). */
+    arrivalWindow: text("arrival_window"),
+    occasion: text("occasion"),
+    /** The language the guest booked in: emails about this booking are written in it. */
+    locale: text("locale").notNull().default("en"),
     staffNote: text("staff_note"),
     source: text("source", { enum: ["web", "staff"] }).notNull().default("web"),
     holdExpiresAt: bigint("hold_expires_at", { mode: "number" }),
@@ -189,6 +194,8 @@ export const tickets = pgTable(
     userId: text("user_id").references(() => users.id),
     contactName: text("contact_name").notNull(),
     contactEmail: text("contact_email"),
+    /** The language the person wrote in: replies by email are written in it. */
+    locale: text("locale").notNull().default("en"),
     assignedTo: text("assigned_to").references(() => users.id),
     createdAt: bigint("created_at", { mode: "number" }).notNull().default(now),
     updatedAt: bigint("updated_at", { mode: "number" }).notNull().default(now),

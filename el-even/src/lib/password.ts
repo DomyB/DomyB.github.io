@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { appError, type AppError } from "./errors";
 
 const N = 32768; // scrypt cost
 const KEYLEN = 64;
@@ -27,10 +28,11 @@ export async function verifyPassword(password: string, stored: string): Promise<
 
 export const MIN_PASSWORD_LENGTH = 10;
 
-export function passwordProblem(password: string): string | null {
-  if (password.length < MIN_PASSWORD_LENGTH) return `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
-  if (password.length > 200) return "That password is too long.";
-  if (/^(.)\1+$/.test(password)) return "Choose a less predictable password.";
+/** Why a password cannot be accepted, or null if it can. */
+export function passwordProblem(password: string): AppError | null {
+  if (password.length < MIN_PASSWORD_LENGTH) return appError("password_short", { min: MIN_PASSWORD_LENGTH });
+  if (password.length > 200) return appError("password_long");
+  if (/^(.)\1+$/.test(password)) return appError("password_predictable");
   return null;
 }
 

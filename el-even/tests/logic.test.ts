@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { addDays, formatMoney, isIsoDate, nightsBetween, parseMoneyToCents } from "@/lib/dates";
+import { overlay } from "@/content/localize";
+import { negotiate } from "@/i18n/config";
+import { tError } from "@/i18n/errors";
+import { fmt, formatters } from "@/i18n/format";
+import { messages } from "@/i18n/messages";
+import { addDays, isIsoDate, nightsBetween, parseMoneyToCents } from "@/lib/dates";
 import { hashPassword, hashToken, newBookingRef, passwordProblem, verifyPassword } from "@/lib/password";
 import { can, canSeeTicket, staffHome } from "@/lib/permissions";
 import { quoteStay } from "@/lib/pricing";
@@ -27,7 +32,58 @@ describe("dates and money", () => {
     expect(parseMoneyToCents("12.345")).toBeNull();
     expect(parseMoneyToCents("abc")).toBeNull();
     expect(parseMoneyToCents("-5")).toBeNull();
-    expect(formatMoney(25050)).toContain("250.50");
+    expect(formatters("en").money(25050)).toContain("250.50");
+  });
+});
+
+describe("languages", () => {
+  it("chooses the best language a browser asks for", () => {
+    expect(negotiate("de-CH,de;q=0.9,en;q=0.8")).toBe("de");
+    expect(negotiate("pt-BR,pt;q=0.9,es;q=0.6,en;q=0.5")).toBe("es");
+    expect(negotiate("ja")).toBeNull();
+    expect(negotiate(null)).toBeNull();
+    expect(negotiate("fr;q=0, it")).toBe("it");
+  });
+  it("writes dates, money and counts for each language", () => {
+    expect(formatters("en").money(22000)).toBe("€220");
+    expect(formatters("it").money(22050)).toMatch(/^220,50\s€$/);
+    expect(formatters("de").date("2027-03-14")).toBe("14. März 2027");
+    expect(formatters("fr").date("2027-03-14", "full")).toBe("dimanche 14 mars 2027");
+    expect(formatters("es").plural(1, messages.es.common.count.nights)).toBe("1 noche");
+    expect(formatters("it").plural(3, messages.it.common.count.nights)).toBe("3 notti");
+    expect(formatters("it").weekdays()).toHaveLength(7);
+    expect(fmt("{a} and {b} and {missing}", { a: 1, b: "two" })).toBe("1 and two and {missing}");
+  });
+  it("says an error in the reader's language, with its amounts and reasons", () => {
+    const f = formatters("it");
+    expect(tError(messages.it.errors, { code: "min_nights", params: { n: 3 } }, f)).toBe("Qui il soggiorno minimo è di 3 notti.");
+    expect(tError(messages.en.errors, { code: "amount_over_due", params: { amount: 12000 } }, formatters("en"))).toBe("That is more than the €120 still due.");
+    expect(tError(messages.de.errors, { code: "paid_not_confirmed", cause: { code: "hold_lapsed_taken" } }, formatters("de"))).toContain(messages.de.errors.hold_lapsed_taken);
+  });
+  it("every language has every message, with the same placeholders", () => {
+    const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
+    const tags = (s: string) => (s.match(/<\/?\w+>/g) ?? []).sort().join(",");
+    const walk = (a: unknown, b: unknown, path: string, problems: string[]) => {
+      if (typeof a === "string") {
+        if (typeof b !== "string" || !b.trim()) problems.push(`${path}: missing`);
+        else if (placeholders(a) !== placeholders(b) || tags(a) !== tags(b)) problems.push(`${path}: placeholders differ`);
+      } else if (Array.isArray(a)) {
+        if (!Array.isArray(b) || a.length !== b.length) problems.push(`${path}: list length differs`);
+        else a.forEach((item, i) => walk(item, b[i], `${path}[${i}]`, problems));
+      } else if (a && typeof a === "object") {
+        for (const key of Object.keys(a)) walk((a as Record<string, unknown>)[key], (b as Record<string, unknown> | undefined)?.[key], `${path}.${key}`, problems);
+      }
+    };
+    for (const locale of ["it", "de", "fr", "es"] as const) {
+      const problems: string[] = [];
+      walk(messages.en, messages[locale], locale, problems);
+      expect(problems).toEqual([]);
+    }
+  });
+  it("lays a translation over content without touching what it leaves out", () => {
+    const base = { name: "Room", size: 24, tags: ["Quiet", "Green"], images: [{ src: "a.jpg", alt: "A bed" }] };
+    expect(overlay(base, { name: "Stanza", tags: ["Tranquilla"], images: [{ alt: "Un letto" }] })).toEqual({ name: "Stanza", size: 24, tags: ["Tranquilla", "Green"], images: [{ src: "a.jpg", alt: "Un letto" }] });
+    expect(overlay(base, undefined)).toBe(base);
   });
 });
 

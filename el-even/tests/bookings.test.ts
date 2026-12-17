@@ -24,6 +24,7 @@ function request(over: Partial<NewBooking> = {}): NewBooking {
     guestEmail: "guest@example.test",
     guestPhone: null,
     guestNote: null,
+    locale: "en",
     paymentChoice: "online",
     source: "web",
     ...over,

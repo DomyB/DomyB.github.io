@@ -22,6 +22,13 @@
       "when": 1797536129223,
       "tag": "0002_rooms_in_one_house",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797538368877,
+      "tag": "0003_guest_language_and_arrival",
+      "breakpoints": true
     }
   ]
 }

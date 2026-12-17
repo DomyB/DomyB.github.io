@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useI18n } from "@/i18n/client";
 import { DateRange } from "./date-range";
 import { Stepper } from "./stepper";
 
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-const euros = (cents: number) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 
 /** Dates and guests. Submits as a plain GET to /book, so the chosen room, dates
     and guest count travel in the address and can be shared or bookmarked. */
@@ -15,7 +15,7 @@ export function StayForm({
   maxGuests = 4,
   nightlyRateCents,
   initial,
-  submitLabel = "Check availability",
+  submitLabel,
   layout = "row",
 }: {
   today: string;
@@ -28,6 +28,8 @@ export function StayForm({
   /** row: one line across the page. stack: a narrow column. open: the calendar sits in the page. */
   layout?: "row" | "stack" | "open";
 }) {
+  const { t, f } = useI18n();
+  const submit = submitLabel ?? t.stay.check;
   const [checkIn, setCheckIn] = useState(initial?.checkIn ?? "");
   const [checkOut, setCheckOut] = useState(initial?.checkOut ?? "");
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -51,20 +53,18 @@ export function StayForm({
   );
   const guests = (
     <>
-      <Stepper id={`${uid}-adults`} name="adults" label="Adults" min={1} max={maxGuests} initial={initial?.adults ?? 2} />
-      <Stepper id={`${uid}-children`} name="children" label="Children" min={0} max={Math.max(0, maxGuests - 1)} initial={initial?.children ?? 0} />
+      <Stepper id={`${uid}-adults`} name="adults" label={t.stay.adults} fewer={t.stay.fewerAdults} more={t.stay.moreAdults} min={1} max={maxGuests} initial={initial?.adults ?? 2} />
+      <Stepper id={`${uid}-children`} name="children" label={t.stay.children} fewer={t.stay.fewerChildren} more={t.stay.moreChildren} min={0} max={Math.max(0, maxGuests - 1)} initial={initial?.children ?? 0} />
     </>
   );
   const estimate =
     nights > 0 ? (
       <p className="text-sm text-muted" aria-live="polite">
-        <span className="text-ink">
-          {nights} {nights === 1 ? "night" : "nights"}
-        </span>
+        <span className="text-ink">{f.plural(nights, t.stay.nights)}</span>
         {nightlyRateCents ? (
           <>
             {" "}
-            · <span className="display text-xl text-ink">{euros(nights * nightlyRateCents)}</span>
+            · <span className="display text-xl text-ink">{f.money(nights * nightlyRateCents)}</span>
           </>
         ) : null}
       </p>
@@ -91,7 +91,7 @@ export function StayForm({
             <div className="flex flex-col gap-2 sm:items-end">
               {estimate}
               <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={!nights}>
-                {submitLabel}
+                {submit}
               </button>
             </div>
           </div>
@@ -102,7 +102,7 @@ export function StayForm({
           <div className={layout === "stack" ? "grid grid-cols-2 gap-3" : "contents"}>{guests}</div>
           {layout === "stack" ? estimate : null}
           <button type="submit" className="btn btn-primary w-full lg:w-auto">
-            {submitLabel}
+            {submit}
           </button>
         </>
       )}

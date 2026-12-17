@@ -24,35 +24,8 @@ export function todayInRome(at: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: PROPERTY_TIME_ZONE }).format(at);
 }
 
-export function formatDate(iso: string, style: "long" | "short" | "weekday" = "long"): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  const options: Intl.DateTimeFormatOptions =
-    style === "short"
-      ? { day: "numeric", month: "short" }
-      : style === "weekday"
-        ? { weekday: "short", day: "numeric", month: "short", year: "numeric" }
-        : { day: "numeric", month: "long", year: "numeric" };
-  return new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(d);
-}
-
-export function formatDateTime(ms: number): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: PROPERTY_TIME_ZONE,
-  }).format(new Date(ms));
-}
-
-export function formatMoney(cents: number, currency = "EUR"): string {
-  return new Intl.NumberFormat("en-IE", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  }).format(cents / 100);
-}
+/* Dates and money are written for people by the formatters in src/i18n/format.ts,
+   which know the reader's language. */
 
 /** Parses "1,234.50" or "1234,5" typed by staff into cents. Returns null if not a valid amount. */
 export function parseMoneyToCents(input: string): number | null {

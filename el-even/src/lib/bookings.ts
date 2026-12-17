@@ -2,7 +2,11 @@ import { and, desc, eq, gt, inArray, isNull, lt, ne, or, sql } from "drizzle-orm
 import { db, type Tx, writeTransaction } from "@/db";
 import { blocks, bookings, payments, units, type Booking, type BookingStatus, type Payment, type PaymentChoice, type PaymentMethod } from "@/db/schema";
 import { logActivity, SYSTEM, type Actor } from "./audit";
-import { formatDate, formatMoney, todayInRome } from "./dates";
+import { HOUSE_LOCALE, isLocale, type Locale } from "@/i18n/config";
+import { fmt } from "@/i18n/format";
+import { i18nFor } from "@/i18n";
+import { todayInRome } from "./dates";
+import { appError, type AppError } from "./errors";
 import { appUrl, notifyStaff, sendEmail } from "./email";
 import { newBookingRef, newId } from "./password";
 import { quoteStay, type StayInput } from "./pricing";
@@ -65,13 +69,18 @@ export type NewBooking = StayInput & {
   guestEmail: string;
   guestPhone: string | null;
   guestNote: string | null;
+  /** Codes from lib/stay-options.ts, or null when the guest did not say. */
+  arrivalWindow?: string | null;
+  occasion?: string | null;
+  /** The language to write to the guest in. */
+  locale: Locale;
   paymentChoice: PaymentChoice;
   source: "web" | "staff";
   /** Staff bookings are confirmed immediately; web bookings wait for payment or confirmation. */
   confirmNow?: boolean;
 };
 
-export type CreateBookingResult = { ok: true; booking: Booking } | { ok: false; message: string };
+export type CreateBookingResult = { ok: true; booking: Booking } | { ok: false; error: AppError };
 
 /** Validates, prices and stores a booking. The availability check and the insert
     run inside one write transaction, so two guests cannot take the same nights. */
@@ -79,13 +88,13 @@ export async function createBooking(input: NewBooking): Promise<CreateBookingRes
   const result = await writeTransaction(
     async (tx): Promise<CreateBookingResult> => {
       const [unit] = await tx.select().from(units).where(eq(units.id, input.unitId)).limit(1);
-      if (!unit) return { ok: false, message: "That room could not be found." };
+      if (!unit) return { ok: false, error: appError("unit_not_found") };
 
       const quote = quoteStay(unit, input, todayInRome());
-      if (!quote.ok) return { ok: false, message: quote.message };
+      if (!quote.ok) return { ok: false, error: quote.error };
 
       if (await hasConflict(tx, unit.id, input.checkIn, input.checkOut)) {
-        return { ok: false, message: "Those dates have just been taken. Please choose different dates." };
+        return { ok: false, error: appError("dates_taken") };
       }
 
       const confirmed = Boolean(input.confirmNow);
@@ -116,6 +125,9 @@ export async function createBooking(input: NewBooking): Promise<CreateBookingRes
           guestEmail: input.guestEmail,
           guestPhone: input.guestPhone,
           guestNote: input.guestNote,
+          arrivalWindow: input.arrivalWindow ?? null,
+          occasion: input.occasion ?? null,
+          locale: input.locale,
           source: input.source,
           holdExpiresAt: confirmed ? null : Date.now() + HOLD_MS[input.paymentChoice],
         })
@@ -127,9 +139,11 @@ export async function createBooking(input: NewBooking): Promise<CreateBookingRes
   if (result.ok) {
     const b = result.booking;
     await sendBookingEmail(b, b.status === "confirmed" ? "confirmed" : "received");
+    // Alerts to the team are written in the language the house works in.
+    const { m, f } = i18nFor(HOUSE_LOCALE);
     await notifyStaff(
-      `New booking ${b.ref}`,
-      `${b.guestName} · ${b.unitId} · ${formatDate(b.checkIn)} to ${formatDate(b.checkOut)} · ${formatMoney(b.totalCents)} · ${b.paymentChoice}\n${appUrl()}/staff/reservations/${b.ref}`,
+      fmt(m.emails.team.newBooking, { ref: b.ref }),
+      `${b.guestName} · ${b.unitId} · ${fmt(m.emails.booking.stayValue, { from: f.date(b.checkIn), to: f.date(b.checkOut), nights: f.plural(b.nights, m.common.count.nights) })} · ${f.money(b.totalCents)} · ${m.common.payment.choice[b.paymentChoice]}\n${appUrl()}/staff/reservations/${b.ref}`,
     );
   }
   return result;
@@ -171,21 +185,21 @@ export function allowedTransitions(status: BookingStatus): BookingStatus[] {
   return TRANSITIONS[status];
 }
 
-export type StatusResult = { ok: true; booking: Booking } | { ok: false; message: string };
+export type StatusResult = { ok: true; booking: Booking } | { ok: false; error: AppError };
 
 export async function setBookingStatus(bookingId: string, next: BookingStatus, actor: Actor): Promise<StatusResult> {
   const result = await writeTransaction(
     async (tx): Promise<StatusResult & { previous?: BookingStatus }> => {
       const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
-      if (!booking) return { ok: false, message: "Booking not found." };
+      if (!booking) return { ok: false, error: appError("booking_not_found") };
       // Read the live status: a hold may have lapsed since the page was rendered.
       const current: BookingStatus =
         booking.status === "pending" && booking.holdExpiresAt != null && booking.holdExpiresAt < Date.now() ? "expired" : booking.status;
       if (!TRANSITIONS[current].includes(next)) {
-        return { ok: false, message: `A booking that is ${current.replace("_", " ")} cannot be moved to ${next.replace("_", " ")}.` };
+        return { ok: false, error: appError("step_not_allowed") };
       }
       if (current === "expired" && (await hasConflict(tx, booking.unitId, booking.checkIn, booking.checkOut, booking.id))) {
-        return { ok: false, message: "The hold lapsed and those dates have since been taken by another booking." };
+        return { ok: false, error: appError("hold_lapsed_taken") };
       }
       const [updated] = await tx
         .update(bookings)
@@ -218,18 +232,18 @@ export async function recordManualPayment(
   bookingId: string,
   input: { amountCents: number; method: Exclude<PaymentMethod, "stripe">; note: string | null },
   actor: Actor,
-): Promise<{ ok: true } | { ok: false; message: string }> {
-  if (!Number.isInteger(input.amountCents) || input.amountCents === 0) return { ok: false, message: "Enter an amount." };
+): Promise<{ ok: true } | { ok: false; error: AppError }> {
+  if (!Number.isInteger(input.amountCents) || input.amountCents === 0) return { ok: false, error: appError("amount_missing") };
   const outcome = await writeTransaction(
     async (tx) => {
       const [booking] = await tx.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
-      if (!booking) return { ok: false as const, message: "Booking not found." };
+      if (!booking) return { ok: false as const, error: appError("booking_not_found") };
       const already = await paidCents(tx, bookingId);
       if (input.amountCents > 0 && already + input.amountCents > booking.totalCents) {
-        return { ok: false as const, message: `That is more than the ${formatMoney(booking.totalCents - already)} still due.` };
+        return { ok: false as const, error: appError("amount_over_due", { amount: booking.totalCents - already }) };
       }
       if (input.amountCents < 0 && already + input.amountCents < 0) {
-        return { ok: false as const, message: "A refund cannot be larger than what has been paid." };
+        return { ok: false as const, error: appError("refund_too_large") };
       }
       await tx.insert(payments).values({
         id: newId(),
@@ -244,11 +258,11 @@ export async function recordManualPayment(
     },
   );
   if (!outcome.ok) return outcome;
-  await logActivity(actor, input.amountCents < 0 ? "payment.refund_recorded" : "payment.recorded", "booking", outcome.booking.ref, `${formatMoney(input.amountCents)} ${input.method}`);
+  await logActivity(actor, input.amountCents < 0 ? "payment.refund_recorded" : "payment.recorded", "booking", outcome.booking.ref, `${(input.amountCents / 100).toFixed(2)} EUR ${input.method}`);
   // Money received settles a held booking.
   if (input.amountCents > 0 && (outcome.booking.status === "pending" || outcome.booking.status === "expired")) {
     const confirmed = await setBookingStatus(bookingId, "confirmed", actor);
-    if (!confirmed.ok) return { ok: false, message: `Payment recorded, but the booking could not be confirmed: ${confirmed.message}` };
+    if (!confirmed.ok) return { ok: false, error: appError("paid_not_confirmed", undefined, confirmed.error) };
   }
   return { ok: true };
 }
@@ -266,21 +280,28 @@ export async function unavailableUnitIds(checkIn: string, checkOut: string): Pro
   return new Set([...booked, ...blocked].map((r) => r.unitId));
 }
 
+/** Writes to the guest in the language they booked in. */
 export async function sendBookingEmail(b: Booking, kind: "received" | "confirmed" | "cancelled"): Promise<void> {
-  const link = `${appUrl()}/account/bookings/${b.ref}`;
-  const stay = `${formatDate(b.checkIn)} to ${formatDate(b.checkOut)} (${b.nights} ${b.nights === 1 ? "night" : "nights"})`;
-  const lines: Record<typeof kind, { subject: string; lead: string }> = {
-    received: {
-      subject: `We have your booking request ${b.ref}`,
-      lead: "Thank you. Your dates are being held. The booking is confirmed once payment is received or the team confirms it.",
-    },
-    confirmed: { subject: `Your stay is confirmed: ${b.ref}`, lead: "Your booking is confirmed. We look forward to welcoming you to Rome." },
-    cancelled: { subject: `Booking ${b.ref} has been cancelled`, lead: "This booking has been cancelled. If this is unexpected, reply to this email." },
-  };
+  const { m, f } = i18nFor(isLocale(b.locale) ? b.locale : "en");
+  const e = m.emails;
+  const stay = fmt(e.booking.stayValue, { from: f.date(b.checkIn), to: f.date(b.checkOut), nights: f.plural(b.nights, m.common.count.nights) });
   await sendEmail({
     to: b.guestEmail,
-    subject: lines[kind].subject,
-    text: `Dear ${b.guestName},\n\n${lines[kind].lead}\n\nReference: ${b.ref}\nStay: ${stay}\nGuests: ${b.adults + b.children}\nTotal: ${formatMoney(b.totalCents)}\n\nView or manage your booking: ${link}\n\nEl-Even`,
+    subject: fmt(e.booking[kind].subject, { ref: b.ref }),
+    text: [
+      fmt(e.greeting, { name: b.guestName }),
+      "",
+      e.booking[kind].lead,
+      "",
+      `${e.booking.reference}: ${b.ref}`,
+      `${e.booking.stay}: ${stay}`,
+      `${e.booking.guests}: ${b.adults + b.children}`,
+      `${e.booking.total}: ${f.money(b.totalCents)}`,
+      "",
+      `${e.booking.manage} ${appUrl()}/account/bookings/${b.ref}`,
+      "",
+      e.signature,
+    ].join("\n"),
   });
 }
 

@@ -2,21 +2,28 @@ import { and, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import Link from "next/link";
 import { BookingBadge, liveStatus } from "@/components/badges";
 import { Empty, Panel, Stat, StaffTitle } from "@/components/staff-ui";
-import { launchBlockers } from "@/content/property";
+import { localizeLaunchBlockers } from "@/content/localize";
 import { unitCatalogue } from "@/content/units";
 import { db } from "@/db";
 import { bookings, payments, tickets, units } from "@/db/schema";
 import { requireStaff } from "@/lib/auth";
 import { expireStaleHolds } from "@/lib/bookings";
-import { formatDate, formatMoney, PROPERTY_TIME_ZONE, todayInRome } from "@/lib/dates";
+import { fmt } from "@/i18n/format";
+import { getI18n } from "@/i18n/server";
+import { todayInRome } from "@/lib/dates";
 import { emailConfigured } from "@/lib/email";
 import { can } from "@/lib/permissions";
 import { stripeConfigured } from "@/lib/settings";
 
-export const metadata = { title: "Today" };
+export async function generateMetadata() {
+  const { m } = await getI18n();
+  return { title: m.staff.dashboard.metaTitle };
+}
 
 export default async function StaffDashboard() {
   const user = await requireStaff("dashboard");
+  const { locale, m, f } = await getI18n();
+  const t = m.staff.dashboard;
   await expireStaleHolds();
   const today = todayInRome();
   const withUnit = () => db.select({ b: bookings, unitName: units.name }).from(bookings).innerJoin(units, eq(units.id, bookings.unitId));
@@ -46,8 +53,8 @@ export default async function StaffDashboard() {
         {rows.map(({ b, unitName }) => (
           <li key={b.id}>
             <Link href={`/staff/reservations/${b.ref}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:bg-travertine">
-              <span><strong className="font-semibold">{b.guestName}</strong> · {unitName} · {b.adults + b.children} guests</span>
-              <BookingBadge status={liveStatus(b)} />
+              <span><strong className="font-semibold">{b.guestName}</strong> · {unitName} · {f.plural(b.adults + b.children, m.common.count.guests)}</span>
+              <BookingBadge status={liveStatus(b)} labels={m.common.status.booking} />
             </Link>
           </li>
         ))}
@@ -59,52 +66,52 @@ export default async function StaffDashboard() {
   const placeholders = unitCatalogue.filter((u) => !u.verified).length;
   return (
     <>
-      <StaffTitle title="Today" lead={`${formatDate(today, "weekday")} · ${PROPERTY_TIME_ZONE.replace("_", " ")} time`}>
-        <Link href="/staff/reservations/new" className="btn btn-primary btn-sm">New reservation</Link>
+      <StaffTitle title={t.title} lead={fmt(t.lead, { date: f.date(today, "weekday") })}>
+        <Link href="/staff/reservations/new" className="btn btn-primary btn-sm">{t.newReservation}</Link>
       </StaffTitle>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Arrivals today" value={arrivals.length} />
-        <Stat label="Departures today" value={departures.length} />
-        <Stat label="In house" value={inHouse[0].n} />
-        <Stat label="Open requests" value={openTickets[0].n} hint={complaints[0].n ? `${complaints[0].n} complaint${complaints[0].n === 1 ? "" : "s"} unresolved` : undefined} />
+        <Stat label={t.arrivalsToday} value={arrivals.length} />
+        <Stat label={t.departuresToday} value={departures.length} />
+        <Stat label={t.inHouse} value={inHouse[0].n} />
+        <Stat label={t.openRequests} value={openTickets[0].n} hint={complaints[0].n ? f.plural(complaints[0].n, t.complaintsUnresolved) : undefined} />
       </div>
       {revenue !== null ? (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Received this month" value={formatMoney(revenue)} hint="Payments less refunds" />
+          <Stat label={t.receivedThisMonth} value={f.money(revenue)} hint={t.paymentsLessRefunds} />
         </div>
       ) : null}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <Panel title="Arriving today">{list(arrivals, "No arrivals today.")}</Panel>
-        <Panel title="Leaving today">{list(departures, "No departures today.")}</Panel>
-        <Panel title="Waiting for payment or confirmation" className="lg:col-span-2" action={<Link className="link text-sm" href="/staff/reservations?status=pending">All</Link>}>
+        <Panel title={t.arrivingToday}>{list(arrivals, t.noArrivals)}</Panel>
+        <Panel title={t.leavingToday}>{list(departures, t.noDepartures)}</Panel>
+        <Panel title={t.waiting} className="lg:col-span-2" action={<Link className="link text-sm" href="/staff/reservations?status=pending">{t.all}</Link>}>
           {pending.length ? (
             <ul className="divide-y divide-stone">
               {pending.map(({ b, unitName }) => (
                 <li key={b.id}>
                   <Link href={`/staff/reservations/${b.ref}`} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:bg-travertine">
-                    <span><strong className="font-semibold">{b.guestName}</strong> · {unitName} · {formatDate(b.checkIn, "short")} to {formatDate(b.checkOut, "short")}</span>
-                    <span className="text-muted">{formatMoney(b.totalCents)} · {b.ref}</span>
+                    <span><strong className="font-semibold">{b.guestName}</strong> · {unitName} · {fmt(m.client.dates.range, { from: f.date(b.checkIn, "short"), to: f.date(b.checkOut, "short") })}</span>
+                    <span className="text-muted">{f.money(b.totalCents)} · {b.ref}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>Nothing waiting.</Empty>
+            <Empty>{t.nothingWaiting}</Empty>
           )}
         </Panel>
       </div>
 
       {user.role === "owner" ? (
-        <Panel title="Before the site goes live" className="mt-8">
+        <Panel title={t.launch.title} className="mt-8">
           <ul className="mb-4 flex flex-wrap gap-2 text-sm">
-            <li className={`border px-2 py-1 ${stripeConfigured() ? "border-ok/40 text-ok" : "border-rosso/40 text-rosso-deep"}`}>Online payments: {stripeConfigured() ? "connected" : "not connected"}</li>
-            <li className={`border px-2 py-1 ${emailConfigured() ? "border-ok/40 text-ok" : "border-rosso/40 text-rosso-deep"}`}>Email delivery: {emailConfigured() ? "connected" : "not connected"}</li>
-            <li className={`border px-2 py-1 ${placeholders ? "border-rosso/40 text-rosso-deep" : "border-ok/40 text-ok"}`}>{placeholders ? `${placeholders} sample rooms in the catalogue` : "All rooms verified"}</li>
+            <li className={`border px-2 py-1 ${stripeConfigured() ? "border-ok/40 text-ok" : "border-rosso/40 text-rosso-deep"}`}>{stripeConfigured() ? t.launch.paymentsConnected : t.launch.paymentsNotConnected}</li>
+            <li className={`border px-2 py-1 ${emailConfigured() ? "border-ok/40 text-ok" : "border-rosso/40 text-rosso-deep"}`}>{emailConfigured() ? t.launch.emailConnected : t.launch.emailNotConnected}</li>
+            <li className={`border px-2 py-1 ${placeholders ? "border-rosso/40 text-rosso-deep" : "border-ok/40 text-ok"}`}>{placeholders ? f.plural(placeholders, t.launch.sampleRooms) : t.launch.allVerified}</li>
           </ul>
           <dl className="divide-y divide-stone">
-            {launchBlockers.map((b) => (
+            {localizeLaunchBlockers(locale).map((b) => (
               <div key={b.area} className="grid gap-1 py-3 sm:grid-cols-[9rem_1fr]">
                 <dt className="font-semibold">{b.area}</dt>
                 <dd className="text-muted">{b.needed}</dd>

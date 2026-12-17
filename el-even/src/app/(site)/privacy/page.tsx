@@ -1,49 +1,35 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/page-intro";
-import { property } from "@/content/property";
+import { localizeProperty } from "@/content/localize";
+import { fmt } from "@/i18n/format";
+import { rich } from "@/i18n/rich";
+import { getI18n } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Privacy", description: "How El-Even handles personal data on this website." };
+export async function generateMetadata(): Promise<Metadata> {
+  const { m } = await getI18n();
+  return { title: m.legal.privacy.metaTitle, description: m.legal.privacy.metaDescription };
+}
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { locale, m } = await getI18n();
+  const t = m.legal.privacy;
+  const property = localizeProperty(locale);
+  const email = property.legal.privacyEmail;
+  const mail = (c: string) => <a className="link" href={`mailto:${email}`}>{c}</a>;
   const sections: { title: string; body: React.ReactNode }[] = [
     {
-      title: "Data controller",
-      body: (
-        <>
-          {property.legal.company}, {property.legal.registeredOffice}. Contact for privacy matters:{" "}
-          <a className="link" href={`mailto:${property.legal.privacyEmail}`}>{property.legal.privacyEmail}</a>.
-        </>
-      ),
+      title: t.controller.title,
+      body: rich(fmt(t.controller.body, { company: property.legal.company, office: property.legal.registeredOffice, email }), { a: mail }),
     },
-    {
-      title: "What this website stores",
-      body: "When you create an account or book: your name, email address, telephone number if you give one, a protected (hashed) form of your password, your stay dates, the number of guests and any notes you add. When you send an enquiry, a request or a complaint: its content and your contact details. Staff see only what their role needs; housekeeping and service staff do not see contact or payment details.",
-    },
-    {
-      title: "Payments",
-      body: "Online payments are made on a page hosted by Stripe. Card and wallet details are entered there and never reach this website; we store only the amount, the outcome and Stripe’s reference for the payment.",
-    },
-    {
-      title: "Cookies",
-      body: "One strictly necessary cookie keeps you signed in. This website sets no advertising, profiling or analytics cookies, and fonts are served from our own address.",
-    },
-    {
-      title: "Why, and for how long",
-      body: "Data is used to manage your booking and stay, to answer you, and to meet legal obligations that apply to accommodation in Italy. Retention periods are those required by law for booking and tax records.",
-    },
-    {
-      title: "Your rights",
-      body: (
-        <>
-          Under the GDPR you may ask to access, correct or erase your data, or to restrict or object to its use. Write to{" "}
-          <a className="link" href={`mailto:${property.legal.privacyEmail}`}>{property.legal.privacyEmail}</a>.
-        </>
-      ),
-    },
+    { title: t.stored.title, body: t.stored.body },
+    { title: t.payments.title, body: t.payments.body },
+    { title: t.cookies.title, body: t.cookies.body },
+    { title: t.purpose.title, body: t.purpose.body },
+    { title: t.rights.title, body: rich(fmt(t.rights.body, { email }), { a: mail }) },
   ];
   return (
     <>
-      <PageIntro eyebrow="Legal" title="Privacy" />
+      <PageIntro eyebrow={t.eyebrow} title={t.title} />
       <div className="shell pb-24">
         <dl className="max-w-4xl divide-y divide-stone border-y border-stone">
           {sections.map((s) => (

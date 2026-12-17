@@ -14,6 +14,7 @@
    are worked out from the sample address, so they change with it.
    ============================================================================= */
 
+import type { Formatters } from "@/i18n/format";
 import { placeholdersVisible } from "./units";
 
 export type HouseImage = { src: string; alt: string; width: number; height: number; focus?: string };
@@ -125,8 +126,10 @@ export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lo
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 }
 
-export function formatDistance(km: number): string {
-  return km < 1 ? `${Math.round(km * 10) * 100} m` : `${km.toFixed(1)} km`;
+/** "300 m", "1.7 km". Given the reader's formatters, the decimal is written their way ("1,7 km"). */
+export function formatDistance(km: number, f?: Pick<Formatters, "number">): string {
+  if (km < 1) return `${Math.round(km * 10) * 100} m`;
+  return `${f ? f.number(km, 1) : km.toFixed(1)} km`;
 }
 
 /** Nearby places with their distance from the house, nearest first. */

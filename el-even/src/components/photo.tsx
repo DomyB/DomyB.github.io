@@ -27,24 +27,3 @@ export function Photo({
     />
   );
 }
-
-/** Marks anything that is not yet real property content. */
-export function PlaceholderTag({ className = "" }: { className?: string }) {
-  return (
-    <span className={`inline-block border border-current px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.2em] ${className}`}>
-      Sample
-    </span>
-  );
-}
-
-/** A quiet, honest line wherever sample content is on show. */
-export function PreviewNotice({ children }: { children: React.ReactNode }) {
-  return (
-    <aside className="flex gap-3 border-l border-brass pl-4 text-sm text-muted" role="note">
-      <p>
-        <strong className="font-semibold text-ink">Sample content. </strong>
-        {children}
-      </p>
-    </aside>
-  );
-}

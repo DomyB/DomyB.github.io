@@ -1,36 +1,7 @@
-import type { Booking, BookingStatus, HousekeepingStatus, PaymentChoice, PaymentMethod, TicketStatus } from "@/db/schema";
+import type { Booking, BookingStatus, HousekeepingStatus, TicketStatus } from "@/db/schema";
 
-export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
-  pending: "Awaiting confirmation",
-  confirmed: "Confirmed",
-  checked_in: "In house",
-  checked_out: "Checked out",
-  cancelled: "Cancelled",
-  expired: "Hold expired",
-};
-
-export const PAYMENT_CHOICE_LABELS: Record<PaymentChoice, string> = {
-  online: "Online payment",
-  bank_transfer: "Bank transfer",
-  on_arrival: "Pay at the property",
-  arrange: "To be arranged with the team",
-};
-
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  stripe: "Online (Stripe)",
-  bank_transfer: "Bank transfer",
-  cash: "Cash",
-  card_terminal: "Card terminal",
-  other: "Other",
-};
-
-export const HOUSEKEEPING_LABELS: Record<HousekeepingStatus, string> = {
-  clean: "Clean, ready",
-  dirty: "Needs cleaning",
-  cleaning: "Being cleaned",
-  inspect: "Ready to inspect",
-  out_of_order: "Out of order",
-};
+/* The names of states are in the messages, under common.status and common.payment:
+   pass the right list as `labels`. */
 
 /** A pending booking whose hold has lapsed reads as expired even before it is swept. */
 export function liveStatus(b: Pick<Booking, "status" | "holdExpiresAt">): BookingStatus {
@@ -46,12 +17,12 @@ const TONES = {
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof TONES; children: React.ReactNode }) {
-  return <span className={`inline-block whitespace-nowrap border px-2 py-0.5 text-xs font-semibold ${TONES[tone]}`}>{children}</span>;
+  return <span className={`inline-block max-w-full border sm:whitespace-nowrap px-2 py-0.5 text-xs font-semibold ${TONES[tone]}`}>{children}</span>;
 }
 
-export function BookingBadge({ status }: { status: BookingStatus }) {
+export function BookingBadge({ status, labels }: { status: BookingStatus; labels: Record<BookingStatus, string> }) {
   const tone = status === "confirmed" || status === "checked_in" ? "good" : status === "pending" ? "wait" : status === "checked_out" ? "muted" : "bad";
-  return <Badge tone={tone}>{BOOKING_STATUS_LABELS[status]}</Badge>;
+  return <Badge tone={tone}>{labels[status]}</Badge>;
 }
 
 export function TicketBadge({ status, labels }: { status: TicketStatus; labels: Record<TicketStatus, string> }) {
@@ -59,7 +30,7 @@ export function TicketBadge({ status, labels }: { status: TicketStatus; labels: 
   return <Badge tone={tone}>{labels[status]}</Badge>;
 }
 
-export function HousekeepingBadge({ status }: { status: HousekeepingStatus }) {
+export function HousekeepingBadge({ status, labels }: { status: HousekeepingStatus; labels: Record<HousekeepingStatus, string> }) {
   const tone = status === "clean" ? "good" : status === "dirty" || status === "out_of_order" ? "bad" : "wait";
-  return <Badge tone={tone}>{HOUSEKEEPING_LABELS[status]}</Badge>;
+  return <Badge tone={tone}>{labels[status]}</Badge>;
 }

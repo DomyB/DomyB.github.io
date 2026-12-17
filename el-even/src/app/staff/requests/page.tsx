@@ -4,25 +4,33 @@ import { Badge, TicketBadge } from "@/components/badges";
 import { Empty, Panel, StaffTitle } from "@/components/staff-ui";
 import { db } from "@/db";
 import { tickets, units, type TicketKind } from "@/db/schema";
+import { fmt } from "@/i18n/format";
+import { getI18n } from "@/i18n/server";
 import { requireStaff } from "@/lib/auth";
-import { formatDateTime } from "@/lib/dates";
 import { visibleDepartments } from "@/lib/permissions";
-import { DEPARTMENT_LABELS, TICKET_STATUS_LABELS } from "@/lib/tickets";
+import { localBody, localSubject } from "@/i18n/stored";
 
-export const metadata = { title: "Requests" };
+export async function generateMetadata() {
+  const { m } = await getI18n();
+  return { title: m.staff.requests.metaTitle };
+}
 
 export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ kind?: string; show?: string }> }) {
   const user = await requireStaff("tickets");
+  const { m, f } = await getI18n();
+  const t = m.staff.requests;
   const sp = await searchParams;
   const full = user.role === "owner" || user.role === "manager";
   const tabs: { kind: TicketKind; label: string }[] = full
-    ? [{ kind: "service", label: "Guest requests" }, { kind: "complaint", label: "Complaints" }, { kind: "enquiry", label: "Website enquiries" }]
-    : [{ kind: "service", label: "Requests" }];
-  const kind = tabs.find((t) => t.kind === sp.kind)?.kind ?? "service";
+    ? [{ kind: "service", label: t.tabs.guestRequests }, { kind: "complaint", label: t.tabs.complaints }, { kind: "enquiry", label: t.tabs.enquiries }]
+    : [{ kind: "service", label: t.tabs.requests }];
+  const kind = tabs.find((tab) => tab.kind === sp.kind)?.kind ?? "service";
+  // "housekeeping and maintenance", joined the way the reader's language joins a list.
+  const queues = new Intl.ListFormat(f.tag, { type: "conjunction" }).format(visibleDepartments(user.role).map((d) => t.queueNames[d]));
   const showAll = sp.show === "all";
 
   const rows = await db
-    .select({ t: tickets, unitName: units.name })
+    .select({ ticket: tickets, unitName: units.name })
     .from(tickets)
     .leftJoin(units, eq(units.id, tickets.unitId))
     .where(and(eq(tickets.kind, kind), inArray(tickets.department, visibleDepartments(user.role)), showAll ? undefined : inArray(tickets.status, ["open", "in_progress"])))
@@ -31,40 +39,40 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <StaffTitle title={full ? "Requests & complaints" : "Requests"} lead={full ? "Everything guests ask for or report, and messages from the website." : `The ${visibleDepartments(user.role).map((d) => DEPARTMENT_LABELS[d].toLowerCase()).join(" and ")} queue.`} />
+      <StaffTitle title={full ? t.titleFull : t.title} lead={full ? t.leadFull : fmt(t.leadQueue, { list: queues })} />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1" role="tablist" aria-label="Queues">
-          {tabs.map((t) => (
-            <Link key={t.kind} href={`/staff/requests?kind=${t.kind}`} role="tab" aria-selected={t.kind === kind} className="border border-stone bg-paper px-4 py-2 text-sm aria-selected:border-ink aria-selected:bg-ink aria-selected:text-white">
-              {t.label}
+        <div className="flex flex-wrap gap-1" role="tablist" aria-label={t.queues}>
+          {tabs.map((tab) => (
+            <Link key={tab.kind} href={`/staff/requests?kind=${tab.kind}`} role="tab" aria-selected={tab.kind === kind} className="border border-stone bg-paper px-4 py-2 text-sm aria-selected:border-ink aria-selected:bg-ink aria-selected:text-white">
+              {tab.label}
             </Link>
           ))}
         </div>
-        <Link className="link text-sm" href={`/staff/requests?kind=${kind}${showAll ? "" : "&show=all"}`}>{showAll ? "Show open only" : "Include done and closed"}</Link>
+        <Link className="link text-sm" href={`/staff/requests?kind=${kind}${showAll ? "" : "&show=all"}`}>{showAll ? t.showOpen : t.includeDone}</Link>
       </div>
       <Panel>
         {rows.length ? (
           <ul className="divide-y divide-stone">
-            {rows.map(({ t, unitName }) => (
-              <li key={t.id}>
-                <Link href={`/staff/requests/${t.id}`} className="grid gap-2 py-4 hover:bg-travertine sm:grid-cols-[1fr_auto] sm:items-center">
+            {rows.map(({ ticket, unitName }) => (
+              <li key={ticket.id}>
+                <Link href={`/staff/requests/${ticket.id}`} className="grid gap-2 py-4 hover:bg-travertine sm:grid-cols-[1fr_auto] sm:items-center">
                   <span>
                     <span className="flex flex-wrap items-center gap-2">
-                      <strong className="font-semibold">#{t.number} · {t.subject}</strong>
-                      {t.urgent ? <Badge tone="bad">Urgent</Badge> : null}
+                      <strong className="font-semibold">#{ticket.number} · {localSubject(ticket.subject, m)}</strong>
+                      {ticket.urgent ? <Badge tone="bad">{t.urgent}</Badge> : null}
                     </span>
                     <span className="mt-1 block text-sm text-muted">
-                      {unitName ? `${unitName} · ` : ""}{full ? t.contactName : t.contactName.split(" ")[0]} · {DEPARTMENT_LABELS[t.department]} · {formatDateTime(t.createdAt)}
+                      {unitName ? `${unitName} · ` : ""}{full ? ticket.contactName : ticket.contactName.split(" ")[0]} · {m.common.ticket.department[ticket.department]} · {f.dateTime(ticket.createdAt)}
                     </span>
-                    <span className="mt-1 line-clamp-2 block text-sm">{t.body}</span>
+                    <span className="mt-1 line-clamp-2 block text-sm">{localBody(ticket.body, m)}</span>
                   </span>
-                  <TicketBadge status={t.status} labels={TICKET_STATUS_LABELS} />
+                  <TicketBadge status={ticket.status} labels={m.common.status.ticket} />
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <Empty>{showAll ? "Nothing here yet." : "Nothing waiting. Well done."}</Empty>
+          <Empty>{showAll ? t.emptyAll : t.empty}</Empty>
         )}
       </Panel>
     </>

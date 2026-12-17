@@ -2,22 +2,48 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Gallery } from "@/components/gallery";
-import { Photo, PreviewNotice } from "@/components/photo";
+import { Photo } from "@/components/photo";
+import { PreviewNotice } from "@/components/sample";
 import { StayForm } from "@/components/stay-form";
 import { StepInside } from "@/components/step-inside";
 import { publicHouse } from "@/content/house";
+import { localizeHouse, localizeUnit } from "@/content/localize";
 import { property } from "@/content/property";
-import { findPublicUnit, neighbours, specRows } from "@/content/units";
-import { formatMoney, todayInRome } from "@/lib/dates";
+import { findPublicUnit, neighbours, type UnitContent } from "@/content/units";
+import { fmt } from "@/i18n/format";
+import type { RoomsMessages } from "@/i18n/messages/en/rooms";
+import { rich } from "@/i18n/rich";
+import { getI18n } from "@/i18n/server";
+import { todayInRome } from "@/lib/dates";
 import { getPublicUnit } from "@/lib/units";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
+type Shared = RoomsMessages["shared"];
+type SpecKey = keyof Shared["spec"];
+
+/** The facts of a room in a fixed order, in the reader's language. Unknown facts are omitted. */
+function specRows(unit: UnitContent, maxGuests: number | undefined, t: Shared): { key: SpecKey; label: string; value: string }[] {
+  const s = unit.specs;
+  const facts: [SpecKey, string | null][] = [
+    ["size", s.sizeSqm ? fmt(t.sqm, { n: s.sizeSqm }) : null],
+    ["sleeps", s.sleeps ? String(s.sleeps) : maxGuests && unit.verified ? String(maxGuests) : null],
+    ["bedrooms", s.bedrooms != null ? String(s.bedrooms) : null],
+    ["beds", s.beds],
+    ["bathrooms", s.bathrooms != null ? String(s.bathrooms) : null],
+    ["view", s.view],
+    ["floor", s.floor],
+  ];
+  return facts.flatMap(([key, value]) => (value === null ? [] : [{ key, label: t.spec[key], value }]));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const unit = findPublicUnit((await params).slug);
-  if (!unit) return {};
+  const original = findPublicUnit((await params).slug);
+  if (!original) return {};
+  const { locale } = await getI18n();
+  const unit = localizeUnit(original, locale);
   const cover = unit.images[unit.cover];
   return {
     title: unit.name,
@@ -28,13 +54,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function RoomPage({ params }: Props) {
-  const found = await getPublicUnit((await params).slug);
+  const { locale, m, f } = await getI18n();
+  const t = m.rooms.detail;
+  const shared = m.rooms.shared;
+  const found = await getPublicUnit((await params).slug, locale);
   if (!found) notFound();
   const { content: unit, ops, canBook } = found;
-  const house = publicHouse();
-  const rows = specRows(unit, ops?.maxGuests);
+  const publicHouseContent = publicHouse();
+  const house = publicHouseContent ? localizeHouse(publicHouseContent, locale) : null;
+  const rows = specRows(unit, ops?.maxGuests, shared);
   const bookHref = `/book?unit=${unit.slug}`;
-  const enquireHref = `mailto:${property.contact.email}?subject=${encodeURIComponent(`Enquiry: ${unit.name}`)}`;
+  const enquireHref = `mailto:${property.contact.email}?subject=${encodeURIComponent(fmt(shared.enquirySubject, { room: unit.name }))}`;
   const around = neighbours(unit.slug);
   const aside = unit.images.find((img, n) => n !== unit.cover && img.role !== "doorway" && img.height > img.width) ?? unit.images.find((img, n) => n !== unit.cover && img.role !== "doorway");
 
@@ -48,16 +78,16 @@ export default async function RoomPage({ params }: Props) {
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/75" aria-hidden="true" />
           <div className="shell relative pb-12 sm:pb-16">
-            <nav aria-label="Breadcrumb" className="eyebrow rise text-white/75">
+            <nav aria-label={t.breadcrumb} className="eyebrow rise text-white/75">
               <Link href="/rooms" className="hover:text-white hover:underline">
-                Rooms
+                {m.client.nav.rooms}
               </Link>{" "}
               / <span aria-current="page">{unit.name}</span>
             </nav>
             <p className="eyebrow rise mt-8 flex items-center gap-4 text-white/85" style={{ animationDelay: "150ms" }}>
               <span className="numeral normal-case">{unit.numeral}</span>
               <span className="h-px w-10 bg-white/50" aria-hidden="true" />
-              {unit.specs.floor ?? "The house"}
+              {unit.specs.floor ?? shared.theHouse}
             </p>
             <h1 className="display mt-3 text-[clamp(3.25rem,10vw,9rem)] leading-[0.95]">
               <span className="line-mask">
@@ -75,17 +105,17 @@ export default async function RoomPage({ params }: Props) {
             {rows.length ? (
               <dl className="flex flex-wrap gap-x-10 gap-y-4">
                 {rows
-                  .filter((r) => ["Size", "Sleeps", "Beds"].includes(r.label))
+                  .filter((r) => r.key === "size" || r.key === "sleeps" || r.key === "beds")
                   .map((r) => (
-                    <div key={r.label}>
+                    <div key={r.key}>
                       <dt className="eyebrow text-muted">{r.label}</dt>
                       <dd className="display mt-1 text-2xl">{r.value}</dd>
                     </div>
                   ))}
                 {canBook && ops?.nightlyRateCents ? (
                   <div>
-                    <dt className="eyebrow text-muted">Per night</dt>
-                    <dd className="display mt-1 text-2xl">{formatMoney(ops.nightlyRateCents)}</dd>
+                    <dt className="eyebrow text-muted">{shared.perNight}</dt>
+                    <dd className="display mt-1 text-2xl">{f.money(ops.nightlyRateCents)}</dd>
                   </div>
                 ) : null}
               </dl>
@@ -95,11 +125,11 @@ export default async function RoomPage({ params }: Props) {
             <div className="flex flex-wrap gap-3">
               {canBook ? (
                 <a href="#book" className="btn btn-primary">
-                  Book this room
+                  {t.book}
                 </a>
               ) : (
                 <a href={enquireHref} className="btn btn-primary">
-                  Enquire about this room
+                  {t.enquireAbout}
                 </a>
               )}
               {unit.stepInside ? (
@@ -108,11 +138,11 @@ export default async function RoomPage({ params }: Props) {
                   endsOn={unit.stepInside.endsOn}
                   video={unit.stepInside.video}
                   bookHref={canBook ? bookHref : "/contact"}
-                  frames={unit.stepInside.frames.map((f) => ({
-                    src: unit.images[f.image].src,
-                    alt: unit.images[f.image].alt,
-                    caption: f.caption,
-                    focus: unit.images[f.image].focus,
+                  frames={unit.stepInside.frames.map((frame) => ({
+                    src: unit.images[frame.image].src,
+                    alt: unit.images[frame.image].alt,
+                    caption: frame.caption,
+                    focus: unit.images[frame.image].focus,
                   }))}
                 />
               ) : null}
@@ -125,7 +155,7 @@ export default async function RoomPage({ params }: Props) {
       <section className="shell grid gap-12 py-20 sm:py-32 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
           <p className="eyebrow text-brass" data-reveal="fade">
-            The room
+            {t.theRoom}
           </p>
           <p className="display mt-6 text-3xl leading-[1.18] sm:text-[2.75rem]" data-reveal>
             {unit.summary}
@@ -137,7 +167,7 @@ export default async function RoomPage({ params }: Props) {
           </div>
           {!unit.verified ? (
             <div className="mt-10 max-w-xl">
-              <PreviewNotice>This room is a sample for demonstration. Its name, details and photographs are invented or stock, and do not describe a real El-Even room.</PreviewNotice>
+              <PreviewNotice>{t.sampleNotice}</PreviewNotice>
             </div>
           ) : null}
         </div>
@@ -153,15 +183,15 @@ export default async function RoomPage({ params }: Props) {
       <div className="shell grid gap-16 py-20 sm:py-28 lg:grid-cols-[1.5fr_1fr]">
         <div>
           <section aria-labelledby="unit-specs">
-            <p className="eyebrow text-brass">Details</p>
+            <p className="eyebrow text-brass">{t.specs.eyebrow}</p>
             <h2 id="unit-specs" className="display mt-4 text-4xl sm:text-5xl">
-              In this room
+              {t.specs.title}
             </h2>
             {rows.length || unit.amenities.length ? (
               <>
                 <dl className="mt-8 divide-y divide-stone border-y border-stone">
                   {rows.map((r) => (
-                    <div key={r.label} className="flex justify-between gap-6 py-3.5">
+                    <div key={r.key} className="flex justify-between gap-6 py-3.5">
                       <dt className="text-muted">{r.label}</dt>
                       <dd className="text-right">{r.value}</dd>
                     </div>
@@ -179,14 +209,14 @@ export default async function RoomPage({ params }: Props) {
                 ) : null}
               </>
             ) : (
-              <p className="mt-4 text-muted">Specifications and amenities appear here once the property confirms them.</p>
+              <p className="mt-4 text-muted">{t.specs.pending}</p>
             )}
           </section>
 
           <section className="mt-16" aria-labelledby="with-every-stay">
-            <p className="eyebrow text-brass">The house</p>
+            <p className="eyebrow text-brass">{t.house.eyebrow}</p>
             <h2 id="with-every-stay" className="display mt-4 text-4xl sm:text-5xl">
-              Beyond your door
+              {t.house.title}
             </h2>
             <ul className="mt-8 divide-y divide-stone border-y border-stone">
               {house
@@ -198,16 +228,16 @@ export default async function RoomPage({ params }: Props) {
                   ))
                 : null}
               <li className="grid gap-1 py-4 sm:grid-cols-[12rem_1fr]">
-                <span className="display text-xl">The team</span>
-                <span className="text-muted">A dedicated team from the moment you arrive, and requests during your stay through your guest account.</span>
+                <span className="display text-xl">{t.house.teamName}</span>
+                <span className="text-muted">{t.house.teamBody}</span>
               </li>
             </ul>
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
               <Link href="/about" className="link-draw eyebrow">
-                The house
+                {t.house.aboutLink}
               </Link>
               <Link href="/location" className="link-draw eyebrow">
-                {house ? `${house.address.street}, ${house.address.neighbourhood}` : "Location"}
+                {house ? `${house.address.street}, ${house.address.neighbourhood}` : t.house.locationLink}
               </Link>
             </div>
           </section>
@@ -215,14 +245,14 @@ export default async function RoomPage({ params }: Props) {
 
         <aside id="book" className="scroll-mt-28 self-start border border-stone bg-white/60 lg:sticky lg:top-28" aria-labelledby="book-title">
           <div className="border-b border-stone bg-travertine px-6 py-5 sm:px-8">
-            <p className="eyebrow text-brass">{canBook ? "Reserve" : "Enquire"}</p>
+            <p className="eyebrow text-brass">{canBook ? shared.reserve : shared.enquire}</p>
             <h2 id="book-title" className="display mt-2 text-3xl">
               {unit.name}
             </h2>
             {canBook && ops ? (
               <p className="mt-1 text-muted">
-                <span className="display text-2xl text-ink">{formatMoney(ops.nightlyRateCents!)}</span> per night
-                {ops.minNights > 1 ? ` · minimum ${ops.minNights} nights` : ""} · up to {ops.maxGuests} {ops.maxGuests === 1 ? "guest" : "guests"}
+                {rich(fmt(t.reserve.rate, { rate: f.money(ops.nightlyRateCents!) }), { rate: (c) => <span className="display text-2xl text-ink">{c}</span> })}
+                {ops.minNights > 1 ? ` · ${f.plural(ops.minNights, t.reserve.minimum)}` : ""} · {f.plural(ops.maxGuests, t.reserve.upTo)}
               </p>
             ) : null}
           </div>
@@ -231,15 +261,15 @@ export default async function RoomPage({ params }: Props) {
               <>
                 <StayForm today={todayInRome()} unit={unit.slug} maxGuests={ops.maxGuests} nightlyRateCents={ops.nightlyRateCents} layout="stack" />
                 <ul className="mt-6 space-y-2 border-t border-stone pt-5 text-sm text-muted">
-                  <li>You see the total before entering any details.</li>
-                  <li>Booked directly with the house, no agency in between.</li>
+                  <li>{t.reserve.hintTotal}</li>
+                  <li>{t.reserve.hintDirect}</li>
                 </ul>
               </>
             ) : (
               <>
-                <p className="text-muted">Online booking is not open for this room yet. Write to the team with your dates.</p>
+                <p className="text-muted">{t.reserve.closed}</p>
                 <a href={enquireHref} className="btn btn-primary mt-6 w-full">
-                  Email {property.contact.email}
+                  {fmt(t.reserve.email, { email: property.contact.email })}
                 </a>
               </>
             )}
@@ -249,12 +279,12 @@ export default async function RoomPage({ params }: Props) {
 
       {/* Next door */}
       {around ? (
-        <nav aria-label="Other rooms" className="on-dark grid bg-night text-white sm:grid-cols-2">
+        <nav aria-label={t.others.label} className="on-dark grid bg-night text-white sm:grid-cols-2">
           {[
-            { label: "Previous room", unit: around.previous },
-            { label: "Next room", unit: around.next },
-          ].map(({ label, unit: other }, i) => (
-            <Link key={label} href={`/rooms/${other.slug}`} className={`group relative flex min-h-[18rem] items-end overflow-hidden p-8 sm:min-h-[24rem] sm:p-12 ${i ? "sm:justify-end sm:text-right" : ""}`}>
+            { key: "previous", label: t.others.previous, unit: localizeUnit(around.previous, locale) },
+            { key: "next", label: t.others.next, unit: localizeUnit(around.next, locale) },
+          ].map(({ key, label, unit: other }, i) => (
+            <Link key={key} href={`/rooms/${other.slug}`} className={`group relative flex min-h-[18rem] items-end overflow-hidden p-8 sm:min-h-[24rem] sm:p-12 ${i ? "sm:justify-end sm:text-right" : ""}`}>
               <Photo image={other.images[other.cover]} sizes="(min-width: 640px) 50vw, 100vw" className="absolute inset-0 h-full w-full object-cover opacity-45 transition-[opacity,transform] duration-[1400ms] ease-out group-hover:scale-[1.04] group-hover:opacity-70" />
               <span className="relative">
                 <span className="eyebrow text-white/70">{label}</span>
@@ -272,10 +302,10 @@ export default async function RoomPage({ params }: Props) {
       <div className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-stone bg-paper px-5 py-3 lg:hidden">
         <p className="min-w-0 truncate">
           <span className="display text-lg">{unit.name}</span>
-          {canBook && ops?.nightlyRateCents ? <span className="ml-2 text-sm text-muted">{formatMoney(ops.nightlyRateCents)} / night</span> : null}
+          {canBook && ops?.nightlyRateCents ? <span className="ml-2 text-sm text-muted">{fmt(t.bar.rate, { rate: f.money(ops.nightlyRateCents) })}</span> : null}
         </p>
         <a href={canBook ? "#book" : enquireHref} className="btn btn-primary btn-sm shrink-0">
-          {canBook ? "Book" : "Enquire"}
+          {canBook ? t.bar.book : shared.enquire}
         </a>
       </div>
       <div className="h-16 bg-night lg:hidden" aria-hidden="true" />

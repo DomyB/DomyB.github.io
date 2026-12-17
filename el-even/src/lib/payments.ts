@@ -4,7 +4,10 @@ import { db, writeTransaction } from "@/db";
 import { bookings, payments, units, type Booking } from "@/db/schema";
 import { logActivity, SYSTEM, type Actor } from "./audit";
 import { ASYNC_PAYMENT_HOLD_MS, hasConflict, paidCents, sendBookingEmail } from "./bookings";
-import { formatDate, formatMoney } from "./dates";
+import { i18nFor } from "@/i18n";
+import { HOUSE_LOCALE, isLocale } from "@/i18n/config";
+import { fmt } from "@/i18n/format";
+import { appError, type AppError } from "./errors";
 import { appUrl, notifyStaff } from "./email";
 import { newId } from "./password";
 import { createTicket } from "./tickets";
@@ -24,17 +27,20 @@ export function stripe(): Stripe {
 }
 
 /** Creates the hosted checkout for the amount still due and returns its URL. */
-export async function createCheckout(booking: Booking, unitName: string): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
+export async function createCheckout(booking: Booking, unitName: string): Promise<{ ok: true; url: string } | { ok: false; error: AppError }> {
   const due = booking.totalCents - (await paidCents(db, booking.id));
-  if (due <= 0) return { ok: false, message: "This booking is already paid." };
-  if (booking.status === "cancelled" || booking.status === "checked_out") return { ok: false, message: "This booking can no longer be paid online." };
+  if (due <= 0) return { ok: false, error: appError("already_paid") };
+  if (booking.status === "cancelled" || booking.status === "checked_out") return { ok: false, error: appError("cannot_pay_online") };
   if (booking.status === "expired" || (booking.status === "pending" && booking.holdExpiresAt != null && booking.holdExpiresAt < Date.now())) {
-    return { ok: false, message: "The hold on these dates has lapsed. Please make a new booking." };
+    return { ok: false, error: appError("hold_lapsed") };
   }
 
   const base = appUrl();
+  // The payment page and its wording follow the language the guest booked in.
+  const guest = i18nFor(isLocale(booking.locale) ? booking.locale : "en");
   const session = await stripe().checkout.sessions.create({
     mode: "payment",
+    locale: guest.locale,
     client_reference_id: booking.ref,
     customer_email: booking.guestEmail,
     // Checkout sessions must live at least 30 minutes; the booking hold is a little longer.
@@ -46,18 +52,18 @@ export async function createCheckout(booking: Booking, unitName: string): Promis
           currency: booking.currency.toLowerCase(),
           unit_amount: due,
           product_data: {
-            name: `${unitName}, ${booking.nights} ${booking.nights === 1 ? "night" : "nights"}`,
-            description: `${formatDate(booking.checkIn)} to ${formatDate(booking.checkOut)} · booking ${booking.ref}`,
+            name: `${unitName}, ${guest.f.plural(booking.nights, guest.m.common.count.nights)}`,
+            description: `${fmt(guest.m.emails.booking.stayValue, { from: guest.f.date(booking.checkIn), to: guest.f.date(booking.checkOut), nights: guest.f.plural(booking.nights, guest.m.common.count.nights) })} · ${booking.ref}`,
           },
         },
       },
     ],
     metadata: { bookingId: booking.id, bookingRef: booking.ref },
-    payment_intent_data: { metadata: { bookingId: booking.id, bookingRef: booking.ref }, description: `El-Even booking ${booking.ref}` },
+    payment_intent_data: { metadata: { bookingId: booking.id, bookingRef: booking.ref }, description: `El-Even ${booking.ref}` },
     success_url: `${base}/account/bookings/${booking.ref}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/account/bookings/${booking.ref}?checkout=cancelled`,
   });
-  if (!session.url) return { ok: false, message: "The payment page could not be opened. Please try again." };
+  if (!session.url) return { ok: false, error: appError("payment_page_failed") };
 
   await db.update(bookings).set({ stripeSessionId: session.id }).where(eq(bookings.id, booking.id));
   return { ok: true, url: session.url };
@@ -123,10 +129,13 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session): Pr
 
   if (!outcome) return;
   const { booking, result } = outcome;
-  await logActivity(SYSTEM, `payment.stripe.${result}`, "booking", booking.ref, formatMoney(amount));
+  await logActivity(SYSTEM, `payment.stripe.${result}`, "booking", booking.ref, `${(amount / 100).toFixed(2)} EUR`);
+  // Alerts and tickets for the team are written in the language the house works in.
+  const { m, f } = i18nFor(HOUSE_LOCALE);
+  const team = m.emails.team;
   if (result === "confirmed") {
     await sendBookingEmail(booking, "confirmed");
-    await notifyStaff(`Paid and confirmed: ${booking.ref}`, `${booking.guestName} paid ${formatMoney(amount)} online.\n${appUrl()}/staff/reservations/${booking.ref}`);
+    await notifyStaff(fmt(team.paidConfirmed.subject, { ref: booking.ref }), `${fmt(team.paidConfirmed.body, { name: booking.guestName, amount: f.money(amount) })}\n${appUrl()}/staff/reservations/${booking.ref}`);
   }
   if (result === "paid_but_taken" || result === "paid_but_cancelled") {
     // Money arrived for a stay that can no longer be honoured as booked: a person must decide.
@@ -135,15 +144,22 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session): Pr
       kind: "complaint",
       department: "front_desk",
       urgent: true,
-      subject: `Payment received for ${booking.ref}, which is ${result === "paid_but_taken" ? "no longer available" : "cancelled"}`,
-      body: `${booking.guestName} paid ${formatMoney(amount)} online for ${unit?.name ?? booking.unitId}, ${formatDate(booking.checkIn)} to ${formatDate(booking.checkOut)}, but the booking ${result === "paid_but_taken" ? "hold had lapsed and the dates were taken by another booking" : "had been cancelled"}. Contact the guest and either move the stay or refund the payment.`,
+      subject: fmt(result === "paid_but_taken" ? team.paidUnavailable.subjectTaken : team.paidUnavailable.subjectCancelled, { ref: booking.ref }),
+      body: fmt(result === "paid_but_taken" ? team.paidUnavailable.bodyTaken : team.paidUnavailable.bodyCancelled, {
+        name: booking.guestName,
+        amount: f.money(amount),
+        room: unit?.name ?? booking.unitId,
+        from: f.date(booking.checkIn),
+        to: f.date(booking.checkOut),
+      }),
       bookingId: booking.id,
       unitId: booking.unitId,
       userId: null,
       contactName: "System",
       contactEmail: booking.guestEmail,
+      locale: isLocale(booking.locale) ? booking.locale : "en",
     });
-    await notifyStaff(`Action needed: payment for unavailable booking ${booking.ref}`, `${appUrl()}/staff/reservations/${booking.ref}`);
+    await notifyStaff(fmt(team.paidUnavailable.alert, { ref: booking.ref }), `${appUrl()}/staff/reservations/${booking.ref}`);
   }
 }
 
@@ -199,23 +215,23 @@ export async function applyRefund(refund: Stripe.Refund, actor: Actor = SYSTEM):
     })
     .onConflictDoNothing({ target: payments.stripeRefundId })
     .returning();
-  if (inserted.length) await logActivity(actor, "payment.stripe.refunded", "payment", original.id, formatMoney(refund.amount));
+  if (inserted.length) await logActivity(actor, "payment.stripe.refunded", "payment", original.id, `${(refund.amount / 100).toFixed(2)} EUR`);
 }
 
 /** Sends money back through Stripe to the method the guest paid with. */
-export async function refundStripePayment(paymentId: string, amountCents: number, actor: Actor): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function refundStripePayment(paymentId: string, amountCents: number, actor: Actor): Promise<{ ok: true } | { ok: false; error: AppError }> {
   const [payment] = await db.select().from(payments).where(eq(payments.id, paymentId)).limit(1);
   if (!payment || payment.method !== "stripe" || payment.status !== "succeeded" || payment.amountCents <= 0 || !payment.stripePaymentIntentId) {
-    return { ok: false, message: "That payment cannot be refunded online." };
+    return { ok: false, error: appError("cannot_refund_online") };
   }
   if (!Number.isInteger(amountCents) || amountCents <= 0 || amountCents > payment.amountCents) {
-    return { ok: false, message: `Enter an amount up to ${formatMoney(payment.amountCents)}.` };
+    return { ok: false, error: appError("refund_max", { amount: payment.amountCents }) };
   }
   try {
     const refund = await stripe().refunds.create({ payment_intent: payment.stripePaymentIntentId, amount: amountCents });
     await applyRefund(refund, actor);
     return { ok: true };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "The refund was refused by the payment provider." };
+    return { ok: false, error: e instanceof Error ? appError("provider", { text: e.message }) : appError("refund_refused") };
   }
 }

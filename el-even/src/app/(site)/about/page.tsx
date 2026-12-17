@@ -1,23 +1,34 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PreviewNotice } from "@/components/photo";
+import { PreviewNotice } from "@/components/sample";
 import { ScrollText } from "@/components/scroll-text";
 import { publicHouse } from "@/content/house";
-import { property } from "@/content/property";
+import { localizeHouse, localizeProperty } from "@/content/localize";
 import { publicUnits } from "@/content/units";
+import { fmt } from "@/i18n/format";
+import { rich } from "@/i18n/rich";
+import { getI18n } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "The House",
-  description: "El-Even: one house in Rome, a handful of rooms and Italian authenticity with style. A villa in the Roman countryside is on its way.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { m } = await getI18n();
+  return { title: m.about.metaTitle, description: m.about.metaDescription };
+}
 
 const reveal = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
-export default function AboutPage() {
-  const house = publicHouse();
+/** A heading whose <accent>…</accent> part is set in the italic accent. */
+const accented = (template: string, className: string) => rich(template, { accent: (c) => <span className={className}>{c}</span> });
+
+export default async function AboutPage() {
+  const { locale, m, f } = await getI18n();
+  const t = m.about;
+  const original = publicHouse();
+  const house = original ? localizeHouse(original, locale) : null;
+  const property = localizeProperty(locale);
   const rooms = publicUnits();
-  const opening = house?.images.hall ?? { src: "/photos/rome-trevi-fountain.jpg", alt: "Sculptures and travertine facade of the Trevi Fountain in Rome at night", focus: undefined };
+  const roomCount = (m.home.roomNumbers[rooms.length] ?? f.number(rooms.length)).toLowerCase();
+  const opening = house?.images.hall ?? { src: "/photos/rome-trevi-fountain.jpg", alt: t.hero.fallbackImageAlt, focus: undefined };
 
   return (
     <>
@@ -27,15 +38,13 @@ export default function AboutPage() {
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 to-black/75" aria-hidden="true" />
         <div className="shell relative pb-14 sm:pb-20">
-          <p className="eyebrow rise text-white/80">The house</p>
+          <p className="eyebrow rise text-white/80">{t.hero.eyebrow}</p>
           <h1 className="display mt-5 max-w-5xl text-[clamp(3rem,9vw,8rem)] leading-[0.98]">
             <span className="line-mask">
-              <span style={reveal(150)}>Italian authenticity</span>
+              <span style={reveal(150)}>{t.hero.line1}</span>
             </span>
             <span className="line-mask">
-              <span style={reveal(300)}>
-                <span className="accent">with style</span>
-              </span>
+              <span style={reveal(300)}>{accented(t.hero.line2, "accent")}</span>
             </span>
           </h1>
         </div>
@@ -43,7 +52,7 @@ export default function AboutPage() {
 
       <section className="shell py-24 sm:py-36">
         <p className="eyebrow text-center text-brass" data-reveal="fade">
-          The idea
+          {t.idea}
         </p>
         <ScrollText text={property.introduction[0]} className="display mx-auto mt-10 max-w-5xl text-center text-[clamp(1.9rem,4.2vw,3.6rem)] leading-[1.16]" />
         <p className="mx-auto mt-10 max-w-xl text-center text-lg text-muted" data-reveal>
@@ -61,23 +70,21 @@ export default function AboutPage() {
               </div>
               <div>
                 <p className="eyebrow tick text-brass" data-reveal="fade">
-                  {house.address.neighbourhood}, Rome
+                  {fmt(t.house.place, { place: house.address.neighbourhood })}
                 </p>
                 <h2 id="about-house" className="display text-5xl leading-[1.02] sm:text-6xl" data-reveal>
-                  One front door, <span className="accent text-rosso">one staircase</span>
+                  {accented(t.house.title, "accent text-rosso")}
                 </h2>
                 <div className="mt-8 max-w-xl space-y-5 text-lg text-muted" data-reveal style={reveal(120)}>
                   <p>{house.story.prologue}</p>
-                  <p>
-                    The house stands on {house.address.street}. Inside there {rooms.length === 1 ? "is one room" : `are ${["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][rooms.length] ?? rooms.length} rooms`}, each on its own floor, and between them the rooms that everyone shares.
-                  </p>
+                  <p>{f.plural(rooms.length, t.house.inside, { street: house.address.street, count: roomCount })}</p>
                 </div>
                 <div className="mt-10 flex flex-wrap gap-3" data-reveal style={reveal(220)}>
                   <Link href="/rooms" className="btn btn-ink">
-                    See the rooms
+                    {t.house.seeRooms}
                   </Link>
                   <Link href="/location" className="btn btn-outline">
-                    Where it is
+                    {t.house.whereItIs}
                   </Link>
                 </div>
               </div>
@@ -87,10 +94,10 @@ export default function AboutPage() {
           {/* The rooms everyone shares */}
           <section className="shell py-24 sm:py-36" aria-labelledby="about-shared">
             <p className="eyebrow text-brass" data-reveal="fade">
-              Under one roof
+              {t.shared.eyebrow}
             </p>
             <h2 id="about-shared" className="display mt-6 max-w-3xl text-5xl leading-[1.02] sm:text-6xl" data-reveal>
-              The rooms <span className="accent text-rosso">between</span> the rooms
+              {accented(t.shared.title, "accent text-rosso")}
             </h2>
             <ul className="mt-16 grid gap-x-8 gap-y-16 md:grid-cols-3">
               {house.story.shared.map((s, i) => {
@@ -115,7 +122,7 @@ export default function AboutPage() {
       <section className="on-dark bg-pine py-24 text-white sm:py-32" aria-labelledby="about-promise">
         <div className="shell">
           <h2 id="about-promise" className="display max-w-3xl text-5xl leading-[1.02] sm:text-6xl" data-reveal>
-            What El-Even <span className="accent text-plaster">promises</span>
+            {accented(t.promise.title, "accent text-plaster")}
           </h2>
           <ol className="mt-16 grid gap-12 md:grid-cols-3">
             {property.highlights.map((h, i) => (
@@ -132,7 +139,7 @@ export default function AboutPage() {
       {/* The villa */}
       <section className="shell grid gap-10 py-24 sm:py-32 lg:grid-cols-[1fr_2fr]" aria-labelledby="about-villa">
         <p className="eyebrow tick text-brass" data-reveal="fade">
-          Coming soon
+          {t.villa.eyebrow}
         </p>
         <div className="max-w-2xl" data-reveal>
           <h2 id="about-villa" className="display text-5xl leading-[1.02] sm:text-6xl">
@@ -140,21 +147,21 @@ export default function AboutPage() {
           </h2>
           <p className="mt-6 text-lg text-muted">{property.villa.body}</p>
           <dl className="mt-8 divide-y divide-stone border-y border-stone">
-            {property.villa.facts.map((f) => (
-              <div key={f.label} className="flex justify-between gap-6 py-3">
-                <dt className="text-muted">{f.label}</dt>
-                <dd>{f.value}</dd>
+            {property.villa.facts.map((fact) => (
+              <div key={fact.label} className="flex justify-between gap-6 py-3">
+                <dt className="text-muted">{fact.label}</dt>
+                <dd>{fact.value}</dd>
               </div>
             ))}
             <div className="flex justify-between gap-6 py-3">
-              <dt className="text-muted">Also planned</dt>
+              <dt className="text-muted">{t.villa.alsoPlanned}</dt>
               <dd className="text-right">{property.villa.alsoPromised.join(" · ")}</dd>
             </div>
           </dl>
-          <p className="mt-6 text-muted">An opening date has not been announced. The villa cannot be booked yet.</p>
+          <p className="mt-6 text-muted">{t.villa.noDate}</p>
           {house && !house.verified ? (
             <div className="mt-12">
-              <PreviewNotice>That El-Even is one house in Rome is confirmed. The address, the description of the house and its photographs on this page are samples for demonstration.</PreviewNotice>
+              <PreviewNotice>{t.sample}</PreviewNotice>
             </div>
           ) : null}
         </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -10,9 +10,6 @@ function addDays(date: string, days: number) {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
-}
-function pretty(date: string, long = false) {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", year: long ? "numeric" : undefined }).format(new Date(`${date}T00:00:00Z`));
 }
 
 type Props = {
@@ -33,6 +30,11 @@ type Props = {
     shows which nights are free. The values travel as plain `in` and `out` inputs. */
 export function DateRange({ today, unit, checkIn, checkOut, onChange, open: openProp, onOpenChange: setOpen, inline = false }: Props) {
   const open = inline || openProp;
+  const { t, f } = useI18n();
+  const dt = t.dates;
+  const pretty = (date: string, long = false) =>
+    new Intl.DateTimeFormat(f.tag, { timeZone: "UTC", weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", year: long ? "numeric" : undefined }).format(new Date(`${date}T00:00:00Z`));
+  const weekdays = useMemo(() => f.weekdays(), [f]);
   const uid = useId();
   const start = checkIn || today;
   const [view, setView] = useState({ y: Number(start.slice(0, 4)), m: Number(start.slice(5, 7)) - 1 });
@@ -124,7 +126,7 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open: open
       <input type="hidden" name="out" value={checkOut} />
       {inline ? null : (
         <>
-          <span className="label" id={`${uid}-label`}>Dates</span>
+          <span className="label" id={`${uid}-label`}>{dt.label}</span>
           <button
             ref={trigger}
             type="button"
@@ -135,8 +137,8 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open: open
             onClick={() => setOpen(!open)}
           >
             <span id={`${uid}-value`} className={checkIn ? "" : "text-muted"}>
-              {checkIn ? pretty(checkIn) : "Arrival"} <span className="px-1 text-brass" aria-hidden="true">→</span> <span className="sr-only">to</span>
-              {checkOut ? pretty(checkOut) : <span className="text-muted">Departure</span>}
+              {checkIn ? pretty(checkIn) : dt.arrival} <span className="px-1 text-brass" aria-hidden="true">→</span> <span className="sr-only">{dt.to}</span>
+              {checkOut ? pretty(checkOut) : <span className="text-muted">{dt.departure}</span>}
             </span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
               <rect x="3.5" y="5" width="17" height="15.5" />
@@ -150,18 +152,18 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open: open
         <div
           ref={panel}
           role={inline ? "group" : "dialog"}
-          aria-label="Choose your dates"
+          aria-label={dt.choose}
           className={inline ? "text-ink" : "absolute left-0 top-full z-50 mt-2 scroll-mb-6 w-[min(100vw-2.5rem,21rem)] border border-stone bg-paper p-4 text-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)] sm:w-[42rem] sm:p-6"}
           onKeyDown={onKeyDown}
         >
           <div className="flex items-center justify-between">
-            <button type="button" className="grid size-10 place-items-center border border-stone hover:border-ink disabled:opacity-30" onClick={() => move(-1)} disabled={atStart} aria-label="Previous month">
+            <button type="button" className="grid size-10 place-items-center border border-stone hover:border-ink disabled:opacity-30" onClick={() => move(-1)} disabled={atStart} aria-label={dt.previousMonth}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
             <p className={inline ? "display text-xl sm:text-2xl" : "text-sm text-muted"} aria-live="polite">
-              {choosingDeparture ? "Now choose your departure" : checkOut ? `${pretty(checkIn)} to ${pretty(checkOut)}` : "Choose your arrival"}
+              {choosingDeparture ? dt.chooseDeparture : checkOut ? fmt(dt.range, { from: pretty(checkIn), to: pretty(checkOut) }) : dt.chooseArrival}
             </p>
-            <button type="button" className="grid size-10 place-items-center border border-stone hover:border-ink" onClick={() => move(1)} aria-label="Next month">
+            <button type="button" className="grid size-10 place-items-center border border-stone hover:border-ink" onClick={() => move(1)} aria-label={dt.nextMonth}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
           </div>
@@ -172,9 +174,9 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open: open
               const length = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
               return (
                 <div key={`${y}-${m}`} className={index === 1 ? "hidden sm:block" : ""}>
-                  <p className="display text-center text-xl">{new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "long", year: "numeric" }).format(first)}</p>
+                  <p className="display text-center text-xl first-letter:uppercase">{f.monthYear(y, m)}</p>
                   <div className="mt-3 grid grid-cols-7 text-center text-[0.6875rem] uppercase tracking-[0.12em] text-muted" aria-hidden="true">
-                    {WEEKDAYS.map((w) => <span key={w} className="py-1">{w}</span>)}
+                    {weekdays.map((w) => <span key={w} className="py-1">{w}</span>)}
                   </div>
                   <div className="grid grid-cols-7 gap-y-1">
                     {Array.from({ length: offset }, (_, i) => <span key={`pad-${i}`} />)}
@@ -208,10 +210,10 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open: open
             })}
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-stone pt-3 text-sm">
-            <p className="text-muted">{unit ? "Struck-out nights are already taken." : "You will see which rooms are free in the next step."}</p>
+            <p className="text-muted">{unit ? dt.takenHint : dt.nextStepHint}</p>
             {checkIn ? (
               <button type="button" className="link" onClick={() => onChange("", "")}>
-                Clear
+                {dt.clear}
               </button>
             ) : null}
           </div>

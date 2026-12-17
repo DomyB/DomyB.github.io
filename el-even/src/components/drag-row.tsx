@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/client";
 
 /** A horizontal row of cards: swiped on touch, dragged with a mouse, moved by
     the arrow buttons or the keyboard. It scrolls natively and only sideways,
@@ -9,6 +10,7 @@ export function DragRow({ children, label, className = "" }: { children: React.R
   const row = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const drag = useRef({ active: false, moved: false, startX: 0, startLeft: 0 });
+  const { t } = useI18n();
   const [edge, setEdge] = useState({ start: true, end: false });
 
   useEffect(() => {
@@ -86,10 +88,10 @@ export function DragRow({ children, label, className = "" }: { children: React.R
           <span ref={bar} className="absolute -top-px h-[3px] bg-current transition-[left] duration-150" style={{ width: "30%", left: 0 }} />
         </span>
         <div className="flex gap-2">
-          <button type="button" className="grid size-12 place-items-center rounded-full border border-current/40 transition-colors hover:border-current disabled:opacity-30" onClick={() => move(-1)} disabled={edge.start} aria-label="Back">
+          <button type="button" className="grid size-12 place-items-center rounded-full border border-current/40 transition-colors hover:border-current disabled:opacity-30" onClick={() => move(-1)} disabled={edge.start} aria-label={t.row.back}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6" /></svg>
           </button>
-          <button type="button" className="grid size-12 place-items-center rounded-full border border-current/40 transition-colors hover:border-current disabled:opacity-30" onClick={() => move(1)} disabled={edge.end} aria-label="Forward">
+          <button type="button" className="grid size-12 place-items-center rounded-full border border-current/40 transition-colors hover:border-current disabled:opacity-30" onClick={() => move(1)} disabled={edge.end} aria-label={t.row.forward}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
           </button>
         </div>

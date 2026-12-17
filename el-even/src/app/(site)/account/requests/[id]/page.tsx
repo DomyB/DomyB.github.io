@@ -7,19 +7,26 @@ import { ActionForm, SubmitButton } from "@/components/action-form";
 import { TicketBadge } from "@/components/badges";
 import { db } from "@/db";
 import { ticketMessages, tickets } from "@/db/schema";
+import { fmt } from "@/i18n/format";
+import { getI18n } from "@/i18n/server";
 import { requireGuest } from "@/lib/auth";
-import { formatDateTime } from "@/lib/dates";
-import { KIND_LABELS } from "@/lib/tickets";
+import { localBody as guestBody, localSubject as guestSubject } from "@/i18n/stored";
 
-export const metadata: Metadata = { title: "Your request", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { m } = await getI18n();
+  return { title: m.account.request.metaTitle, robots: { index: false } };
+}
 
 export default async function GuestTicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireGuest(`/account/requests/${id}`);
   const [ticket] = await db.select().from(tickets).where(and(eq(tickets.id, id), eq(tickets.userId, user.id))).limit(1);
   if (!ticket) notFound();
+  const { m, f } = await getI18n();
+  const t = m.account.request;
+  const number = fmt(t.number, { number: ticket.number });
   // Internal staff notes are never sent to the guest's browser.
-  const messages = await db
+  const thread = await db
     .select()
     .from(ticketMessages)
     .where(and(eq(ticketMessages.ticketId, ticket.id), eq(ticketMessages.internal, false)))
@@ -27,26 +34,26 @@ export default async function GuestTicketPage({ params }: { params: Promise<{ id
 
   return (
     <div className="shell max-w-3xl py-12 sm:py-16">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link href="/account" className="hover:underline">My stay</Link> / <span aria-current="page">#{ticket.number}</span>
+      <nav aria-label={m.account.breadcrumb} className="text-sm text-muted">
+        <Link href="/account" className="hover:underline">{m.account.myStay}</Link> / <span aria-current="page">{number}</span>
       </nav>
       <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="eyebrow text-brass">{KIND_LABELS[ticket.kind]} #{ticket.number}</p>
-          <h1 className="display mt-2 text-3xl sm:text-5xl">{ticket.subject}</h1>
+          <p className="eyebrow text-brass">{fmt(t.eyebrow, { kind: m.common.ticket.kind[ticket.kind], number: ticket.number })}</p>
+          <h1 className="display mt-2 text-3xl sm:text-5xl">{guestSubject(ticket.subject, m)}</h1>
         </div>
-        <TicketBadge status={ticket.status} labels={{ open: "Received", in_progress: "In progress", done: "Done", closed: "Closed" }} />
+        <TicketBadge status={ticket.status} labels={m.account.ticketStatus} />
       </div>
 
       <ol className="mt-10 space-y-5">
         <li className="bg-travertine p-5">
-          <p className="text-sm text-muted">You · {formatDateTime(ticket.createdAt)}</p>
-          <p className="mt-2 whitespace-pre-wrap">{ticket.body}</p>
+          <p className="text-sm text-muted">{t.you} · {f.dateTime(ticket.createdAt)}</p>
+          <p className="mt-2 whitespace-pre-wrap">{guestBody(ticket.body, m)}</p>
         </li>
-        {messages.map((m) => (
-          <li key={m.id} className={m.fromStaff ? "border-l-2 border-rosso bg-white p-5" : "bg-travertine p-5"}>
-            <p className="text-sm text-muted">{m.fromStaff ? `${m.authorName.split(" ")[0]}, El-Even` : "You"} · {formatDateTime(m.createdAt)}</p>
-            <p className="mt-2 whitespace-pre-wrap">{m.body}</p>
+        {thread.map((message) => (
+          <li key={message.id} className={message.fromStaff ? "border-l-2 border-rosso bg-white p-5" : "bg-travertine p-5"}>
+            <p className="text-sm text-muted">{message.fromStaff ? fmt(t.staff, { name: message.authorName.split(" ")[0] }) : t.you} · {f.dateTime(message.createdAt)}</p>
+            <p className="mt-2 whitespace-pre-wrap">{message.body}</p>
           </li>
         ))}
       </ol>
@@ -54,12 +61,12 @@ export default async function GuestTicketPage({ params }: { params: Promise<{ id
       {ticket.status !== "closed" ? (
         <ActionForm action={replyToTicket} resetOnSuccess className="mt-8 grid gap-3">
           <input type="hidden" name="ticket" value={ticket.id} />
-          <label className="label" htmlFor="reply">Add a message</label>
+          <label className="label" htmlFor="reply">{t.add}</label>
           <textarea id="reply" name="body" className="field min-h-24" required maxLength={4000} />
-          <div><SubmitButton className="btn btn-ink" pendingLabel="Sending…">Send</SubmitButton></div>
+          <div><SubmitButton className="btn btn-ink" pendingLabel={t.sending}>{t.send}</SubmitButton></div>
         </ActionForm>
       ) : (
-        <p className="mt-8 text-muted">This conversation is closed. For anything further, send a new request from your booking.</p>
+        <p className="mt-8 text-muted">{t.closed}</p>
       )}
     </div>
   );

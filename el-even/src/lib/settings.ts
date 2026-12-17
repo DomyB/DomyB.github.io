@@ -52,31 +52,14 @@ export function stripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
-export type PaymentOption = { choice: "online" | "bank_transfer" | "on_arrival"; label: string; detail: string };
+export type PaymentOption = "online" | "bank_transfer" | "on_arrival";
 
-/** The ways a guest can pay right now, given what the owner has actually set up. */
+/** The ways a guest can pay right now, given what the owner has actually set up.
+    Their wording is in the messages, under common.payment.options. */
 export function paymentOptions(s: Settings): PaymentOption[] {
   const options: PaymentOption[] = [];
-  if (stripeConfigured()) {
-    options.push({
-      choice: "online",
-      label: "Pay securely online now",
-      detail: "Card, Apple Pay, Google Pay and the other methods offered at checkout. Handled by Stripe; your booking is confirmed as soon as payment succeeds.",
-    });
-  }
-  if (s.payments.bankTransfer.enabled && s.payments.bankTransfer.iban.trim()) {
-    options.push({
-      choice: "bank_transfer",
-      label: "Bank transfer",
-      detail: "We hold the room for 72 hours and confirm when your transfer arrives.",
-    });
-  }
-  if (s.payments.onArrival.enabled) {
-    options.push({
-      choice: "on_arrival",
-      label: "Pay at the property",
-      detail: "Your request is held for 48 hours while the team confirms it. Payment is taken on arrival.",
-    });
-  }
+  if (stripeConfigured()) options.push("online");
+  if (s.payments.bankTransfer.enabled && s.payments.bankTransfer.iban.trim()) options.push("bank_transfer");
+  if (s.payments.onArrival.enabled) options.push("on_arrival");
   return options;
 }

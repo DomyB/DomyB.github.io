@@ -10,25 +10,29 @@ import { isEmail, text, type FormState } from "@/lib/form";
 import { hashPassword, hashToken, newToken, passwordProblem, verifyPassword } from "@/lib/password";
 import { createGuestAccount } from "@/lib/accounts";
 import { isStaff, staffHome } from "@/lib/permissions";
+import { tError } from "@/i18n/errors";
+import { fmt } from "@/i18n/format";
+import { getI18n } from "@/i18n/server";
 
 const WINDOW = 15 * 60 * 1000;
 // Compared against when the email is unknown, so both cases take the same time.
 const DUMMY_HASH = "scrypt$32768$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 export async function login(_: FormState, form: FormData): Promise<FormState> {
+  const t = (await getI18n()).m.auth.actions;
   const email = text(form, "email", 254).toLowerCase();
   const password = String(form.get("password") ?? "");
   const ip = await clientIp();
-  if (!isEmail(email) || !password) return { error: "Enter your email and password." };
+  if (!isEmail(email) || !password) return { error: t.credentials };
 
   const key = `login:${email}:${ip}`;
   if (!(await rateLimit(key, 8, WINDOW)) || !(await rateLimit(`login-ip:${ip}`, 40, WINDOW))) {
-    return { error: "Too many attempts. Please wait fifteen minutes and try again, or reset your password." };
+    return { error: t.tooManyAttempts };
   }
 
   const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   const valid = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
-  if (!user || !valid || !user.active) return { error: "That email and password do not match an active account." };
+  if (!user || !valid || !user.active) return { error: t.noMatch };
 
   await clearRateLimit(key);
   await createSession(user);
@@ -42,14 +46,15 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 }
 
 export async function register(_: FormState, form: FormData): Promise<FormState> {
-  if (!(await rateLimit(`register:${await clientIp()}`, 10, 60 * 60 * 1000))) return { error: "Too many accounts created from this connection. Please try later." };
+  const { m, f } = await getI18n();
+  if (!(await rateLimit(`register:${await clientIp()}`, 10, 60 * 60 * 1000))) return { error: m.auth.actions.tooManyAccounts };
   const created = await createGuestAccount({
     name: text(form, "name", 120),
     email: text(form, "email", 254).toLowerCase(),
     phone: text(form, "phone", 40) || null,
     password: String(form.get("password") ?? ""),
   });
-  if (!created.ok) return { error: created.error };
+  if (!created.ok) return { error: tError(m.errors, created.error, f) };
   await createSession({ id: created.id, role: "guest" });
   const target = safeNext(form.get("next"), "/account");
   redirect(target.startsWith("/staff") ? "/account" : target);
@@ -61,9 +66,11 @@ export async function logout(): Promise<void> {
 }
 
 export async function requestPasswordReset(_: FormState, form: FormData): Promise<FormState> {
+  // The email is written in the language the person is reading the site in.
+  const { m } = await getI18n();
   const email = text(form, "email", 254).toLowerCase();
-  const same = { ok: "If an account exists for that address, a link to choose a new password is on its way. It is valid for one hour." };
-  if (!isEmail(email)) return { error: "Please enter a valid email address." };
+  const same = { ok: m.auth.actions.resetSent };
+  if (!isEmail(email)) return { error: m.errors.email_invalid };
   if (!(await rateLimit(`reset:${await clientIp()}`, 5, 60 * 60 * 1000))) return same;
   const [user] = await db.select().from(users).where(and(eq(users.email, email), eq(users.active, true))).limit(1);
   if (user) {
@@ -72,24 +79,34 @@ export async function requestPasswordReset(_: FormState, form: FormData): Promis
     await db.insert(tokens).values({ id: hashToken(token), userId: user.id, purpose: "password_reset", expiresAt: Date.now() + 60 * 60 * 1000 });
     await sendEmail({
       to: user.email,
-      subject: "Choose a new El-Even password",
-      text: `Dear ${user.name},\n\nUse this link within one hour to choose a new password:\n${appUrl()}/reset-password?token=${token}\n\nIf you did not ask for this, you can ignore this email.\n\nEl-Even`,
+      subject: m.emails.passwordReset.subject,
+      text: [
+        fmt(m.emails.greeting, { name: user.name }),
+        "",
+        m.emails.passwordReset.lead,
+        `${appUrl()}/reset-password?token=${token}`,
+        "",
+        m.emails.passwordReset.ignore,
+        "",
+        m.emails.signature,
+      ].join("\n"),
     });
   }
   return same;
 }
 
 export async function resetPassword(_: FormState, form: FormData): Promise<FormState> {
+  const { m, f } = await getI18n();
   const token = text(form, "token", 200);
   const password = String(form.get("password") ?? "");
   const problem = passwordProblem(password);
-  if (problem) return { error: problem };
+  if (problem) return { error: tError(m.errors, problem, f) };
   const [row] = await db
     .select()
     .from(tokens)
     .where(and(eq(tokens.id, hashToken(token)), eq(tokens.purpose, "password_reset"), gt(tokens.expiresAt, Date.now())))
     .limit(1);
-  if (!row) return { error: "This link has expired or was already used. Please request a new one." };
+  if (!row) return { error: m.auth.actions.linkExpired };
   await db.update(users).set({ passwordHash: await hashPassword(password), passwordSet: true }).where(eq(users.id, row.userId));
   await db.delete(tokens).where(eq(tokens.userId, row.userId));
   await destroyAllSessions(row.userId);
@@ -97,39 +114,44 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
 }
 
 export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
+  const t = (await getI18n()).m.auth.actions;
   const user = await getCurrentUser();
-  if (!user) return { error: "Please sign in again." };
+  if (!user) return { error: t.signInAgain };
   const name = text(form, "name", 120);
-  if (name.length < 2) return { error: "Please enter your name." };
+  if (name.length < 2) return { error: t.nameRequired };
   await db.update(users).set({ name, phone: text(form, "phone", 40) || null }).where(eq(users.id, user.id));
-  return { ok: "Saved." };
+  return { ok: t.saved };
 }
 
 /** For an account opened automatically while booking: the first password needs no old one. */
 export async function choosePassword(_: FormState, form: FormData): Promise<FormState> {
+  const { m, f } = await getI18n();
+  const t = m.auth.actions;
   const user = await getCurrentUser();
-  if (!user) return { error: "Please sign in again." };
+  if (!user) return { error: t.signInAgain };
   const [row] = await db.select({ passwordSet: users.passwordSet }).from(users).where(eq(users.id, user.id)).limit(1);
-  if (!row || row.passwordSet) return { error: "This account already has a password. Change it from your account page." };
+  if (!row || row.passwordSet) return { error: t.hasPassword };
   const next = String(form.get("password") ?? "");
   const problem = passwordProblem(next);
-  if (problem) return { error: problem };
+  if (problem) return { error: tError(m.errors, problem, f) };
   await db.update(users).set({ passwordHash: await hashPassword(next), passwordSet: true }).where(eq(users.id, user.id));
   // No refresh here: the confirmation stays on screen until the guest moves on.
-  return { ok: "Password saved. You can now sign in from any device." };
+  return { ok: t.passwordSaved };
 }
 
 export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
+  const { m, f } = await getI18n();
+  const t = m.auth.actions;
   const user = await getCurrentUser();
-  if (!user) return { error: "Please sign in again." };
+  if (!user) return { error: t.signInAgain };
   const [row] = await db.select().from(users).where(eq(users.id, user.id)).limit(1);
-  if (!row || !(await verifyPassword(String(form.get("current") ?? ""), row.passwordHash))) return { error: "Your current password is not correct." };
+  if (!row || !(await verifyPassword(String(form.get("current") ?? ""), row.passwordHash))) return { error: t.wrongCurrent };
   const next = String(form.get("password") ?? "");
   const problem = passwordProblem(next);
-  if (problem) return { error: problem };
+  if (problem) return { error: tError(m.errors, problem, f) };
   await db.update(users).set({ passwordHash: await hashPassword(next), passwordSet: true }).where(eq(users.id, user.id));
   // Sign out every other device, then keep this one signed in.
   await destroyAllSessions(user.id);
   await createSession(user);
-  return { ok: "Password changed. Other devices have been signed out." };
+  return { ok: t.passwordChanged };
 }

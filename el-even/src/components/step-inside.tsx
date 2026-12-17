@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 
 export type StepFrame = { src: string; alt: string; caption: string; focus?: string };
 
@@ -27,6 +29,7 @@ export function StepInside({
   bookHref: string;
   endsOn: "view" | "feature";
 }) {
+  const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
@@ -87,10 +90,10 @@ export function StepInside({
           <path d="M5 21V4.5L14 3v18M14 5h5v16M3 21h18" />
           <circle cx="10.5" cy="12.5" r=".9" fill="currentColor" />
         </svg>
-        Step inside
+        {t.stepInside.open}
       </button>
 
-      <dialog ref={dialog} className="sheet on-dark" aria-label={`Step inside ${unitName}`} onClose={onClose} onKeyDown={onKeyDown}>
+      <dialog ref={dialog} className="sheet on-dark" aria-label={fmt(t.stepInside.dialog, { room: unitName })} onClose={onClose} onKeyDown={onKeyDown}>
         {open ? (
           <div className="relative h-full w-full overflow-hidden">
             {frames.map((f, i) => (
@@ -128,11 +131,11 @@ export function StepInside({
               <div className="flex items-center gap-2">
                 {!atEnd ? (
                   <button type="button" className="btn btn-light btn-sm" onClick={() => go(last)}>
-                    Skip to the {endsOn === "view" ? "view" : "end"}
+                    {endsOn === "view" ? t.stepInside.skipToView : t.stepInside.skipToEnd}
                   </button>
                 ) : null}
                 <form method="dialog">
-                  <button className="grid size-11 place-items-center border border-white/70 hover:bg-white hover:text-ink" aria-label="Close and return to the room page" autoFocus>
+                  <button className="grid size-11 place-items-center border border-white/70 hover:bg-white hover:text-ink" aria-label={t.stepInside.close} autoFocus>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                       <path d="M5 5l14 14M19 5L5 19" />
                     </svg>
@@ -147,15 +150,15 @@ export function StepInside({
                 <div className="min-w-0">
                   <p className="display text-3xl sm:text-4xl">{unitName}</p>
                   <p key={index} className="rise mt-1 text-white/85" aria-live="polite">
-                    {index + 1} of {frames.length} · {frame.caption}
+                    {fmt(t.stepInside.progress, { n: index + 1, total: frames.length })} · {frame.caption}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" className="grid size-11 place-items-center border border-white/50 hover:bg-white hover:text-ink disabled:opacity-40" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous step">
+                  <button type="button" className="grid size-11 place-items-center border border-white/50 hover:bg-white hover:text-ink disabled:opacity-40" onClick={() => go(index - 1)} disabled={index === 0} aria-label={t.stepInside.previous}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
                   </button>
                   {!manual && !atEnd ? (
-                    <button type="button" className="grid size-11 place-items-center border border-white/50 hover:bg-white hover:text-ink" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
+                    <button type="button" className="grid size-11 place-items-center border border-white/50 hover:bg-white hover:text-ink" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t.stepInside.pause : t.stepInside.play}>
                       {playing ? (
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
                       ) : (
@@ -163,11 +166,11 @@ export function StepInside({
                       )}
                     </button>
                   ) : null}
-                  <button type="button" className="grid size-11 place-items-center border border-white/50 hover:bg-white hover:text-ink disabled:opacity-40" onClick={() => go(index + 1)} disabled={atEnd} aria-label="Next step">
+                  <button type="button" className="grid size-11 place-items-center border border-white/50 hover:bg-white hover:text-ink disabled:opacity-40" onClick={() => go(index + 1)} disabled={atEnd} aria-label={t.stepInside.next}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
                   </button>
                   <Link href={bookHref} className="btn btn-primary ml-2">
-                    Book this room
+                    {t.stepInside.book}
                   </Link>
                 </div>
               </div>
