@@ -18,11 +18,6 @@ export const common: CommonMessages = {
     privacy: "Datenschutz",
     staffSignIn: "Anmeldung für das Team",
   },
-  demo: {
-    label: "Demonstration.",
-    short: "Beispielzimmer, Beispielfotos und Beispielkonten",
-    long: ", keine aktive Buchungsseite. Bitte keine echten persönlichen Daten oder Zahlungsdaten eingeben",
-  },
   /** Offered to a guest whose account was opened for them while booking. */
   choosePassword: {
     lead: "Sie sind auf diesem Gerät angemeldet. Wählen Sie ein Passwort, um Ihre Buchung von überall aufzurufen.",

@@ -20,11 +20,6 @@ export const common = {
     privacy: "Privacy",
     staffSignIn: "Staff sign-in",
   },
-  demo: {
-    label: "Demonstration.",
-    short: "Sample rooms, photographs and accounts",
-    long: ", not a live booking site. Do not enter real personal or payment details",
-  },
   /** Offered to a guest whose account was opened for them while booking. */
   choosePassword: {
     lead: "You are signed in on this device. Choose a password to come back to your booking from anywhere.",

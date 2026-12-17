@@ -127,7 +127,7 @@ The database is a Neon PostgreSQL database attached to the project through Verce
 
 ### Demonstration mode
 
-With `DEMO_MODE=1` the sample house and rooms are visible, the sample accounts above exist, every page carries a banner saying so, and search engines are told not to index the site. It is for showing the site around before launch.
+With `DEMO_MODE=1` the sample house and rooms are visible, the sample accounts above exist, pages that show them say they are samples, and search engines are told not to index the site. It is for showing the site around before launch.
 
 To go live: supply the real house and rooms, set the owner variables, remove `DEMO_MODE` and `SHOW_PLACEHOLDER_UNITS`, and redeploy. The seed step then switches the sample accounts off. Sample reservations made during the demonstration stay in the database until deleted, so starting the live site on a fresh database is cleaner.
 

@@ -18,11 +18,6 @@ export const common: CommonMessages = {
     privacy: "Privacy",
     staffSignIn: "Accesso staff",
   },
-  demo: {
-    label: "Dimostrazione.",
-    short: "Stanze, fotografie e account di esempio",
-    long: ": non è un sito di prenotazione attivo. Non inserire dati personali o di pagamento reali",
-  },
   /** Offered to a guest whose account was opened for them while booking. */
   choosePassword: {
     lead: "Hai effettuato l’accesso su questo dispositivo. Scegli una password per ritrovare la prenotazione ovunque.",

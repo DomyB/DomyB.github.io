@@ -36,7 +36,6 @@ export const viewport: Viewport = { themeColor: "#f8f4ed", width: "device-width"
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale, m } = await getI18n();
-  const demo = m.common.demo;
   return (
     <html lang={locale} suppressHydrationWarning className={`${rufina.variable} ${hanken.variable} ${playfair.variable} h-full antialiased`}>
       <head>
@@ -45,11 +44,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale} t={m.client}>{children}</I18nProvider>
-        {demoMode() ? (
-          <p role="note" className="no-print fixed bottom-20 left-3 z-50 max-w-[17rem] border border-brass bg-paper px-3 py-2 text-xs leading-snug text-ink shadow-sm lg:inset-x-0 lg:bottom-0 lg:max-w-none lg:border-x-0 lg:border-b-0 lg:py-1.5 lg:text-center">
-            <strong className="font-semibold">{demo.label}</strong> {demo.short}<span className="hidden sm:inline">{demo.long}</span>.
-          </p>
-        ) : null}
       </body>
     </html>
   );
