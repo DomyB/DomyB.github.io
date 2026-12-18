@@ -20,12 +20,12 @@ export const house: Translation<House> = {
 
   story: {
     prologue:
-      "A Roma c’è una casa con poche camere soltanto. Niente hall, niente corridoi numerati: un portone, una scala e qualcuno che sa il tuo nome prima ancora che tu suoni il campanello.",
+      "A Roma c’è una casa con poche stanze soltanto. Niente hall, niente corridoi numerati: un portone, una scala e qualcuno che sa il tuo nome prima ancora che tu suoni il campanello.",
     door: {
       title: ["Ogni soggiorno comincia", "con una chiave"],
       body: [
         "Arrivi dalla strada come un ospite di famiglia: varchi il vecchio portone, entri nel fresco dell’ingresso, e intanto i bagagli salgono già al piano.",
-        "Da quel momento un team dedicato si prende cura del tuo soggiorno, perché una camera in una città che non è la tua cominci a sembrarti tua.",
+        "Da quel momento un team dedicato si prende cura del tuo soggiorno, perché una stanza in una città che non è la tua cominci a sembrarti tua.",
       ],
     },
     rooms: {
@@ -39,7 +39,7 @@ export const house: Translation<House> = {
       },
       {
         title: "La città a piedi",
-        body: "Lascia la cartina in camera. Le strade intorno alla casa sono fatte per camminare: muri color ocra, persiane aperte, un parco in fondo alla via e, un breve tragitto più in là, il centro.",
+        body: "Lascia la cartina in stanza. Le strade intorno alla casa sono fatte per camminare: muri color ocra, persiane aperte, un parco in fondo alla via e, un breve tragitto più in là, il centro.",
         image: { alt: "Un vicolo romano tra alte case color ocra" },
       },
       {
@@ -56,7 +56,7 @@ export const house: Translation<House> = {
     shared: [
       { name: "Il salotto", body: "Una seduta sotto la finestra, una parete di libri e nessuno che ti dica che è ora di andare." },
       { name: "La lunga tavola", body: "Dove cominciano le mattine e, certe sere, si stappa una bottiglia." },
-      { name: "L’ingresso", body: "Porte alte, vecchio parquet e la scala che sale a ogni camera." },
+      { name: "L’ingresso", body: "Porte alte, vecchio parquet e la scala che sale a ogni stanza." },
     ],
   },
 

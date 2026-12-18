@@ -2,20 +2,20 @@ import type { LaunchBlocker, Property, Translation } from "../localize";
 
 /** The property facts in this language. Text only; see content/localize.ts. */
 export const property: Translation<Property> = {
-  tagline: "Ospitalità rara a Roma",
+  tagline: "Ospitalità fuori dal comune a Roma",
   promise: "L’Italia autentica, con stile",
   city: "Roma",
   country: "Italia",
 
   introduction: [
-    "Una casa a Roma e, al suo interno, poche camere: uniche, accoglienti, eleganti, con il calore dell’ospitalità italiana fin dal tuo arrivo.",
-    "Un team dedicato si prende cura di ogni soggiorno, che sia una fuga romantica o una vacanza in famiglia, con quell’attenzione personale che fa di una camera una casa.",
+    "Una casa a Roma e, al suo interno, poche stanze: uniche, accoglienti, eleganti, con il calore dell’ospitalità italiana fin dal tuo arrivo.",
+    "Un team dedicato si prende cura di ogni soggiorno, che sia una fuga romantica o una vacanza in famiglia, con quell’attenzione personale che fa di una stanza una casa.",
   ],
 
   highlights: [
     {
       title: "Una casa, non un albergo",
-      body: "Tutte le camere sono sotto lo stesso tetto e nessuna è uguale all’altra: «uniche, accoglienti ed eleganti», per usare le parole della casa.",
+      body: "Tutte le stanze sono sotto lo stesso tetto e nessuna è uguale all’altra: «uniche, accoglienti ed eleganti», per usare le parole della casa.",
     },
     {
       title: "Uno dei quartieri più esclusivi di Roma",
@@ -38,9 +38,9 @@ export const property: Translation<Property> = {
 /** The launch list in this language, in the same order as in content/property.ts. */
 export const launchBlockers: LaunchBlocker[] = [
   {
-    area: "Camere",
+    area: "Stanze",
     needed:
-      "L’elenco reale delle camere: nomi, descrizioni, metratura, letti, numero massimo di ospiti, vista, piano, dotazioni. Le quattro camere oggi in catalogo (Il Giardino, Piano Nobile, La Loggia, L’Altana) sono esempi inventati.",
+      "L’elenco reale delle stanze: nomi, descrizioni, metratura, letti, numero massimo di ospiti, vista, piano, dotazioni. Le quattro stanze oggi in catalogo (Il Giardino, Piano Nobile, La Loggia, L’Altana) sono esempi inventati.",
   },
   {
     area: "La casa",
@@ -50,11 +50,11 @@ export const launchBlockers: LaunchBlocker[] = [
   {
     area: "Fotografie",
     needed:
-      "Le fotografie della struttura: la casa, il portone, ogni camera e la sua vista (e, se possibile, un video che accompagna dentro la camera). Tutte le immagini in public/photos/sample sono foto di repertorio di altri luoghi.",
+      "Le fotografie della struttura: la casa, il portone, ogni stanza e la sua vista (e, se possibile, un video che accompagna dentro la stanza). Tutte le immagini in public/photos/sample sono foto di repertorio di altri luoghi.",
   },
   {
     area: "Tariffe",
-    needed: "Tariffe a notte, soggiorni minimi ed eventuali prezzi stagionali, da inserire a cura del titolare in Staff → Camere e tariffe.",
+    needed: "Tariffe a notte, soggiorni minimi ed eventuali prezzi stagionali, da inserire a cura del titolare in Staff → Stanze e tariffe.",
   },
   {
     area: "Pagamenti",

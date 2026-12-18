@@ -2,7 +2,7 @@ import type { AboutMessages } from "../en/about";
 
 export const about: AboutMessages = {
   metaTitle: "La casa",
-  metaDescription: "El-Even: una casa a Roma, poche camere e l’Italia autentica, con stile. Presto anche una villa nella campagna romana.",
+  metaDescription: "El-Even: una casa a Roma, poche stanze e l’Italia autentica, con stile. Presto anche una villa nella campagna romana.",
   hero: {
     eyebrow: "La casa",
     line1: "L’Italia autentica,",
@@ -14,15 +14,15 @@ export const about: AboutMessages = {
     place: "{place}, Roma",
     title: "Un portone, <accent>una scala</accent>",
     inside: {
-      one: "La casa è in {street}. All’interno c’è una sola camera, su un piano tutto suo, e intorno le stanze che tutti condividono.",
-      other: "La casa è in {street}. All’interno, {count} camere, ciascuna su un piano diverso, e tra l’una e l’altra le stanze che tutti condividono.",
+      one: "La casa è in {street}. All’interno c’è una sola stanza, su un piano tutto suo, e intorno gli spazi che tutti condividono.",
+      other: "La casa è in {street}. All’interno, {count} stanze, ciascuna su un piano diverso, e tra l’una e l’altra gli spazi che tutti condividono.",
     },
-    seeRooms: "Scopri le camere",
+    seeRooms: "Scopri le stanze",
     whereItIs: "Dove si trova",
   },
   shared: {
     eyebrow: "Sotto lo stesso tetto",
-    title: "Le stanze <accent>tra</accent> le camere",
+    title: "<accent>Tra</accent> una stanza e l’altra",
   },
   promise: {
     title: "La <accent>promessa</accent> di El-Even",

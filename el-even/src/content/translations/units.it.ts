@@ -5,9 +5,9 @@ import type { UnitContent } from "../units";
 export const units: Record<string, Translation<UnitContent>> = {
   "il-giardino": {
     mood: "Verde, quieta, al piano terra",
-    summary: "La camera al piano terra, con una porta tutta sua sul giardino interno. L’angolo più silenzioso della casa.",
+    summary: "La stanza al piano terra, con una porta tutta sua sul giardino interno. L’angolo più silenzioso della casa.",
     description: [
-      "Dietro la vecchia porta di legno in fondo al giardino interno: una camera luminosa e semplice, con un letto in noce, lenzuola bianche e una finestra piena di foglie.",
+      "Dietro la vecchia porta di legno in fondo al giardino interno: una stanza luminosa e semplice, con un letto in noce, lenzuola bianche e una finestra piena di foglie.",
       "La sorpresa è il bagno, ancora rivestito delle sue piastrelle originali verde salvia. Qui il mattino comincia dal giardino, non dalla strada.",
     ],
     specs: {
@@ -17,7 +17,7 @@ export const units: Record<string, Translation<UnitContent>> = {
     },
     amenities: ["Porta privata sul giardino", "Aria condizionata", "Wi-Fi veloce", "Macchina per l’espresso", "Scrittoio", "Doccia walk-in", "Biancheria da letto e da bagno", "Riassetto giornaliero"],
     images: [
-      { alt: "Un angolo luminoso della camera: lenzuola bianche, una lampada di rame e un’alta finestra con tende chiare" },
+      { alt: "Un angolo luminoso della stanza: lenzuola bianche, una lampada di rame e un’alta finestra con tende chiare" },
       { alt: "Una vecchia porta di legno con una ghirlanda, in un muro coperto di foglie" },
       { alt: "Una testiera in noce e un comodino tondo con una lampada di rame" },
       { alt: "Occhiali da lettura su un libro aperto, lasciato sul copriletto bianco" },
@@ -28,10 +28,10 @@ export const units: Record<string, Translation<UnitContent>> = {
     },
   },
   "piano-nobile": {
-    mood: "La grande camera, con il balcone",
-    summary: "La camera principale della casa, al primo piano: soffitti alti, tende fino a terra e il balcone sopra il portone.",
+    mood: "La grande stanza, con il balcone",
+    summary: "La stanza principale della casa, al primo piano: soffitti alti, tende fino a terra e il balcone sopra il portone.",
     description: [
-      "La camera attorno a cui è stata costruita la casa. Alte finestre vestite di tende pesanti, un divano capitonné ai piedi del letto e, accanto, un salotto tutto suo.",
+      "La stanza attorno a cui è stata costruita la casa. Alte finestre vestite di tende pesanti, un divano capitonné ai piedi del letto e, accanto, un salotto tutto suo.",
       "Apri le persiane e sei sospeso sulla strada, all’altezza del palazzo di fronte. Perfetta per una coppia che cerca spazio, o per una piccola famiglia.",
     ],
     specs: {
@@ -41,7 +41,7 @@ export const units: Record<string, Translation<UnitContent>> = {
     },
     amenities: ["Balcone sulla strada", "Salotto separato", "Aria condizionata", "Wi-Fi veloce", "Macchina per l’espresso", "Vasca con rubinetteria in ottone", "Biancheria da letto e da bagno", "Riassetto giornaliero"],
     images: [
-      { alt: "La camera, con un divano capitonné ai piedi del letto e tende a tutta altezza" },
+      { alt: "La stanza, con un divano capitonné ai piedi del letto e tende a tutta altezza" },
       { alt: "Una mano gira una lunga chiave di ferro nella serratura di una porta di legno scuro" },
       { alt: "Il salotto, con una poltrona rossa e una grande finestra su un palazzo color ocra" },
       { alt: "Un rubinetto in ottone anticato sopra una vasca bianca" },
@@ -53,10 +53,10 @@ export const units: Record<string, Translation<UnitContent>> = {
   },
   "la-loggia": {
     mood: "Legno scuro, vasca in pietra",
-    summary: "Al secondo piano, dietro persiane scure: una camera per i sonni lunghi, con una profonda vasca in pietra in cui chiudere la giornata.",
+    summary: "Al secondo piano, dietro persiane scure: una stanza per i sonni lunghi, con una profonda vasca in pietra in cui chiudere la giornata.",
     description: [
-      "Una camera quieta, in alto, al secondo piano: testiera a pannelli, lampade d’ottone e persiane che lasciano fuori il pomeriggio, del tutto.",
-      "Un piccolo angolo salotto in lino chiaro guarda sulla strada. La vasca in pietra freestanding è il motivo per cui gli ospiti chiedono questa camera per nome.",
+      "Una stanza quieta, in alto, al secondo piano: testiera a pannelli, lampade d’ottone e persiane che lasciano fuori il pomeriggio, del tutto.",
+      "Un piccolo angolo salotto in lino chiaro guarda sulla strada. La vasca in pietra freestanding è il motivo per cui gli ospiti chiedono questa stanza per nome.",
     ],
     specs: {
       beds: "Letto king size, dormeuse singola",
@@ -64,7 +64,7 @@ export const units: Record<string, Translation<UnitContent>> = {
     },
     amenities: ["Vasca in pietra freestanding", "Angolo salotto", "Aria condizionata", "Wi-Fi veloce", "Macchina per l’espresso", "Persiane oscuranti", "Biancheria da letto e da bagno", "Riassetto giornaliero"],
     images: [
-      { alt: "La camera, con testiera a pannelli, applique in ottone e persiane scure" },
+      { alt: "La stanza, con testiera a pannelli, applique in ottone e persiane scure" },
       { alt: "Una maniglia in ferro battuto su una vecchia porta borchiata" },
       { alt: "Un divano in lino chiaro con un plaid di maglia, stampe incorniciate e tavolini di legno" },
       { alt: "Tavolo e sedie bianchi accanto a una finestra con tende leggere" },
@@ -76,7 +76,7 @@ export const units: Record<string, Translation<UnitContent>> = {
   },
   altana: {
     mood: "Sotto il tetto, sopra la città",
-    summary: "La camera sotto il tetto, con una terrazza tutta sua che spazia sulla città fino alla cupola di San Pietro.",
+    summary: "La stanza sotto il tetto, con una terrazza tutta sua che spazia sulla città fino alla cupola di San Pietro.",
     description: [
       "In cima alle scale: un letto basso in lino bianco, toni neutri e caldi, e un piccolo salotto illuminato da lampade in rattan.",
       "La terrazza vale la salita. Alle prime luci, la cupola di San Pietro si staglia nitida sopra i tetti.",
@@ -95,7 +95,7 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "La cupola di San Pietro all’alba, oltre alcune figure scolpite nella pietra" },
     ],
     stepInside: {
-      frames: [{ caption: "Sotto la lanterna" }, { caption: "Su, fino alla camera" }, { caption: "Fuori, in terrazza" }],
+      frames: [{ caption: "Sotto la lanterna" }, { caption: "Su, fino alla stanza" }, { caption: "Fuori, in terrazza" }],
     },
   },
 };

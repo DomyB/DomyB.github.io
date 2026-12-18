@@ -3,7 +3,7 @@ import type { ClientMessages } from "../en/client";
 export const client: ClientMessages = {
   nav: {
     house: "La casa",
-    rooms: "Camere",
+    rooms: "Stanze",
     location: "Dove siamo",
     contact: "Contatti",
     myStay: "Il mio soggiorno",
@@ -33,7 +33,7 @@ export const client: ClientMessages = {
     previousMonth: "Mese precedente",
     nextMonth: "Mese successivo",
     takenHint: "Le notti barrate sono già prenotate.",
-    nextStepHint: "Al passo successivo vedrai quali camere sono libere.",
+    nextStepHint: "Al passo successivo vedrai quali stanze sono libere.",
     clear: "Cancella",
   },
   stay: {
@@ -48,16 +48,16 @@ export const client: ClientMessages = {
   },
   stepInside: {
     open: "Entra",
-    dialog: "Entra nella camera {room}",
+    dialog: "Entra nella stanza {room}",
     skipToView: "Vai alla vista",
     skipToEnd: "Vai alla fine",
-    close: "Chiudi e torna alla camera",
+    close: "Chiudi e torna alla stanza",
     previous: "Passo precedente",
     next: "Passo successivo",
     pause: "Pausa",
     play: "Riproduci",
     progress: "{n} di {total}",
-    book: "Prenota questa camera",
+    book: "Prenota questa stanza",
   },
   gallery: {
     section: "{room}, le fotografie",
@@ -73,9 +73,9 @@ export const client: ClientMessages = {
     hint: "scorri, o scegline una per ingrandirla",
   },
   explorer: {
-    tabs: "Le camere, piano per piano",
+    tabs: "Le stanze, piano per piano",
     perNight: "{rate} a notte",
-    see: "Scopri la camera",
+    see: "Scopri la stanza",
     reserve: "Prenota",
   },
   map: {

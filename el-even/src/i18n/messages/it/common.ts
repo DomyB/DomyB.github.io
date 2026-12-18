@@ -2,9 +2,9 @@ import type { CommonMessages } from "../en/common";
 
 export const common: CommonMessages = {
   site: {
-    tagline: "Ospitalità rara a Roma",
-    description: "Una casa a Roma e, al suo interno, poche camere: uniche, accoglienti ed eleganti, con il calore dell’ospitalità italiana.",
-    shortDescription: "Una casa a Roma e, al suo interno, poche camere, nessuna uguale all’altra.",
+    tagline: "Ospitalità fuori dal comune a Roma",
+    description: "Una casa a Roma e, al suo interno, poche stanze: uniche, accoglienti ed eleganti, con il calore dell’ospitalità italiana.",
+    shortDescription: "Una casa a Roma e, al suo interno, poche stanze, nessuna uguale all’altra.",
     socialImageAlt: "La Fontana di Trevi, di notte",
   },
   footer: {
@@ -80,7 +80,7 @@ export const common: CommonMessages = {
       },
       bank_transfer: {
         label: "Bonifico bancario",
-        detail: "Teniamo la camera per te 72 ore e confermiamo all’arrivo del bonifico.",
+        detail: "Teniamo la stanza per te 72 ore e confermiamo all’arrivo del bonifico.",
       },
       on_arrival: {
         label: "Pagamento in struttura",
@@ -92,8 +92,8 @@ export const common: CommonMessages = {
     kind: { service: "Richiesta", complaint: "Reclamo", enquiry: "Messaggio" },
     department: { service: "Servizio", housekeeping: "Pulizie", maintenance: "Manutenzione", front_desk: "Accoglienza" },
     categories: {
-      service: { label: "Cibo, bevande o una consegna in camera", hint: "Dicci cosa desideri e per quando." },
-      housekeeping: { label: "Pulizia, biancheria o asciugamani", hint: "Per esempio asciugamani puliti o un riordino della camera." },
+      service: { label: "Cibo, bevande o una consegna in stanza", hint: "Dicci cosa desideri e per quando." },
+      housekeeping: { label: "Pulizia, biancheria o asciugamani", hint: "Per esempio asciugamani puliti o un riordino della stanza." },
       maintenance: { label: "Qualcosa da riparare", hint: "Descrivi cosa non funziona e dove." },
       front_desk: { label: "Altro", hint: "Transfer, arrivo in tarda serata, domande sul soggiorno." },
     },

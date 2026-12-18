@@ -48,7 +48,7 @@ export const legal: LegalMessages = {
     changes: "Modifiche e annullamento",
     changesBody: "Invia una richiesta dal <a>tuo soggiorno</a> o via email. Valgono le condizioni che il team ti conferma insieme alla prenotazione.",
     during: "Durante il soggiorno",
-    duringBody: "Dal <a>tuo account</a> puoi chiedere un servizio, la pulizia della camera o un aiuto, e segnalare un problema. Ogni messaggio arriva a chi se ne occupa.",
+    duringBody: "Dal <a>tuo account</a> puoi chiedere un servizio, la pulizia della stanza o un aiuto, e segnalare un problema. Ogni messaggio arriva a chi se ne occupa.",
     data: "I tuoi dati",
     dataBody: "Leggi l’<a>informativa sulla privacy</a>.",
   },
@@ -87,6 +87,6 @@ export const legal: LegalMessages = {
     title: "Questa porta non si apre.",
     body: "Forse la pagina è stata spostata, o l’indirizzo contiene un errore di battitura.",
     home: "Torna all’inizio",
-    rooms: "Le camere",
+    rooms: "Le stanze",
   },
 };
