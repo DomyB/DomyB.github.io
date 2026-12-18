@@ -4,9 +4,9 @@ export const auth: AuthMessages = {
   login: {
     metaTitle: "Accedi",
     title: "Accedi",
-    lead: "Consulta la tua prenotazione, paga e scrivi al team durante il soggiorno.",
+    lead: "Consulta la prenotazione, paga e scrivi al team durante il soggiorno.",
     staffTitle: "Accesso staff",
-    staffLead: "Per il team di El-Even.",
+    staffLead: "Riservato al team di El-Even.",
     reset: "La password è stata cambiata. Accedi con quella nuova.",
     email: "Email",
     password: "Password",
@@ -22,7 +22,7 @@ export const auth: AuthMessages = {
   register: {
     metaTitle: "Crea un account",
     title: "Crea un account",
-    lead: "Un unico posto per prenotazioni, pagamenti e richieste durante il soggiorno.",
+    lead: "Prenotazioni, pagamenti e richieste durante il soggiorno, tutto in un unico posto.",
     name: "Nome e cognome",
     email: "Email",
     phone: "Telefono <small>(facoltativo)</small>",
@@ -35,7 +35,7 @@ export const auth: AuthMessages = {
   forgot: {
     metaTitle: "Reimposta la password",
     title: "Reimposta la password",
-    lead: "Inserisci l’email usata per prenotare o per registrarti e ti invieremo un link.",
+    lead: "Inserisci l’email con cui hai prenotato o ti sei registrato: ti invieremo un link.",
     email: "Email",
     submitting: "Invio in corso…",
     submit: "Invia il link",
@@ -48,7 +48,7 @@ export const auth: AuthMessages = {
     invalidLead: "Questo link per reimpostare la password è incompleto.",
     requestNew: "Richiedi un nuovo link",
     password: "Nuova password",
-    hint: "Almeno {min} caratteri. L’accesso verrà chiuso su tutti i dispositivi.",
+    hint: "Almeno {min} caratteri. Tutti i dispositivi verranno disconnessi.",
     save: "Salva la password",
   },
   actions: {
@@ -56,7 +56,7 @@ export const auth: AuthMessages = {
     tooManyAttempts: "Troppi tentativi. Attendi quindici minuti e riprova, oppure reimposta la password.",
     noMatch: "Email e password non corrispondono a nessun account attivo.",
     tooManyAccounts: "Troppi account creati da questa connessione. Riprova più tardi.",
-    resetSent: "Se esiste un account con questo indirizzo, ti stiamo inviando un link per scegliere una nuova password. Resta valido per un’ora.",
+    resetSent: "Se a questo indirizzo corrisponde un account, ti abbiamo inviato un link per scegliere una nuova password. Il link è valido per un’ora.",
     linkExpired: "Questo link è scaduto o è già stato usato. Richiedine uno nuovo.",
     signInAgain: "Accedi di nuovo.",
     nameRequired: "Inserisci il tuo nome.",

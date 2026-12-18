@@ -56,7 +56,7 @@ describe("languages", () => {
   });
   it("says an error in the reader's language, with its amounts and reasons", () => {
     const f = formatters("it");
-    expect(tError(messages.it.errors, { code: "min_nights", params: { n: 3 } }, f)).toBe("Qui il soggiorno minimo è di 3 notti.");
+    expect(tError(messages.it.errors, { code: "min_nights", params: { n: 3 } }, f)).toBe("Il soggiorno minimo qui è di 3 notti.");
     expect(tError(messages.en.errors, { code: "amount_over_due", params: { amount: 12000 } }, formatters("en"))).toBe("That is more than the €120 still due.");
     expect(tError(messages.de.errors, { code: "paid_not_confirmed", cause: { code: "hold_lapsed_taken" } }, formatters("de"))).toContain(messages.de.errors.hold_lapsed_taken);
   });

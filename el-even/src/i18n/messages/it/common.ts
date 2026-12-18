@@ -2,14 +2,14 @@ import type { CommonMessages } from "../en/common";
 
 export const common: CommonMessages = {
   site: {
-    tagline: "Ospitalità insolita a Roma",
-    description: "Una casa a Roma e poche stanze al suo interno: uniche, accoglienti e curate, con il calore dell’ospitalità italiana.",
-    shortDescription: "Una casa a Roma e poche stanze al suo interno, ognuna diversa dalle altre.",
-    socialImageAlt: "La Fontana di Trevi a Roma, di notte",
+    tagline: "Ospitalità rara a Roma",
+    description: "Una casa a Roma e, al suo interno, poche camere: uniche, accoglienti ed eleganti, con il calore dell’ospitalità italiana.",
+    shortDescription: "Una casa a Roma e, al suo interno, poche camere, nessuna uguale all’altra.",
+    socialImageAlt: "La Fontana di Trevi, di notte",
   },
   footer: {
     invitation: "La porta è aperta.",
-    invitationAccent: "Entra.",
+    invitationAccent: "Entra pure.",
     theHouse: "La casa",
     forGuests: "Per gli ospiti",
     footerNav: "Piè di pagina",
@@ -20,7 +20,7 @@ export const common: CommonMessages = {
   },
   /** Offered to a guest whose account was opened for them while booking. */
   choosePassword: {
-    lead: "Hai effettuato l’accesso su questo dispositivo. Scegli una password per ritrovare la prenotazione ovunque.",
+    lead: "Su questo dispositivo hai già effettuato l’accesso. Scegli una password per ritrovare la tua prenotazione ovunque tu sia.",
     label: "Scegli una password",
     hint: "Almeno {min} caratteri.",
     save: "Salva la password",
@@ -40,18 +40,18 @@ export const common: CommonMessages = {
       pending: "In attesa di conferma",
       confirmed: "Confermata",
       checked_in: "In casa",
-      checked_out: "Partito",
+      checked_out: "Conclusa",
       cancelled: "Annullata",
       expired: "Opzione scaduta",
     },
     ticket: {
       open: "Nuova",
       in_progress: "In corso",
-      done: "Fatta",
+      done: "Completata",
       closed: "Chiusa",
     },
     housekeeping: {
-      clean: "Pulita, pronta",
+      clean: "Pulita e pronta",
       dirty: "Da pulire",
       cleaning: "In pulizia",
       inspect: "Da controllare",
@@ -68,23 +68,23 @@ export const common: CommonMessages = {
     },
     method: {
       stripe: "Online (Stripe)",
-      bank_transfer: "Bonifico bancario",
+      bank_transfer: "Bonifico",
       cash: "Contanti",
       card_terminal: "POS",
       other: "Altro",
     },
     options: {
       online: {
-        label: "Paga ora online, in sicurezza",
-        detail: "Carta, Apple Pay, Google Pay e gli altri metodi proposti al pagamento. Gestito da Stripe; la prenotazione è confermata appena il pagamento va a buon fine.",
+        label: "Paga ora online, in tutta sicurezza",
+        detail: "Carta, Apple Pay, Google Pay e gli altri metodi disponibili nella pagina di pagamento, gestita da Stripe. La prenotazione è confermata non appena il pagamento va a buon fine.",
       },
       bank_transfer: {
         label: "Bonifico bancario",
-        detail: "Teniamo la stanza per 72 ore e confermiamo all’arrivo del bonifico.",
+        detail: "Teniamo la camera per te 72 ore e confermiamo all’arrivo del bonifico.",
       },
       on_arrival: {
         label: "Pagamento in struttura",
-        detail: "La richiesta resta in sospeso per 48 ore, il tempo che il team la confermi. Il pagamento avviene all’arrivo.",
+        detail: "Teniamo la tua richiesta per 48 ore, il tempo che il team la confermi. Il pagamento avviene all’arrivo.",
       },
     },
   },
@@ -92,8 +92,8 @@ export const common: CommonMessages = {
     kind: { service: "Richiesta", complaint: "Reclamo", enquiry: "Messaggio" },
     department: { service: "Servizio", housekeeping: "Pulizie", maintenance: "Manutenzione", front_desk: "Accoglienza" },
     categories: {
-      service: { label: "Cibo, bevande o una consegna in stanza", hint: "Dicci cosa desideri e per quando." },
-      housekeeping: { label: "Pulizie, biancheria o asciugamani", hint: "Per esempio asciugamani puliti o un riordino." },
+      service: { label: "Cibo, bevande o una consegna in camera", hint: "Dicci cosa desideri e per quando." },
+      housekeeping: { label: "Pulizia, biancheria o asciugamani", hint: "Per esempio asciugamani puliti o un riordino della camera." },
       maintenance: { label: "Qualcosa da riparare", hint: "Descrivi cosa non funziona e dove." },
       front_desk: { label: "Altro", hint: "Transfer, arrivo in tarda serata, domande sul soggiorno." },
     },
@@ -103,7 +103,7 @@ export const common: CommonMessages = {
     cleaner: "Pulizie",
     server: "Servizio",
     manager: "Responsabile",
-    owner: "Proprietario",
+    owner: "Titolare",
   },
   arrival: {
     unknown: "Non lo so ancora",
@@ -113,9 +113,9 @@ export const common: CommonMessages = {
     after_21: "Dopo le 21:00",
   },
   occasion: {
-    none: "Un semplice soggiorno",
+    none: "Nessuna in particolare",
     anniversary: "Anniversario",
-    honeymoon: "Viaggio di nozze",
+    honeymoon: "Luna di miele",
     birthday: "Compleanno",
     family: "Vacanza in famiglia",
     work: "Lavoro",
