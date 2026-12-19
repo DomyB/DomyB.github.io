@@ -94,6 +94,15 @@ defaults:
       path: "hotel/privacy.html"
     values:
       sitemap: false
+  # The pool's private area and privacy draft, likewise.
+  - scope:
+      path: "piscina/admin"
+    values:
+      sitemap: false
+  - scope:
+      path: "piscina/privacy.html"
+    values:
+      sitemap: false
 
 # Files that belong to the repository but not to the website.
 exclude:
@@ -110,6 +119,8 @@ exclude:
   - tools/
   - hotel/README.md
   - hotel/backend/
+  - piscina/README.md
+  - piscina/backend/
   - el-even/
   - package.json
   - package-lock.json

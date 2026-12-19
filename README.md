@@ -385,6 +385,7 @@ studio/          the Studio app (studio/app/ is built from studio-src/, don't ed
 studio-src/      the Studio's source code (see studio-src/README.md)
 hotel/           a client's hotel site with a booking-request form stored in Google Sheets (see hotel/README.md)
 el-even/         the El-Even apartments site: bookings, payments, guest accounts and staff back office (see el-even/README.md)
+piscina/         the El-Even pool: 3D map, sunbed bookings, bar orders and the owner's area (see piscina/README.md)
 _config.yml      site settings
 ```
 
