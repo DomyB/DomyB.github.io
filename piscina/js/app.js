@@ -1050,7 +1050,9 @@ function collegaEventi() {
   $("minimappa").addEventListener("click", (e) => {
     if (!stato.mini) return;
     const r = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - r.left - stato.mini.ox) / stato.mini.s, z = (e.clientY - r.top - stato.mini.oz) / stato.mini.s;
+    /* La mini-mappa è disegnata a 240×170 ma su schermi medi è mostrata più piccola. */
+    const kx = 240 / r.width, kz = 170 / r.height;
+    const x = ((e.clientX - r.left) * kx - stato.mini.ox) / stato.mini.s, z = ((e.clientY - r.top) * kz - stato.mini.oz) / stato.mini.s;
     let best = null, d = 2.6;
     for (const p of attivi()) {
       const dd = Math.hypot(p.x - x, p.z - z);
