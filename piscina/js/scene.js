@@ -15,11 +15,11 @@ import {
 const { Vector3, Vector2, Color } = THREE;
 
 export const COLORI_STATO = {
-  libero: "#3fae74",
-  parziale: "#e0a53b",
-  occupato: "#c43c4a",
-  selezionato: "#f0cf7a",
-  filtrato: "#93a2a8",
+  libero: "#4fa673",
+  parziale: "#d69c3a",
+  occupato: "#b8404b",
+  selezionato: "#f1d58e",
+  filtrato: "#a39a8b",
   errore: "#ff3b30",
 };
 
@@ -112,7 +112,7 @@ class Parti {
   }
   box(mat, l, a, p, pos, rot) { return this.aggiungi(new THREE.BoxGeometry(l, a, p), mat, pos, rot); }
   cil(mat, r1, r2, a, seg, pos, rot) { return this.aggiungi(new THREE.CylinderGeometry(r1, r2, a, seg), mat, pos, rot); }
-  sfera(mat, r, pos, scala) { return this.aggiungi(new THREE.SphereGeometry(r, 12, 8), mat, pos, [0, 0, 0], scala); }
+  sfera(mat, r, pos, scala) { return this.aggiungi(new THREE.SphereGeometry(r, 20, 14), mat, pos, [0, 0, 0], scala); }
   geometrie() {
     const out = new Map();
     for (const [mat, lista] of this.perMateriale) out.set(mat, THREE.mergeGeometries(lista, false));
@@ -199,7 +199,7 @@ function materialeAcqua(u) {
         float spec = pow(max(dot(r, uSole), 0.0), 260.0) * 4.0 * sole;
         float bagliore = pow(max(dot(r, uSole), 0.0), 30.0) * 0.22 * sole;
         vec3 col = mix(uAcqua * (0.45 + 0.55 * uLuce), cielo, fres * 0.85) + uColSole * (spec + bagliore);
-        col += uNotte * vec3(0.03, 0.22, 0.3);
+        col += uNotte * vec3(0.02, 0.13, 0.16);
         float alpha = clamp(0.3 + fres * 0.62 + spec, 0.0, 1.0);
         gl_FragColor = vec4(col, alpha);
         #include <tonemapping_fragment>
@@ -240,9 +240,9 @@ function materialeVasca(u) {
         float prof = clamp(-vW.y / 1.5, 0.0, 1.0);
         col *= mix(1.0, 0.72, prof);
         float c = caustiche(vW.xz * 0.21, uT * 0.5);
-        col += vec3(0.85, 1.0, 1.0) * c * (fondo ? 0.6 : 0.3) * uLuce;
+        col += vec3(0.9, 1.0, 0.97) * c * (fondo ? 0.42 : 0.22) * uLuce;
         col *= 0.28 + 0.8 * uLuce;
-        col += uNotte * vec3(0.06, 0.45, 0.62) * (0.55 + 0.45 * prof);
+        col += uNotte * vec3(0.04, 0.27, 0.33) * (0.45 + 0.55 * prof);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -341,8 +341,9 @@ export class ScenaPiscina {
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.5 : 2));
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    /* Tono "neutro": i colori dei materiali restano quelli scelti, le luci forti si ammorbidiscono. */
+    r.toneMapping = THREE.NeutralToneMapping;
+    r.toneMappingExposure = 1;
     r.domElement.className = "scena-canvas";
     r.domElement.setAttribute("tabindex", "0");
     r.domElement.setAttribute("aria-label", "Mappa 3D della piscina: trascina per girare, rotella o due dita per avvicinarti, clic su un posto per sceglierlo.");
@@ -369,157 +370,225 @@ export class ScenaPiscina {
   }
 
   /* ------------------------------------------------------------ Materiali */
+  /* La tavolozza è quella di El-Even: travertino, teak, verdi scuri da giardino
+     romano, tela écru e qualche tocco di bordeaux e ottone. */
   _preparaMateriali() {
     const R = casuale(11);
     const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8 }, o));
     this.tex = {
+      /* Prato rasato a strisce morbide (una striscia chiara e una scura ogni 6 m). */
       erba: texCanvas(256, 256, (g, l, a) => {
-        g.fillStyle = "#5f9a43"; g.fillRect(0, 0, l, a);
-        rumore(g, l, a, 2600, ["#4f8a37", "#6ead4e", "#7bb956", "#558f3c", "#86c062"], 1, 3, 0.55, R);
+        const chiaro = [126, 146, 84], scuro = [108, 128, 70];
+        for (let x = 0; x < l; x++) {
+          const t = smooth(-0.35, 0.35, Math.cos((x / l) * Math.PI * 2));
+          g.fillStyle = `rgb(${chiaro.map((c, i) => Math.round(scuro[i] + (c - scuro[i]) * t)).join(",")})`;
+          g.fillRect(x, 0, 1, a);
+        }
+        rumore(g, l, a, 4200, ["#5d7340", "#8aa261", "#738a4b", "#93aa69", "#64793f"], 1, 2, 0.32, R);
       }),
-      pietra: texCanvas(512, 512, (g, n) => this._disegnaPietra(g, n)),
+      campagna: texCanvas(256, 256, (g, l, a) => {
+        g.fillStyle = "#86935c"; g.fillRect(0, 0, l, a);
+        rumore(g, l, a, 3000, ["#78864f", "#93a067", "#7f8c55", "#9aa56c"], 1, 3, 0.4, R);
+      }),
+      pietra: texCanvas(512, 512, (g, n) => this._disegnaTravertino(g, n)),
       legno: texCanvas(256, 256, (g, l, a) => {
-        const assi = 8, h = a / assi;
+        const assi = 10, h = a / assi;
         for (let i = 0; i < assi; i++) {
           const t = R();
-          g.fillStyle = `rgb(${168 + t * 30},${112 + t * 22},${70 + t * 14})`;
+          g.fillStyle = `rgb(${Math.round(150 + t * 20)},${Math.round(112 + t * 14)},${Math.round(82 + t * 10)})`;
           g.fillRect(0, i * h, l, h);
-          g.globalAlpha = 0.18;
-          for (let k = 0; k < 14; k++) {
-            g.fillStyle = R() > 0.5 ? "#6b4223" : "#d9a777";
+          g.globalAlpha = 0.12;
+          for (let k = 0; k < 18; k++) {
+            g.fillStyle = R() > 0.5 ? "#5e3f27" : "#d2a983";
             g.fillRect(0, i * h + R() * h, l, 1);
           }
           g.globalAlpha = 1;
-          g.fillStyle = "#5a3a20"; g.fillRect(0, i * h, l, 2);
-          g.fillRect(((i * 97) % 7) / 7 * l, i * h, 2, h);
+          g.fillStyle = "rgba(58, 40, 27, 0.8)";
+          g.fillRect(0, i * h, l, 1.5);
+          g.fillRect(((i * 97) % 7) / 7 * l, i * h, 1.5, h);
         }
       }),
-      gomma: texCanvas(128, 128, (g, l, a) => {
-        g.fillStyle = "#e07a53"; g.fillRect(0, 0, l, a);
-        rumore(g, l, a, 900, ["#c9623e", "#f0936c", "#d86f49", "#f4a27f"], 1, 2, 0.7, R);
+      /* Cotto romano per le terrazze sui tetti. */
+      cotto: texCanvas(256, 256, (g, l, a) => {
+        const n = 8, c = l / n;
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+          const t = R();
+          g.fillStyle = `rgb(${Math.round(176 + t * 20)},${Math.round(118 + t * 14)},${Math.round(90 + t * 10)})`;
+          g.fillRect(i * c, j * c, c, c);
+        }
+        rumore(g, l, a, 900, ["#9c5f45", "#c88d6c", "#a86a4e"], 1, 2, 0.35, R);
+        g.fillStyle = "rgba(226, 214, 196, 0.9)";
+        for (let i = 0; i < n; i++) { g.fillRect(i * c, 0, 2, a); g.fillRect(0, i * c, l, 2); }
       }),
-      alone: texCanvas(128, 128, (g, l) => {
-        const gr = g.createRadialGradient(l / 2, l / 2, 0, l / 2, l / 2, l / 2);
-        gr.addColorStop(0, "rgba(255,255,255,0.16)");
-        gr.addColorStop(0.7, "rgba(255,255,255,0.26)");
-        gr.addColorStop(0.83, "rgba(255,255,255,0.95)");
-        gr.addColorStop(0.9, "rgba(255,255,255,0.35)");
+      gomma: texCanvas(128, 128, (g, l, a) => {
+        g.fillStyle = "#cbb79a"; g.fillRect(0, 0, l, a);
+        rumore(g, l, a, 1200, ["#bba586", "#d8c6aa", "#b09a7c", "#e2d3ba"], 1, 2, 0.7, R);
+      }),
+      ghiaia: texCanvas(128, 128, (g, l, a) => {
+        g.fillStyle = "#ddd3c1"; g.fillRect(0, 0, l, a);
+        rumore(g, l, a, 2600, ["#c9bda7", "#efe7d8", "#b8ab94", "#e6dccb"], 1, 2, 0.8, R);
+      }),
+      /* Grana del fogliame: grigia, la tinta la dà ogni pianta. */
+      fogliame: texCanvas(128, 128, (g, l, a) => {
+        g.fillStyle = "#d9d9d9"; g.fillRect(0, 0, l, a);
+        rumore(g, l, a, 1800, ["#ffffff", "#b5b5b5", "#9a9a9a", "#ececec", "#c4c4c4"], 1, 3, 0.65, R);
+      }),
+      corteccia: texCanvas(32, 64, (g, l, a) => {
+        g.fillStyle = "#a6947b"; g.fillRect(0, 0, l, a);
+        for (let y = 0; y < a; y += 8) { g.fillStyle = "rgba(92, 76, 58, 0.55)"; g.fillRect(0, y, l, 2); g.fillStyle = "rgba(214, 200, 176, 0.5)"; g.fillRect(0, y + 2, l, 1); }
+      }),
+      /* L'alone di stato attorno a un posto: un anello sottile e netto, appena velato dentro. */
+      alone: texCanvas(256, 256, (g, l) => {
+        const c = l / 2;
+        const gr = g.createRadialGradient(c, c, 0, c, c, c);
+        gr.addColorStop(0, "rgba(255,255,255,0.05)");
+        gr.addColorStop(0.7, "rgba(255,255,255,0.12)");
+        gr.addColorStop(0.83, "rgba(255,255,255,0.32)");
+        gr.addColorStop(0.86, "rgba(255,255,255,1)");
+        gr.addColorStop(0.905, "rgba(255,255,255,1)");
+        gr.addColorStop(0.935, "rgba(255,255,255,0.28)");
         gr.addColorStop(1, "rgba(255,255,255,0)");
         g.fillStyle = gr; g.fillRect(0, 0, l, l);
       }, { ripeti: false }),
-      asciugamano: texCanvas(64, 64, (g, l, a) => {
-        const c = ["#ff7a59", "#ffffff", "#2b8fd6", "#ffd23f"];
-        for (let i = 0; i < 8; i++) { g.fillStyle = c[i % c.length]; g.fillRect(0, (i * a) / 8, l, a / 8); }
+      /* Un'ombra morbida di contatto sotto ogni posto. */
+      ombra: texCanvas(128, 128, (g, l) => {
+        const c = l / 2;
+        const gr = g.createRadialGradient(c, c, 0, c, c, c);
+        gr.addColorStop(0, "rgba(0,0,0,0.42)");
+        gr.addColorStop(0.5, "rgba(0,0,0,0.24)");
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, l, l);
+      }, { ripeti: false }),
+      asciugamano: texCanvas(64, 128, (g, l, a) => {
+        g.fillStyle = "#f4efe6"; g.fillRect(0, 0, l, a);
+        g.fillStyle = "#7a1b29";
+        for (const y of [0.07, 0.12, 0.86, 0.91]) g.fillRect(0, y * a, l, a * 0.025);
       }),
     };
-    this.tex.erba.repeat.set(1 / 3, 1 / 3);
-    this.tex.pietra.repeat.set(1 / 4, 1 / 4);
-    this.tex.legno.repeat.set(1 / 2.2, 1 / 2.2);
+    this.tex.erba.repeat.set(1 / 6, 1 / 6);
+    this.tex.campagna.repeat.set(1 / 5, 1 / 5);
+    this.tex.pietra.repeat.set(1 / 2.4, 1 / 2.4);
+    this.tex.legno.repeat.set(1 / 2, 1 / 2);
+    this.tex.cotto.repeat.set(1 / 2.4, 1 / 2.4);
     this.tex.gomma.repeat.set(1 / 2, 1 / 2);
+    this.tex.ghiaia.repeat.set(1 / 2, 1 / 2);
+    this.tex.fogliame.repeat.set(3, 2);
+    this.tex.corteccia.repeat.set(1, 7);
 
     this.mat = {
-      erba: std({ map: this.tex.erba, roughness: 0.95 }),
-      pietra: std({ map: this.tex.pietra, roughness: 0.85 }),
-      bordo: std({ color: "#f3efe6", roughness: 0.6 }),
-      legno: std({ map: this.tex.legno, roughness: 0.75 }),
-      legnoScuro: std({ color: "#7a5434", roughness: 0.8 }),
-      intonaco: std({ color: "#f6f2ea", roughness: 0.9 }),
-      tetto: std({ color: "#e8e2d6", roughness: 0.85 }),
-      telaio: std({ color: "#f5f4f0", roughness: 0.45, metalness: 0.15 }),
-      metallo: std({ color: "#c8cdd2", roughness: 0.3, metalness: 0.75 }),
-      scuro: std({ color: "#33404a", roughness: 0.6 }),
-      cuscino: std({ color: "#f3ede2", roughness: 0.95 }),
-      cuscinoBlu: std({ color: "#1f8f9a", roughness: 0.95 }),
-      cuscinoSabbia: std({ color: "#e7d7bb", roughness: 0.95 }),
-      tenda: std({ color: "#fbf9f4", roughness: 0.95, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }),
-      tela: std({ color: "#fbf8f1", roughness: 0.9, side: THREE.DoubleSide }),
-      gomma: std({ map: this.tex.gomma, roughness: 0.95 }),
-      rosso: std({ color: "#e4553f", roughness: 0.55 }),
-      giallo: std({ color: "#f5bf2f", roughness: 0.55 }),
-      azzurro: std({ color: "#2f8fd8", roughness: 0.55 }),
-      foglie: std({ color: "#ffffff", roughness: 0.85, flatShading: true }),
-      siepe: std({ color: "#ffffff", roughness: 0.9, flatShading: true }),
-      tronco: std({ color: "#7b5a3f", roughness: 0.95, flatShading: true }),
-      palmaTronco: std({ color: "#9a7b58", roughness: 0.95, flatShading: true }),
-      fronda: std({ color: "#4f9a3e", roughness: 0.8, side: THREE.DoubleSide, flatShading: true }),
-      lampada: std({ color: "#fff6dc", emissive: "#ffd98a", emissiveIntensity: 0 }),
-      vetro: std({ color: "#9fd3e6", roughness: 0.1, metalness: 0.3 }),
+      erba: std({ map: this.tex.erba, roughness: 0.97 }),
+      campagna: std({ map: this.tex.campagna, roughness: 1 }),
+      pietra: std({ map: this.tex.pietra, roughness: 0.82 }),
+      bordo: std({ map: this.tex.pietra, color: "#fbf8f2", roughness: 0.66 }),
+      legno: std({ map: this.tex.legno, roughness: 0.72 }),
+      telaio: std({ color: "#8f6446", roughness: 0.6 }),
+      legnoScuro: std({ color: "#5b4232", roughness: 0.66 }),
+      intonaco: std({ color: "#efe7da", roughness: 0.92 }),
+      cotto: std({ map: this.tex.cotto, roughness: 0.9 }),
+      bronzo: std({ color: "#3b342c", roughness: 0.42, metalness: 0.65 }),
+      ottone: std({ color: "#b8955a", roughness: 0.3, metalness: 0.85 }),
+      metallo: std({ color: "#d9dbdb", roughness: 0.22, metalness: 0.9 }),
+      cuscino: std({ color: "#f1ebdf", roughness: 0.95 }),
+      cuscinoVerde: std({ color: "#3d5244", roughness: 0.95 }),
+      cuscinoSabbia: std({ color: "#d8c9ae", roughness: 0.95 }),
+      accento: std({ color: "#7a1b29", roughness: 0.8 }),
+      tenda: std({ color: "#fbf8f1", roughness: 0.95, side: THREE.DoubleSide, transparent: true, opacity: 0.86 }),
+      tela: std({ color: "#efe6d5", roughness: 0.9, side: THREE.DoubleSide }),
+      gomma: std({ map: this.tex.gomma, roughness: 0.97 }),
+      ghiaia: std({ map: this.tex.ghiaia, roughness: 1 }),
+      terracotta: std({ color: "#b2725a", roughness: 0.85 }),
+      cespuglio: std({ color: "#46603b", map: this.tex.fogliame, roughness: 0.95 }),
+      limoni: std({ color: "#e2c35a", roughness: 0.55 }),
+      foglie: std({ color: "#ffffff", map: this.tex.fogliame, roughness: 0.92 }),
+      siepe: std({ color: "#ffffff", map: this.tex.fogliame, roughness: 0.95 }),
+      tronco: std({ color: "#6f5c4a", roughness: 0.95 }),
+      palmaTronco: std({ map: this.tex.corteccia, roughness: 0.95 }),
+      fronda: std({ color: "#ffffff", roughness: 0.8, side: THREE.DoubleSide }),
+      lampada: std({ color: "#fff6dc", emissive: "#ffcf7a", emissiveIntensity: 0, roughness: 0.4 }),
+      vetro: std({ color: "#c7d3d1", roughness: 0.12, metalness: 0.25 }),
       asciugamano: std({ map: this.tex.asciugamano, roughness: 0.95 }),
-      bottiglie: std({ color: "#7ab87a", roughness: 0.2, metalness: 0.1 }),
+      bottiglie: std({ color: "#6f8f6a", roughness: 0.15, metalness: 0.1 }),
     };
+    /* Ombrelloni in tela écru: il colore della fila è nella balza e nel filetto. */
     this.tele = {
-      A: this._telaOmbrellone("#7a1b29", "#f4efe6"),
-      B: this._telaOmbrellone("#a8864f", "#f4efe6"),
-      D: this._telaOmbrellone("#2f4a3a", "#f4efe6"),
-      X: this._telaOmbrellone("#1f2a33", "#f4efe6"),
+      A: this._telaOmbrellone("#7a1b29"),
+      B: this._telaOmbrellone("#9c7a45"),
+      D: this._telaOmbrellone("#2f4a3a"),
+      X: this._telaOmbrellone("#1f2a33"),
     };
   }
 
-  _telaOmbrellone(c1, c2) {
-    const t = texCanvas(512, 8, (g, l, a) => {
-      const n = 12;
-      for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? c2 : c1; g.fillRect((i * l) / n, 0, l / n + 1, a); }
-    });
-    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, side: THREE.DoubleSide });
+  /** La tela di un ombrellone (vedi la sagoma in _modello): écru a spicchi, con balza e filetto colorati. */
+  _telaOmbrellone(colore) {
+    const t = texCanvas(256, 96, (g, l, a) => {
+      g.fillStyle = "#efe6d5"; g.fillRect(0, 0, l, a);
+      for (let i = 0; i < 8; i++) {
+        g.fillStyle = i % 2 ? "rgba(255,255,255,0.22)" : "rgba(130,108,76,0.06)";
+        g.fillRect((i * l) / 8, 0, l / 8, a);
+        g.fillStyle = "rgba(120,98,68,0.28)";
+        g.fillRect((i * l) / 8, 0, 1, a);
+      }
+      /* v = 5/6…1 è la balza (in alto nel disegno), il filetto corre poco sopra il bordo. */
+      g.fillStyle = colore;
+      g.fillRect(0, 0, l, a / 6 + 1);
+      g.fillRect(0, a * 0.215, l, a * 0.045);
+    }, { ripeti: false });
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.88, side: THREE.DoubleSide });
   }
 
-  /** Lastre di pietra irregolari (opus incertum), ripetibili senza giunte. */
-  _disegnaPietra(g, n) {
-    const R = casuale(7);
-    const celle = 8, cs = n / celle;
-    const pts = [];
-    for (let i = 0; i < celle; i++) for (let j = 0; j < celle; j++) {
-      pts.push([(i + 0.15 + R() * 0.7) * cs, (j + 0.15 + R() * 0.7) * cs, R()]);
-    }
-    const img = g.createImageData(n, n), d = img.data;
-    for (let y = 0; y < n; y++) {
-      const cj = Math.floor(y / cs);
-      for (let x = 0; x < n; x++) {
-        const ci = Math.floor(x / cs);
-        let d1 = 1e9, d2 = 1e9, k = 0;
-        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
-          const ii = ci + di, jj = cj + dj;
-          const p = pts[((ii + celle) % celle) * celle + ((jj + celle) % celle)];
-          const px = p[0] + (ii < 0 ? -n : ii >= celle ? n : 0);
-          const py = p[1] + (jj < 0 ? -n : jj >= celle ? n : 0);
-          const dd = (px - x) * (px - x) + (py - y) * (py - y);
-          if (dd < d1) { d2 = d1; d1 = dd; k = p[2]; } else if (dd < d2) d2 = dd;
-        }
-        const bordo = Math.sqrt(d2) - Math.sqrt(d1);
-        const o = (y * n + x) * 4;
-        const gr = (R() - 0.5) * 10;
-        if (bordo < 3) {
-          d[o] = 170 + gr; d[o + 1] = 160 + gr; d[o + 2] = 143 + gr;
-        } else {
-          const sc = bordo < 7 ? -10 : 0;
-          d[o] = 222 + k * 26 - 13 + gr + sc;
-          d[o + 1] = 212 + k * 20 - 10 + gr + sc;
-          d[o + 2] = 192 + k * 14 - 7 + gr + sc;
-        }
-        d[o + 3] = 255;
+  /** Lastre di travertino 120 × 60 cm posate a correre, con le venature orizzontali. */
+  _disegnaTravertino(g, n) {
+    const colonne = 2, righe = 4, sw = n / colonne, sh = n / righe;
+    const lastra = (x, y, seme) => {
+      const R = casuale(seme);
+      const t = R();
+      g.save();
+      g.beginPath(); g.rect(x, y, sw, sh); g.clip();
+      g.fillStyle = `rgb(${Math.round(228 + t * 12)},${Math.round(219 + t * 11)},${Math.round(201 + t * 10)})`;
+      g.fillRect(x, y, sw, sh);
+      for (let k = 0; k < 34; k++) {
+        g.globalAlpha = 0.06 + R() * 0.1;
+        g.fillStyle = R() > 0.35 ? "#b4a283" : "#fffaf0";
+        g.fillRect(x - 20 + R() * (sw + 20), y + R() * sh, 20 + R() * 130, 1 + R() * 1.8);
+      }
+      g.globalAlpha = 1;
+      g.restore();
+    };
+    for (let r = 0; r < righe; r++) {
+      const off = (r % 2) * (sw / 2);
+      for (let k = 0; k < colonne; k++) {
+        /* La lastra a cavallo del bordo è disegnata due volte, uguale, perché la trama si ripeta senza giunte. */
+        lastra(k * sw + off, r * sh, 100 + r * 10 + k);
+        if (off) lastra(k * sw + off - n, r * sh, 100 + r * 10 + k);
       }
     }
-    g.putImageData(img, 0, 0);
+    g.fillStyle = "rgba(150, 134, 108, 0.9)";
+    for (let r = 0; r < righe; r++) {
+      const off = (r % 2) * (sw / 2);
+      g.fillRect(0, r * sh, n, 1.5);
+      for (let k = 0; k <= colonne; k++) g.fillRect(k * sw + off, r * sh, 1.5, sh);
+    }
   }
 
   /* ============================================================ Ambiente */
   _costruisciAmbiente() {
     const s = this.scene;
 
-    /* Cielo, nebbia e luci. */
+    /* Cielo, foschia calda e luci. */
     this.uCielo = {
-      uCielo: { value: new Color("#4f9fe0") }, uOrizzonte: { value: new Color("#d4ecf7") },
-      uSole: { value: new Vector3(0, 1, 0) }, uColSole: { value: new Color("#fff1d6") }, uNotte: { value: 0 },
+      uCielo: { value: new Color("#86aecb") }, uOrizzonte: { value: new Color("#efe5d3") },
+      uSole: { value: new Vector3(0, 1, 0) }, uColSole: { value: new Color("#fff0d8") }, uNotte: { value: 0 },
     };
     this.cielo = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), materialeCielo(this.uCielo));
     this.cielo.renderOrder = -10;
     this.cielo.frustumCulled = false;
     s.add(this.cielo);
-    s.fog = new THREE.Fog("#d4ecf7", 110, 420);
+    s.fog = new THREE.Fog("#efe5d3", 80, 330);
+    this._preparaRiflessi();
 
-    this.emisfero = new THREE.HemisphereLight("#cfe8ff", "#6f8f4f", 0.85);
+    this.emisfero = new THREE.HemisphereLight("#e4ecef", "#8b8a69", 0.4);
     s.add(this.emisfero);
-    this.sole = new THREE.DirectionalLight("#fff1d6", 2.6);
+    this.sole = new THREE.DirectionalLight("#fff0d8", 2.8);
     this.sole.castShadow = true;
     const ms = this.mobile ? 1024 : 2048;
     this.sole.shadow.mapSize.set(ms, ms);
@@ -527,6 +596,7 @@ export class ScenaPiscina {
     sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 1; sc.far = 220;
     this.sole.shadow.bias = -0.0004;
     this.sole.shadow.normalBias = 0.035;
+    this.sole.shadow.radius = this.mobile ? 2 : 3;
     s.add(this.sole);
     s.add(this.sole.target);
 
@@ -542,41 +612,75 @@ export class ScenaPiscina {
     this._costruisciSegnaposto();
   }
 
+  /** Il riflesso del cielo su acqua, metalli e tessuti: una mappa d'ambiente calcolata una volta. */
+  _preparaRiflessi() {
+    const pm = new THREE.PMREMGenerator(this.renderer);
+    const amb = new THREE.Scene();
+    const u = {
+      uCielo: { value: new Color("#8fb3cd") }, uOrizzonte: { value: new Color("#efe4d0") },
+      uSole: { value: new Vector3(0.4, 0.75, 0.5).normalize() }, uColSole: { value: new Color("#ffe6c0").multiplyScalar(0.5) }, uNotte: { value: 0 },
+    };
+    const cielo = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), materialeCielo(u));
+    const terra = new THREE.Mesh(new THREE.CircleGeometry(39, 32), new THREE.MeshBasicMaterial({ color: "#8d8a6a" }));
+    terra.rotation.x = -Math.PI / 2;
+    terra.position.y = -1.5;
+    amb.add(cielo, terra);
+    this._rtAmbiente = pm.fromScene(amb, 0.02, 0.1, 100);
+    this.scene.environment = this._rtAmbiente.texture;
+    this.scene.environmentIntensity = 0.6;
+    pm.dispose();
+    for (const m of [cielo, terra]) { m.geometry.dispose(); m.material.dispose(); }
+  }
+
   _costruisciTerreno() {
     const s = this.scene;
+    const si = MAPPA.sito, ing = MAPPA.ingresso;
     const esterno = offsetPoligono(VASCA, 0.45);
     this.bordoEsterno = esterno;
+    const rett = (x0, z0, x1, z1) => [new Vector2(x0, -z0), new Vector2(x1, -z0), new Vector2(x1, -z1), new Vector2(x0, -z1)];
+    const stendi = (forma, y, mat) => {
+      const m = new THREE.Mesh(pavimento(forma, y), mat);
+      m.receiveShadow = true;
+      s.add(m);
+      this.suolo.push(m);
+      return m;
+    };
+    this.suolo = [];
 
-    /* Il prato, con un buco dove c'è il solarium. */
-    const prato = new THREE.Shape([new Vector2(-300, -300), new Vector2(300, -300), new Vector2(300, 300), new Vector2(-300, 300)]);
+    /* Fuori dal muro la campagna; dentro il prato rasato a strisce, con il buco del solarium. */
+    const campagna = new THREE.Shape(rett(-300, -300, 300, 300));
+    campagna.holes.push(new THREE.Path(rett(si.x0, si.z0, si.x1, si.z1)));
+    stendi(campagna, 0, this.mat.campagna);
+    const prato = new THREE.Shape(rett(si.x0, si.z0, si.x1, si.z1));
     prato.holes.push(new THREE.Path(SOLARIUM.map(([x, z]) => new Vector2(x, -z))));
-    const mPrato = new THREE.Mesh(pavimento(prato, 0), this.mat.erba);
-    mPrato.receiveShadow = true;
-    s.add(mPrato);
-    this.suolo = [mPrato];
+    stendi(prato, 0, this.mat.erba);
 
-    /* Il solarium in pietra, con il buco della vasca. */
+    /* Davanti all'ingresso uno slargo di ghiaia chiara e il viale che si allontana. */
+    const cx = ing.arco.x;
+    stendi(new THREE.Shape([
+      new Vector2(ing.x0 - 1, -si.z1), new Vector2(ing.x1 + 1, -si.z1), new Vector2(ing.x1 + 1, -(si.z1 + 5)),
+      new Vector2(cx + 3.6, -(si.z1 + 9)), new Vector2(cx + 3.6, -(si.z1 + 90)),
+      new Vector2(cx - 3.6, -(si.z1 + 90)), new Vector2(cx - 3.6, -(si.z1 + 9)), new Vector2(ing.x0 - 1, -(si.z1 + 5)),
+    ]), 0.012, this.mat.ghiaia);
+
+    /* Il solarium in travertino, con il buco della vasca. */
     const sol = shapeDa(SOLARIUM);
     sol.holes.push(new THREE.Path(esterno.map(([x, z]) => new Vector2(x, -z))));
-    const mSol = new THREE.Mesh(pavimento(sol, 0.04), this.mat.pietra);
-    mSol.receiveShadow = true;
-    s.add(mSol);
-    this.suolo.push(mSol);
+    stendi(sol, 0.04, this.mat.pietra);
 
-    /* Il bordo della vasca: una cornice di pietra chiara, leggermente rialzata. */
+    /* Il bordo della vasca: travertino chiaro, leggermente rialzato, con lo spigolo arrotondato. */
     const cornice = shapeDa(esterno);
     cornice.holes.push(new THREE.Path(offsetPoligono(VASCA, -0.06).map(([x, z]) => new Vector2(x, -z))));
-    const gBordo = new THREE.ExtrudeGeometry(cornice, { depth: 0.1, bevelEnabled: false, curveSegments: 1 });
+    const gBordo = new THREE.ExtrudeGeometry(cornice, {
+      depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3, curveSegments: 1,
+    });
     gBordo.rotateX(-Math.PI / 2);
     const mBordo = new THREE.Mesh(gBordo, this.mat.bordo);
-    mBordo.position.y = 0;
     mBordo.receiveShadow = true;
-    mBordo.castShadow = false;
     s.add(mBordo);
     this.suolo.push(mBordo);
 
-    /* La pedana d'ingresso in legno, con il semicerchio verso la vasca. */
-    const ing = MAPPA.ingresso;
+    /* La pedana d'ingresso in teak, con il semicerchio verso la vasca. */
     const forma = new THREE.Shape();
     forma.moveTo(ing.x0, -ing.z1);
     forma.lineTo(ing.x1, -ing.z1);
@@ -585,7 +689,7 @@ export class ScenaPiscina {
     forma.absarc(ing.arco.x, -ing.arco.z, ing.arco.r, 0, Math.PI, false);
     forma.lineTo(ing.x0, -ing.z0);
     forma.closePath();
-    const gIng = new THREE.ExtrudeGeometry(forma, { depth: 0.12, bevelEnabled: false, curveSegments: 24 });
+    const gIng = new THREE.ExtrudeGeometry(forma, { depth: 0.12, bevelEnabled: false, curveSegments: 32 });
     gIng.rotateX(-Math.PI / 2);
     uvDallAlto(gIng);
     const mIng = new THREE.Mesh(gIng, this.mat.legno);
@@ -593,15 +697,14 @@ export class ScenaPiscina {
     s.add(mIng);
     this.suolo.push(mIng);
 
-    /* I vialetti a lastre quadrate. */
+    /* I vialetti: lastre quadrate di travertino nel prato. */
     const lastre = [];
     for (const v of MAPPA.vialetti) {
       for (let x = v.x0 + 0.55; x <= v.x1 - 0.4; x += 1.05) {
         for (let z = v.z0 + 0.55; z <= v.z1 - 0.4; z += 1.05) lastre.push([x, z]);
       }
     }
-    const gl = new THREE.BoxGeometry(0.9, 0.08, 0.9);
-    const ml = new THREE.InstancedMesh(gl, this.mat.bordo, lastre.length);
+    const ml = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.08, 0.9), this.mat.bordo, lastre.length);
     const m4 = new THREE.Matrix4();
     lastre.forEach(([x, z], i) => { m4.makeTranslation(x, 0.03, z); ml.setMatrixAt(i, m4); });
     ml.receiveShadow = true;
@@ -613,11 +716,11 @@ export class ScenaPiscina {
     this.uAcqua = {
       uT: { value: 0 }, uSole: this.uCielo.uSole, uColSole: this.uCielo.uColSole,
       uCielo: this.uCielo.uCielo, uOrizzonte: this.uCielo.uOrizzonte,
-      uAcqua: { value: new Color("#1aa6c0") }, uLuce: { value: 1 }, uNotte: { value: 0 },
+      uAcqua: { value: new Color("#17707c") }, uLuce: { value: 1 }, uNotte: { value: 0 },
     };
     this.uVasca = {
       uT: this.uAcqua.uT, uLuce: this.uAcqua.uLuce, uNotte: this.uAcqua.uNotte,
-      uPiastrella: { value: new Color("#8fdbe6") }, uFuga: { value: new Color("#3d9fb3") },
+      uPiastrella: { value: new Color("#93c4be") }, uFuga: { value: new Color("#6b9c97") },
     };
     const matVasca = materialeVasca(this.uVasca);
     const bordo = offsetPoligono(VASCA, -0.06);
@@ -645,8 +748,8 @@ export class ScenaPiscina {
     const p = new Parti();
     const sx = 11.4, sz = -4.6;
     for (const dx of [-0.3, 0.3]) {
-      p.cil(this.mat.metallo, 0.025, 0.025, 1.4, 8, [sx + dx, 0.0, sz], [0, 0, 0]);
-      p.aggiungi(new THREE.TorusGeometry(0.28, 0.025, 6, 12, Math.PI), this.mat.metallo, [sx + dx, 0.7, sz + 0.28], [0, Math.PI / 2, 0]);
+      p.cil(this.mat.metallo, 0.025, 0.025, 1.4, 12, [sx + dx, 0.0, sz], [0, 0, 0]);
+      p.aggiungi(new THREE.TorusGeometry(0.28, 0.025, 8, 20, Math.PI), this.mat.metallo, [sx + dx, 0.7, sz + 0.28], [0, Math.PI / 2, 0]);
     }
     for (let k = 0; k < 3; k++) p.box(this.mat.metallo, 0.6, 0.03, 0.12, [sx, -0.2 - k * 0.3, sz - 0.05]);
     s.add(p.mesh());
@@ -668,28 +771,46 @@ export class ScenaPiscina {
       p.aggiungi(uvDallAlto(new THREE.BoxGeometry(0.4, h, w * 0.6).translate(pd.x0 - 0.2 - k * 0.4, h / 2, cz + 0.4)), this.mat.legno);
       p.aggiungi(uvDallAlto(new THREE.BoxGeometry(0.4, h, w * 0.5).translate(pd.x1 + 0.2 + k * 0.4, h / 2, cz)), this.mat.legno);
     }
-    /* Un parapetto basso in legno sul lato nord. */
-    for (let x = pd.x0 + 0.2; x <= pd.x1 - 0.1; x += 0.9) p.box(this.mat.legnoScuro, 0.08, 0.9, 0.08, [x, pd.h + 0.45, pd.z0 + 0.1]);
-    p.box(this.mat.legnoScuro, l - 0.2, 0.06, 0.1, [cx, pd.h + 0.92, pd.z0 + 0.1]);
+    /* Un parapetto basso in teak sul lato nord. */
+    for (let x = pd.x0 + 0.2; x <= pd.x1 - 0.1; x += 0.9) p.box(this.mat.legnoScuro, 0.07, 0.9, 0.07, [x, pd.h + 0.45, pd.z0 + 0.1]);
+    p.box(this.mat.legnoScuro, l - 0.2, 0.05, 0.12, [cx, pd.h + 0.92, pd.z0 + 0.1]);
     const m = p.mesh();
     this.scene.add(m);
     m.traverse((o) => { if (o.isMesh) this.suolo.push(o); });
   }
 
+  /** Una terrazza sul tetto: soletta intonacata, pavimento in cotto e parapetto in travertino. */
+  _terrazza(p, x0, x1, z0, z1, y) {
+    const l = x1 - x0, w = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, sp = 0.2, hp = 0.24;
+    p.box(this.mat.intonaco, l, 0.32, w, [cx, y + 0.16, cz]);
+    p.aggiungi(uvDallAlto(new THREE.PlaneGeometry(l - 2 * sp, w - 2 * sp).rotateX(-Math.PI / 2).translate(cx, y + 0.325, cz)), this.mat.cotto);
+    p.box(this.mat.bordo, l, hp, sp, [cx, y + 0.32 + hp / 2, z0 + sp / 2]);
+    p.box(this.mat.bordo, l, hp, sp, [cx, y + 0.32 + hp / 2, z1 - sp / 2]);
+    p.box(this.mat.bordo, sp, hp, w - 2 * sp, [x0 + sp / 2, y + 0.32 + hp / 2, cz]);
+    p.box(this.mat.bordo, sp, hp, w - 2 * sp, [x1 - sp / 2, y + 0.32 + hp / 2, cz]);
+  }
+
   _costruisciEdifici() {
     const s = this.scene;
+    /* Le insegne: bordeaux El-Even, lettere color avorio. */
     const insegna = (testo, larg) => {
-      const t = texCanvas(512, 128, (g, l, a) => {
-        g.fillStyle = "#0e5f68"; g.fillRect(0, 0, l, a);
-        g.fillStyle = "#fff8e8";
-        g.font = "600 64px Georgia, 'Times New Roman', serif";
+      const disegna = (g, l, a) => {
+        g.fillStyle = "#7a1b29"; g.fillRect(0, 0, l, a);
+        g.strokeStyle = "rgba(244, 239, 230, 0.55)"; g.lineWidth = 3;
+        g.strokeRect(12, 12, l - 24, a - 24);
+        g.fillStyle = "#f4efe6";
+        g.font = "400 60px Rufina, Georgia, 'Times New Roman', serif";
         g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText(testo, l / 2, a / 2 + 4);
-      }, { ripeti: false });
+      };
+      const t = texCanvas(512, 128, disegna, { ripeti: false });
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load("60px Rufina").then(() => { disegna(t.image.getContext("2d"), 512, 128); t.needsUpdate = true; }).catch(() => {});
+      }
       return new THREE.Mesh(new THREE.PlaneGeometry(larg, larg / 4), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }));
     };
 
-    /* Il bar: tre pareti, un grande tetto piano e il bancone a semicerchio. */
+    /* Il bar: tre pareti, la terrazza in cotto e il bancone a semicerchio. */
     const b = MAPPA.bar;
     const p = new Parti();
     const H = 3.1, sp = 0.3, cx = (b.x0 + b.x1) / 2;
@@ -699,160 +820,189 @@ export class ScenaPiscina {
     p.box(this.mat.intonaco, sp, H, b.z1 - b.z0, [b.x1 - sp / 2, H / 2, (b.z0 + b.z1) / 2]);
     /* Ripostiglio a sinistra. */
     p.box(this.mat.intonaco, 2.4, H, sp, [b.x0 + 1.2, H / 2, b.z0 + 2.2]);
-    p.box(this.mat.scuro, 0.9, 2.1, 0.05, [b.x0 + 1.2, 1.05, b.z0 + 2.37]);
-    p.box(this.mat.tetto, b.x1 - b.x0 + 0.8, 0.28, b.z1 - b.z0 + 1.8, [cx, H + 0.14, (b.z0 + b.z1) / 2 + 0.5]);
-    /* Bancone a semicerchio aperto verso sud. */
+    p.box(this.mat.legnoScuro, 0.9, 2.1, 0.05, [b.x0 + 1.2, 1.05, b.z0 + 2.37]);
+    this._terrazza(p, b.x0 - 0.4, b.x1 + 0.4, b.z0 - 0.4, b.z1 + 1.4, H);
+    /* Bancone a semicerchio aperto verso sud, piano in travertino. */
     const bc = [10.2, -13.6];
     const forma = new THREE.Shape();
     forma.absarc(0, 0, 2.35, 0, Math.PI, true);
     forma.absarc(0, 0, 1.75, Math.PI, 0, false);
-    const gb = new THREE.ExtrudeGeometry(forma, { depth: 1.1, bevelEnabled: false, curveSegments: 28 });
+    const gb = new THREE.ExtrudeGeometry(forma, { depth: 1.1, bevelEnabled: false, curveSegments: 36 });
     gb.rotateX(-Math.PI / 2);
     p.aggiungi(gb, this.mat.legnoScuro, [bc[0], 0.12, bc[1]]);
     const piano = new THREE.Shape();
     piano.absarc(0, 0, 2.5, 0, Math.PI, true);
     piano.absarc(0, 0, 1.65, Math.PI, 0, false);
-    const gp = new THREE.ExtrudeGeometry(piano, { depth: 0.06, bevelEnabled: false, curveSegments: 28 });
+    const gp = new THREE.ExtrudeGeometry(piano, { depth: 0.06, bevelEnabled: false, curveSegments: 36 });
     gp.rotateX(-Math.PI / 2);
     p.aggiungi(gp, this.mat.bordo, [bc[0], 1.22, bc[1]]);
-    /* Sgabelli. */
+    /* Sgabelli in ottone con la seduta verde. */
     for (let k = 0; k < 7; k++) {
       const a = Math.PI * (0.08 + (k / 6) * 0.84);
       const x = bc[0] + Math.cos(a) * 2.95, z = bc[1] + Math.sin(a) * 2.95;
-      p.cil(this.mat.metallo, 0.03, 0.03, 0.75, 6, [x, 0.5, z]);
-      p.cil(this.mat.cuscinoBlu, 0.2, 0.2, 0.08, 12, [x, 0.9, z]);
+      p.cil(this.mat.ottone, 0.025, 0.025, 0.75, 8, [x, 0.5, z]);
+      p.cil(this.mat.cuscinoVerde, 0.2, 0.2, 0.08, 18, [x, 0.9, z]);
     }
-    /* Scaffali con bottiglie sulla parete di fondo. */
+    /* Scaffali con le bottiglie sulla parete di fondo. */
     p.box(this.mat.legnoScuro, 4.2, 0.05, 0.35, [bc[0], 1.6, b.z0 + 0.5]);
     p.box(this.mat.legnoScuro, 4.2, 0.05, 0.35, [bc[0], 2.1, b.z0 + 0.5]);
-    for (let k = 0; k < 16; k++) p.cil(this.mat.bottiglie, 0.05, 0.05, 0.32, 6, [bc[0] - 1.9 + (k % 8) * 0.55, 1.79 + (k > 7 ? 0.5 : 0), b.z0 + 0.5]);
-    /* Ombrelloni chiusi e tavolini davanti al bar. */
+    for (let k = 0; k < 16; k++) p.cil(this.mat.bottiglie, 0.05, 0.05, 0.32, 8, [bc[0] - 1.9 + (k % 8) * 0.55, 1.79 + (k > 7 ? 0.5 : 0), b.z0 + 0.5]);
     const m = p.mesh();
     s.add(m);
     m.traverse((o) => { if (o.isMesh) this.occlusori.push(o); });
     const ib = insegna("Bar", 3.2);
-    ib.position.set(cx, H + 0.14, b.z1 + 1.42);
+    ib.position.set(cx, H + 0.2, b.z1 + 1.42);
     s.add(ib);
 
-    /* Bagni, docce e spogliatoi: un edificio chiuso. */
+    /* Bagni, docce e spogliatoi: un edificio chiuso, anche lui con la terrazza. */
     const w = MAPPA.bagni;
     const q = new Parti();
     const wx = (w.x0 + w.x1) / 2, wz = (w.z0 + w.z1) / 2, Hb = 2.9;
     q.box(this.mat.intonaco, w.x1 - w.x0, Hb, w.z1 - w.z0, [wx, Hb / 2, wz]);
-    q.box(this.mat.tetto, w.x1 - w.x0 + 0.6, 0.25, w.z1 - w.z0 + 0.9, [wx, Hb + 0.12, wz + 0.2]);
+    this._terrazza(q, w.x0 - 0.3, w.x1 + 0.3, w.z0 - 0.25, w.z1 + 0.65, Hb);
     for (const dx of [-1.1, 0, 1.1]) q.box(this.mat.legnoScuro, 0.8, 2.1, 0.06, [wx + dx, 1.05, w.z1 + 0.02]);
     q.box(this.mat.vetro, 2.6, 0.35, 0.05, [wx, 2.45, w.z1 + 0.02]);
     const mb = q.mesh();
     s.add(mb);
     mb.traverse((o) => { if (o.isMesh) this.occlusori.push(o); });
     const iw = insegna("Bagni · Docce", 2.6);
-    iw.position.set(wx, Hb + 0.12, w.z1 + 0.66);
+    iw.position.set(wx, Hb + 0.2, w.z1 + 0.67);
     s.add(iw);
   }
 
+  /* ---------------------------------------------------------------- Verde */
+  /* Un giardino romano: pini a ombrello, cipressi, sfere di bosso potate e siepi squadrate. */
   _costruisciVerde() {
     const s = this.scene;
     const R = casuale(23);
-    const blob = new THREE.IcosahedronGeometry(1, 1);
-    const verdi = ["#3f7d36", "#4b8b3b", "#5a9a43", "#356f30", "#4f8f3f", "#62a34a"];
-    const chiome = [], tronchi = [], palme = [];
-
-    const aggiungiChioma = (x, z, r, alto, scuro) => {
-      const h = alto ? r * 1.1 + 1.6 : r * 0.75;
-      tronchi.push({ x, z, h: alto ? h : 0, r: alto ? Math.max(0.12, r * 0.11) : 0 });
-      const n = alto ? 4 : 2;
-      for (let k = 0; k < n; k++) {
-        const a = R() * Math.PI * 2, d = k === 0 ? 0 : r * 0.45;
-        const sc = k === 0 ? r : r * (0.55 + R() * 0.2);
-        chiome.push({
-          x: x + Math.cos(a) * d, y: h + (k === 0 ? 0 : (R() - 0.3) * r * 0.5), z: z + Math.sin(a) * d,
-          sx: sc, sy: sc * (alto ? 0.85 : 0.8), sz: sc, c: scuro ? "#2f6a2c" : verdi[Math.floor(R() * verdi.length)],
-        });
-      }
-    };
+    this._lobi = [];
+    this._cipressi = [];
+    this._tronchi = [];
+    const palme = [];
     for (const [x, z, r, tipo] of MAPPA.alberi) {
-      if (tipo === "palma") palme.push({ x, z, h: 4.6 + R() * 1.8, ax: (R() - 0.5) * 0.22, az: (R() - 0.5) * 0.22, rot: R() * 6.28 });
-      else aggiungiChioma(x, z, r, tipo === "chioma", false);
+      if (tipo === "palma") palme.push({ x, z, h: 4.6 + R() * 1.8, ax: (R() - 0.5) * 0.2, az: (R() - 0.5) * 0.2, rot: R() * 6.28 });
+      else if (tipo === "cespuglio") this._bosso(x, z, r, R);
+      else if (r >= 1.6) this._pino(x, z, r, R);
+      else this._cipresso(x, z, r, R);
     }
-    this._chiome = chiome; this._tronchi = tronchi;
+    this._palme = palme;
 
-    /* Siepi: tanti cespugli tondi uno accanto all'altro. */
-    const siepe = [];
+    /* Siepi di bosso squadrate: blocchi lungo la curva, raccordati da cilindri nelle curve. */
+    const blocchi = [], giunti = [];
     for (const linea of MAPPA.siepi) {
       const pts = curvaAperta(linea, 14);
-      let resto = 0;
-      for (let i = 1; i < pts.length; i++) {
+      for (let i = 0; i < pts.length; i++) {
+        giunti.push(pts[i]);
+        if (!i) continue;
         const [ax, az] = pts[i - 1], [bx, bz] = pts[i];
         const l = Math.hypot(bx - ax, bz - az);
-        let t = resto;
-        while (t < l) {
-          const f = t / l;
-          siepe.push([ax + (bx - ax) * f, az + (bz - az) * f]);
-          t += 0.42;
-        }
-        resto = t - l;
+        if (l > 1e-3) blocchi.push({ x: (ax + bx) / 2, z: (az + bz) / 2, l, ang: -Math.atan2(bz - az, bx - ax) });
       }
     }
-    const mSiepe = new THREE.InstancedMesh(blob, this.mat.siepe, siepe.length);
+    const H = 0.95, W = 0.8;
+    const gB = new THREE.BoxGeometry(1, H, W);
+    gB.translate(0, H / 2, 0);
+    const gG = new THREE.CylinderGeometry(W / 2, W / 2, H, 16);
+    gG.translate(0, H / 2, 0);
+    const mB = new THREE.InstancedMesh(gB, this.mat.siepe, blocchi.length);
+    const mG = new THREE.InstancedMesh(gG, this.mat.siepe, giunti.length);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-    siepe.forEach(([x, z], i) => {
-      const sc = 0.5 + R() * 0.12;
-      e.set(R(), R() * 6, R()); q.setFromEuler(e);
-      m4.compose(new Vector3(x, 0.5, z), q, new Vector3(sc, sc * 1.05, sc));
-      mSiepe.setMatrixAt(i, m4);
-      mSiepe.setColorAt(i, new Color(R() > 0.5 ? "#2f6b2e" : "#376f31"));
+    const verde = new Color("#3e5835");
+    blocchi.forEach((b, i) => {
+      q.setFromEuler(e.set(0, b.ang, 0));
+      m4.compose(new Vector3(b.x, 0, b.z), q, new Vector3(b.l, 1, 1));
+      mB.setMatrixAt(i, m4);
+      mB.setColorAt(i, verde);
     });
-    mSiepe.castShadow = true; mSiepe.receiveShadow = true;
-    s.add(mSiepe);
+    giunti.forEach(([x, z], i) => {
+      m4.compose(new Vector3(x, 0, z), q.identity(), new Vector3(1, 1, 1));
+      mG.setMatrixAt(i, m4);
+      mG.setColorAt(i, verde);
+    });
+    for (const m of [mB, mG]) { m.castShadow = true; m.receiveShadow = true; s.add(m); }
+  }
 
-    /* Chiome e tronchi (anche quelli dei dintorni, aggiunti dopo). */
-    this._blob = blob;
-    this._palme = palme;
+  /** Pino a ombrello: tronco alto e una chioma piatta e larga, fatta di più nuvole. */
+  _pino(x, z, r, R) {
+    const h = 3.0 + r * 1.5;
+    this._tronchi.push({ x, z, h: h + 0.3, r: 0.16 + r * 0.04 });
+    const c = ["#4d5f3b", "#56683f", "#48593a", "#526440"][Math.floor(R() * 4)];
+    this._lobi.push({ x, y: h + r * 0.16, z, sx: r * 1.12, sy: r * 0.4, sz: r * 1.08, c });
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2 + R() * 0.7, d = r * (0.62 + R() * 0.16);
+      this._lobi.push({ x: x + Math.cos(a) * d, y: h + R() * 0.3, z: z + Math.sin(a) * d, sx: r * 0.58, sy: r * 0.3, sz: r * 0.56, c });
+    }
+  }
+
+  /** Cipresso: una fiamma scura, stretta e alta. */
+  _cipresso(x, z, r, R) {
+    this._cipressi.push({ x, z, h: 5.6 + r * 1.6 + R() * 1.3, r: 0.6 + r * 0.16, c: R() > 0.5 ? "#2f402c" : "#354831" });
+  }
+
+  /** Sfera di bosso potata. */
+  _bosso(x, z, r, R) {
+    this._lobi.push({ x, y: r * 0.88, z, sx: r, sy: r * 0.94, sz: r, c: R() > 0.5 ? "#3f5a35" : "#47613b" });
   }
 
   _istanziaAlberi() {
     const s = this.scene;
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     const R = casuale(41);
-    const ch = this._chiome, tr = this._tronchi.filter((t) => t.h > 0);
-    const mCh = new THREE.InstancedMesh(this._blob, this.mat.foglie, ch.length);
-    ch.forEach((c, i) => {
-      e.set(R() * 0.6, R() * 6, R() * 0.6); q.setFromEuler(e);
-      m4.compose(new Vector3(c.x, c.y, c.z), q, new Vector3(c.sx, c.sy, c.sz));
-      mCh.setMatrixAt(i, m4);
-      mCh.setColorAt(i, new Color(c.c));
-    });
-    mCh.castShadow = true; mCh.receiveShadow = true;
-    s.add(mCh);
-    this.occlusori.push(mCh);
 
-    const gTr = new THREE.CylinderGeometry(0.7, 1, 1, 7);
+    const L = this._lobi;
+    const mL = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 22, 14), this.mat.foglie, L.length);
+    L.forEach((c, i) => {
+      q.setFromEuler(e.set(0, R() * 6.28, 0));
+      m4.compose(new Vector3(c.x, c.y, c.z), q, new Vector3(c.sx, c.sy, c.sz));
+      mL.setMatrixAt(i, m4);
+      mL.setColorAt(i, new Color(c.c));
+    });
+    mL.castShadow = true; mL.receiveShadow = true;
+    s.add(mL);
+    this.occlusori.push(mL);
+
+    const C = this._cipressi;
+    const sagoma = [[0, 0], [0.5, 0.02], [0.82, 0.1], [0.97, 0.26], [0.96, 0.46], [0.8, 0.66], [0.55, 0.83], [0.25, 0.95], [0, 1]]
+      .map(([a, b]) => new Vector2(a, b));
+    const mC = new THREE.InstancedMesh(new THREE.LatheGeometry(sagoma, 14), this.mat.foglie, C.length);
+    C.forEach((c, i) => {
+      q.setFromEuler(e.set(0, R() * 6.28, 0));
+      m4.compose(new Vector3(c.x, 0, c.z), q, new Vector3(c.r, c.h, c.r));
+      mC.setMatrixAt(i, m4);
+      mC.setColorAt(i, new Color(c.c));
+    });
+    mC.castShadow = true; mC.receiveShadow = true;
+    s.add(mC);
+    this.occlusori.push(mC);
+
+    const T = this._tronchi;
+    const gTr = new THREE.CylinderGeometry(0.7, 1, 1, 10);
     gTr.translate(0, 0.5, 0);
-    const mTr = new THREE.InstancedMesh(gTr, this.mat.tronco, tr.length);
-    tr.forEach((t, i) => {
+    const mTr = new THREE.InstancedMesh(gTr, this.mat.tronco, T.length);
+    T.forEach((t, i) => {
       m4.compose(new Vector3(t.x, 0, t.z), q.identity(), new Vector3(t.r, t.h, t.r));
       mTr.setMatrixAt(i, m4);
     });
     mTr.castShadow = true;
     s.add(mTr);
 
-    /* Palme: tronco inclinato e un ciuffo di fronde che ondeggia al vento. */
+    /* Palme: tronco snello ad anelli e un ciuffo di fronde che ondeggia al vento. */
     const P = this._palme;
-    const gT = new THREE.CylinderGeometry(0.15, 0.24, 1, 7, 4);
+    const gT = new THREE.CylinderGeometry(0.12, 0.2, 1, 12, 4);
     gT.translate(0, 0.5, 0);
     const mT = new THREE.InstancedMesh(gT, this.mat.palmaTronco, P.length);
     const fronde = this._geometriaFronda();
-    const nF = 9;
+    const nF = 12;
     const mF = new THREE.InstancedMesh(fronde, this.mat.fronda, P.length * nF);
     this._fronde = [];
     P.forEach((p, i) => {
-      e.set(p.ax, 0, p.az); q.setFromEuler(e);
+      q.setFromEuler(e.set(p.ax, 0, p.az));
       m4.compose(new Vector3(p.x, 0, p.z), q, new Vector3(1, p.h, 1));
       mT.setMatrixAt(i, m4);
       const cima = new Vector3(0, p.h, 0).applyQuaternion(q).add(new Vector3(p.x, 0, p.z));
       for (let k = 0; k < nF; k++) {
-        this._fronde.push({ cima, yaw: p.rot + (k / nF) * Math.PI * 2 + R() * 0.3, tilt: 0.25 + R() * 0.35, fase: R() * 6.28, s: 0.85 + R() * 0.3 });
-        mF.setColorAt(i * nF + k, new Color(R() > 0.5 ? "#4d9a3c" : "#3f8a35"));
+        this._fronde.push({ cima, yaw: p.rot + (k / nF) * Math.PI * 2 + R() * 0.25, tilt: 0.2 + R() * 0.4, fase: R() * 6.28, s: 0.8 + R() * 0.3 });
+        mF.setColorAt(i * nF + k, new Color(["#5c7a46", "#4f6c3d", "#66834c"][Math.floor(R() * 3)]));
       }
     });
     mT.castShadow = true;
@@ -864,12 +1014,12 @@ export class ScenaPiscina {
   }
 
   _geometriaFronda() {
-    const seg = 10, L = 2.4;
+    const seg = 12, L = 2.4;
     const pos = [];
     const punto = (t, lato) => {
-      const w = 0.42 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.05)), 0.8);
+      const w = 0.36 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.05)), 0.8);
       const y = -1.0 * t * t + 0.25 * t;
-      return [t * L, y - Math.abs(lato) * w * 0.25, lato * w];
+      return [t * L, y - Math.abs(lato) * w * 0.3, lato * w];
     };
     for (let i = 0; i < seg; i++) {
       const t0 = i / seg, t1 = (i + 1) / seg;
@@ -896,6 +1046,7 @@ export class ScenaPiscina {
     this._mFronde.instanceMatrix.needsUpdate = true;
   }
 
+  /* L'area giochi: pavimento antitrauma color sabbia, giochi in legno naturale. */
   _costruisciGiochi() {
     const s = this.scene;
     const m = new THREE.Mesh(pavimento(shapeDa(GIOCHI), 0.035), this.mat.gomma);
@@ -903,98 +1054,108 @@ export class ScenaPiscina {
     s.add(m);
     this.suolo.push(m);
     const p = new Parti();
-    /* Scivolo con scaletta. */
+    /* Torretta con scivolo e tettuccio in tela. */
     const sx = 20.4, sz = 4.4;
-    p.box(this.mat.giallo, 1.2, 0.1, 1.2, [sx, 1.5, sz]);
-    for (const [dx, dz] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) p.cil(this.mat.azzurro, 0.05, 0.05, 2.6, 8, [sx + dx, 1.3, sz + dz]);
-    p.aggiungi(new THREE.ConeGeometry(1.0, 0.8, 4), this.mat.rosso, [sx, 3.0, sz], [0, Math.PI / 4, 0]);
-    p.box(this.mat.rosso, 0.6, 0.06, 3.0, [sx, 0.8, sz + 2.0], [0.52, 0, 0]);
-    for (let k = 0; k < 5; k++) p.box(this.mat.azzurro, 0.6, 0.05, 0.08, [sx, 0.3 + k * 0.3, sz - 0.85 - k * 0.05]);
-    /* Altalena. */
+    p.box(this.mat.legno, 1.3, 0.1, 1.3, [sx, 1.5, sz]);
+    for (const [dx, dz] of [[-0.58, -0.58], [0.58, -0.58], [-0.58, 0.58], [0.58, 0.58]]) p.box(this.mat.telaio, 0.1, 2.6, 0.1, [sx + dx, 1.3, sz + dz]);
+    p.aggiungi(new THREE.ConeGeometry(1.05, 0.7, 4), this.mat.tela, [sx, 2.95, sz], [0, Math.PI / 4, 0]);
+    p.box(this.mat.accento, 0.6, 0.05, 3.0, [sx, 0.8, sz + 2.0], [0.52, 0, 0]);
+    for (let k = 0; k < 5; k++) p.box(this.mat.telaio, 0.6, 0.05, 0.08, [sx, 0.3 + k * 0.3, sz - 0.85 - k * 0.05]);
+    /* Altalena in legno. */
     const ax = 18.0, az = 8.6;
     for (const dx of [-1.2, 1.2]) {
-      p.cil(this.mat.azzurro, 0.05, 0.05, 2.5, 8, [ax + dx, 1.15, az - 0.5], [0.4, 0, 0]);
-      p.cil(this.mat.azzurro, 0.05, 0.05, 2.5, 8, [ax + dx, 1.15, az + 0.5], [-0.4, 0, 0]);
+      p.cil(this.mat.telaio, 0.06, 0.06, 2.5, 10, [ax + dx, 1.15, az - 0.5], [0.4, 0, 0]);
+      p.cil(this.mat.telaio, 0.06, 0.06, 2.5, 10, [ax + dx, 1.15, az + 0.5], [-0.4, 0, 0]);
     }
-    p.cil(this.mat.azzurro, 0.05, 0.05, 2.6, 8, [ax, 2.3, az], [0, 0, Math.PI / 2]);
+    p.cil(this.mat.telaio, 0.06, 0.06, 2.6, 10, [ax, 2.3, az], [0, 0, Math.PI / 2]);
     for (const dx of [-0.5, 0.5]) {
       p.box(this.mat.metallo, 0.02, 1.7, 0.02, [ax + dx - 0.2, 1.42, az]);
       p.box(this.mat.metallo, 0.02, 1.7, 0.02, [ax + dx + 0.2, 1.42, az]);
-      p.box(this.mat.rosso, 0.5, 0.05, 0.25, [ax + dx, 0.55, az]);
+      p.box(this.mat.accento, 0.5, 0.05, 0.25, [ax + dx, 0.55, az]);
     }
-    /* Molla a forma di dondolo e una piccola sabbiera. */
-    p.cil(this.mat.giallo, 0.35, 0.35, 0.12, 16, [21.6, 0.55, 9.0]);
-    p.cil(this.mat.metallo, 0.08, 0.08, 0.5, 8, [21.6, 0.25, 9.0]);
-    const mg = p.mesh();
-    s.add(mg);
+    /* Un dondolo a molla. */
+    p.cil(this.mat.cuscinoSabbia, 0.35, 0.35, 0.12, 20, [21.6, 0.55, 9.0]);
+    p.cil(this.mat.ottone, 0.08, 0.08, 0.5, 10, [21.6, 0.25, 9.0]);
+    s.add(p.mesh());
   }
 
   _costruisciArredi() {
     const s = this.scene;
     const p = new Parti();
-    /* Tavolini con quattro sedie. */
+    /* Tavolini in travertino con quattro sedie in teak. */
     for (const [x, z] of MAPPA.tavoli) {
-      p.cil(this.mat.telaio, 0.5, 0.5, 0.04, 20, [x, 0.74, z]);
-      p.cil(this.mat.telaio, 0.04, 0.04, 0.72, 6, [x, 0.37, z]);
-      p.cil(this.mat.telaio, 0.25, 0.25, 0.03, 12, [x, 0.02, z]);
+      p.cil(this.mat.bordo, 0.5, 0.5, 0.05, 28, [x, 0.74, z]);
+      p.cil(this.mat.bronzo, 0.04, 0.04, 0.72, 8, [x, 0.37, z]);
+      p.cil(this.mat.bronzo, 0.25, 0.25, 0.03, 18, [x, 0.02, z]);
       for (let k = 0; k < 4; k++) {
         const a = (k / 4) * Math.PI * 2 + 0.4;
         const cx = x + Math.cos(a) * 0.85, cz = z + Math.sin(a) * 0.85;
-        p.box(this.mat.legnoScuro, 0.44, 0.05, 0.44, [cx, 0.46, cz], [0, -a, 0]);
-        p.box(this.mat.legnoScuro, 0.05, 0.45, 0.44, [x + Math.cos(a) * 1.07, 0.7, z + Math.sin(a) * 1.07], [0, -a, 0]);
-        for (const [dx, dz] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) {
+        p.box(this.mat.telaio, 0.46, 0.05, 0.46, [cx, 0.46, cz], [0, -a, 0]);
+        p.box(this.mat.telaio, 0.05, 0.45, 0.46, [x + Math.cos(a) * 1.08, 0.7, z + Math.sin(a) * 1.08], [0, -a, 0]);
+        for (const [dx, dz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) {
           const rx = dx * Math.cos(-a) - dz * Math.sin(-a), rz = dx * Math.sin(-a) + dz * Math.cos(-a);
-          p.box(this.mat.telaio, 0.03, 0.45, 0.03, [cx + rx, 0.22, cz + rz]);
+          p.box(this.mat.telaio, 0.04, 0.45, 0.04, [cx + rx, 0.22, cz + rz]);
         }
       }
       /* Ombrellone chiuso al centro. */
-      p.cil(this.mat.telaio, 0.025, 0.025, 2.4, 6, [x, 1.2, z]);
-      p.aggiungi(new THREE.ConeGeometry(0.16, 1.3, 8), this.mat.tela, [x, 1.9, z], [Math.PI, 0, 0]);
+      p.cil(this.mat.telaio, 0.025, 0.025, 2.4, 8, [x, 1.2, z]);
+      p.aggiungi(new THREE.ConeGeometry(0.16, 1.3, 12), this.mat.tela, [x, 1.9, z], [Math.PI, 0, 0]);
     }
-    /* Vasi tondi con un cespuglio. */
+    /* Grandi vasi in terracotta con un limone. */
     for (const [x, z] of MAPPA.vasi) {
-      p.cil(this.mat.bordo, 0.55, 0.45, 0.6, 18, [x, 0.3, z]);
-      p.sfera(this.mat.siepe, 0.5, [x, 0.75, z], [1, 0.8, 1]);
+      p.cil(this.mat.terracotta, 0.5, 0.38, 0.62, 24, [x, 0.31, z]);
+      p.cil(this.mat.terracotta, 0.55, 0.55, 0.08, 24, [x, 0.6, z]);
+      p.cil(this.mat.tronco, 0.04, 0.05, 0.6, 6, [x, 0.9, z]);
+      p.sfera(this.mat.cespuglio, 0.48, [x, 1.38, z], [1, 0.92, 1]);
+      const R = casuale(Math.round(x * 100 + z * 10));
+      for (let k = 0; k < 7; k++) {
+        const a = R() * 6.28, b = (R() - 0.3) * 1.2;
+        p.sfera(this.mat.limoni, 0.055, [x + Math.cos(a) * Math.cos(b) * 0.46, 1.38 + Math.sin(b) * 0.42, z + Math.sin(a) * Math.cos(b) * 0.46], [1, 1.15, 1]);
+      }
     }
-    /* Docce all'aperto. */
+    /* Docce all'aperto in ottone. */
     for (const [x, z] of MAPPA.docce) {
-      p.cil(this.mat.legno, 0.5, 0.5, 0.06, 18, [x, 0.07, z]);
-      p.cil(this.mat.metallo, 0.04, 0.04, 2.3, 8, [x, 1.15, z]);
-      p.cil(this.mat.metallo, 0.18, 0.12, 0.06, 12, [x + 0.25, 2.25, z]);
-      p.box(this.mat.metallo, 0.3, 0.03, 0.03, [x + 0.12, 2.3, z]);
+      p.cil(this.mat.legno, 0.5, 0.5, 0.06, 24, [x, 0.07, z]);
+      p.cil(this.mat.ottone, 0.04, 0.04, 2.3, 10, [x, 1.15, z]);
+      p.cil(this.mat.ottone, 0.18, 0.12, 0.06, 18, [x + 0.25, 2.25, z]);
+      p.box(this.mat.ottone, 0.3, 0.03, 0.03, [x + 0.12, 2.3, z]);
     }
-    /* Muretto di cinta, aperto all'ingresso. */
+    /* Muretto di cinta intonacato, con la copertina in travertino, aperto all'ingresso. */
     const si = MAPPA.sito, ing = MAPPA.ingresso, h = 0.9, sp = 0.3;
     const muro = (x0, z0, x1, z1) => {
       const l = Math.hypot(x1 - x0, z1 - z0);
       p.box(this.mat.intonaco, l, h, sp, [(x0 + x1) / 2, h / 2, (z0 + z1) / 2], [0, -Math.atan2(z1 - z0, x1 - x0), 0]);
-      p.box(this.mat.bordo, l + 0.1, 0.06, sp + 0.08, [(x0 + x1) / 2, h + 0.03, (z0 + z1) / 2], [0, -Math.atan2(z1 - z0, x1 - x0), 0]);
+      p.box(this.mat.bordo, l + 0.1, 0.07, sp + 0.1, [(x0 + x1) / 2, h + 0.035, (z0 + z1) / 2], [0, -Math.atan2(z1 - z0, x1 - x0), 0]);
     };
     muro(si.x0, si.z0, si.x1, si.z0);
     muro(si.x0, si.z0, si.x0, si.z1);
     muro(si.x1, si.z0, si.x1, si.z1);
     muro(si.x0, si.z1, ing.x0, si.z1);
     muro(ing.x1, si.z1, si.x1, si.z1);
-    for (const x of [ing.x0, ing.x1]) p.box(this.mat.intonaco, 0.6, 2.2, 0.6, [x, 1.1, si.z1]);
-    const m = p.mesh();
-    s.add(m);
+    for (const x of [ing.x0, ing.x1]) {
+      p.box(this.mat.intonaco, 0.6, 2.2, 0.6, [x, 1.1, si.z1]);
+      p.box(this.mat.bordo, 0.72, 0.1, 0.72, [x, 2.25, si.z1]);
+      p.sfera(this.mat.terracotta, 0.2, [x, 2.48, si.z1]);
+    }
+    s.add(p.mesh());
 
-    /* Lampioni (si accendono la sera). */
+    /* Lanterne in bronzo (si accendono la sera). */
     const l = new Parti();
     for (const [x, z] of MAPPA.lampioni) {
-      l.cil(this.mat.scuro, 0.06, 0.08, 3.2, 8, [x, 1.6, z]);
-      l.cil(this.mat.scuro, 0.25, 0.25, 0.06, 12, [x, 3.25, z]);
+      l.cil(this.mat.bronzo, 0.045, 0.07, 2.9, 10, [x, 1.45, z]);
+      l.cil(this.mat.bronzo, 0.12, 0.12, 0.06, 4, [x, 2.92, z], [0, Math.PI / 4, 0]);
+      l.aggiungi(new THREE.ConeGeometry(0.2, 0.16, 4), this.mat.bronzo, [x, 3.38, z], [0, Math.PI / 4, 0]);
     }
     s.add(l.mesh());
     const lp = new Parti();
-    for (const [x, z] of MAPPA.lampioni) lp.sfera(this.mat.lampada, 0.2, [x, 3.05, z], [1, 1.2, 1]);
+    for (const [x, z] of MAPPA.lampioni) lp.box(this.mat.lampada, 0.2, 0.36, 0.2, [x, 3.13, z]);
     s.add(lp.mesh(false));
   }
 
   _costruisciDintorni() {
     const R = casuale(97);
-    const si = MAPPA.sito;
-    /* Un bosco tutto attorno, più rado sul davanti, perché l'orizzonte non sia vuoto. */
+    const si = MAPPA.sito, vx = MAPPA.ingresso.arco.x;
+    /* Tutto attorno pini, cipressi e qualche albero tondo, perché l'orizzonte non sia vuoto. */
     const n = this.mobile ? 90 : 170;
     let k = 0, tentativi = 0;
     while (k < n && tentativi < 4000) {
@@ -1002,50 +1163,67 @@ export class ScenaPiscina {
       const x = (R() - 0.5) * 150, z = (R() - 0.5) * 150;
       const fuori = x < si.x0 - 3 || x > si.x1 + 3 || z < si.z0 - 3 || z > si.z1 + 4;
       if (!fuori) continue;
-      if (z > si.z1 && Math.abs(x) < 14 && z < si.z1 + 14) continue; // il viale d'ingresso
-      const r = 1.6 + R() * 2.2;
-      const ch = this._chiome;
-      const h = r * 1.1 + 1.8;
-      this._tronchi.push({ x, z, h, r: 0.25 });
-      ch.push({ x, y: h, z, sx: r, sy: r * 0.9, sz: r, c: ["#3b7533", "#467f38", "#2f6a2c", "#55903f"][Math.floor(R() * 4)] });
-      if (R() > 0.4) ch.push({ x: x + r * 0.5, y: h - 0.4, z: z - r * 0.3, sx: r * 0.7, sy: r * 0.65, sz: r * 0.7, c: "#3f7a36" });
+      if (z > si.z1 && Math.abs(x) < 14 && z < si.z1 + 14) continue; // davanti all'ingresso
+      if (z > si.z1 && Math.abs(x - vx) < 10) continue; // il viale
+      const scelta = R();
+      if (scelta < 0.45) this._pino(x, z, 2.0 + R() * 1.3, R);
+      else if (scelta < 0.8) this._cipresso(x, z, 0.9 + R() * 0.5, R);
+      else {
+        const r = 1.6 + R() * 1.4, h = r * 1.1 + 1.6;
+        this._tronchi.push({ x, z, h, r: 0.22 });
+        const c = ["#5d6b45", "#66744a", "#58663f"][Math.floor(R() * 3)];
+        this._lobi.push({ x, y: h, z, sx: r, sy: r * 0.82, sz: r, c });
+        this._lobi.push({ x: x + r * 0.45, y: h - 0.3, z: z - r * 0.3, sx: r * 0.68, sy: r * 0.6, sz: r * 0.68, c });
+      }
       k++;
     }
-    this._istanziaAlberi();
-    /* Colline lontane. */
-    const p = new Parti();
-    const mat = new THREE.MeshStandardMaterial({ color: "#7d9f6a", roughness: 1, flatShading: true });
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + R();
-      const d = 260 + R() * 120, r = 70 + R() * 70;
-      p.aggiungi(new THREE.SphereGeometry(1, 16, 8), mat, [Math.cos(a) * d, -r * 0.55, Math.sin(a) * d], [0, 0, 0], [r * 1.6, r * (0.75 + R() * 0.3), r]);
+    /* Il viale d'ingresso fra due file di cipressi. */
+    for (let z = si.z1 + 9; z <= si.z1 + 70; z += 4.2) {
+      for (const x of [vx - 6.2, vx + 6.2]) this._cipressi.push({ x, z, h: 7.4 + R() * 0.8, r: 0.78, c: "#30422d" });
     }
-    const m = p.mesh(false);
-    m.traverse((o) => { if (o.isMesh) o.receiveShadow = false; });
-    this.scene.add(m);
+    this._istanziaAlberi();
+    /* Colline lontane: due quinte piatte, come in un paesaggio dipinto. Il colore segue l'ora (setOra). */
+    this._colline = [];
+    for (const [strato, d0, n, base] of [[0, 230, 11, "#8f9c83"], [1, 300, 9, "#aab2a0"]]) {
+      const mat = new THREE.MeshBasicMaterial({ color: base, fog: false });
+      mat.userData.base = new Color(base);
+      mat.userData.velo = strato ? 0.45 : 0.25;
+      this._colline.push(mat);
+      const p = new Parti();
+      for (let i = 0; i < n; i++) {
+        const a = ((i + strato * 0.5) / n) * Math.PI * 2 + R() * 0.5;
+        const d = d0 + R() * 40, r = 55 + R() * 55;
+        p.aggiungi(new THREE.SphereGeometry(1, 28, 10), mat, [Math.cos(a) * d, -r * 0.32, Math.sin(a) * d], [0, -a, 0], [r * 0.9, r * (0.42 + R() * 0.22), r * 1.9]);
+      }
+      const m = p.mesh(false);
+      m.traverse((o) => { if (o.isMesh) { o.receiveShadow = false; o.renderOrder = -1; } });
+      this.scene.add(m);
+    }
   }
 
   _costruisciSegnaposto() {
+    /* Sopra il posto scelto: una piccola gemma d'ottone che gira piano. */
     const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color: COLORI_STATO.selezionato, emissive: "#a8720a", emissiveIntensity: 0.35, roughness: 0.35 });
-    const testa = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 16), mat);
-    testa.position.y = 0.62;
-    const punta = new THREE.Mesh(new THREE.ConeGeometry(0.29, 0.66, 24), mat);
-    punta.rotation.x = Math.PI;
-    punta.position.y = 0.26;
-    g.add(testa, punta);
+    const mat = new THREE.MeshStandardMaterial({ color: "#d0a95c", metalness: 0.9, roughness: 0.25, emissive: "#5a3d10", emissiveIntensity: 0.35, flatShading: true });
+    const giu = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.56, 6), mat);
+    giu.rotation.x = Math.PI;
+    giu.position.y = 0.28;
+    const su = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.26, 6), mat);
+    su.position.y = 0.69;
+    g.add(giu, su);
     g.visible = false;
     this.segnaposto = g;
     this.scene.add(g);
 
     /* L'anello di rotazione dell'editor, con la maniglia. */
+    const colore = "#e0b85a";
     const anello = new THREE.Group();
-    const mr = new THREE.MeshBasicMaterial({ color: "#3fa9f5", transparent: true, opacity: 0.85, depthWrite: false });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.06, 64), mr);
+    const mr = new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: 0.9, depthWrite: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.05, 96), mr);
     ring.rotation.x = -Math.PI / 2;
-    const maniglia = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), new THREE.MeshBasicMaterial({ color: "#3fa9f5" }));
+    const maniglia = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 14), new THREE.MeshBasicMaterial({ color: colore }));
     maniglia.position.set(0, 0.25, 1);
-    const freccia = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 12), new THREE.MeshBasicMaterial({ color: "#3fa9f5" }));
+    const freccia = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 16), new THREE.MeshBasicMaterial({ color: colore }));
     freccia.rotation.x = Math.PI / 2;
     freccia.position.set(0, 0.12, 0.55);
     anello.add(ring, maniglia, freccia);
@@ -1056,31 +1234,31 @@ export class ScenaPiscina {
 
   /* ========================================================== Modelli posti */
 
-  /** Aggiunge un lettino in (x, z), con la testa verso -z. */
+  /** Aggiunge un lettino in teak in (x, z), con la testa verso -z. */
   _lettino(p, x, z, matCuscino, asciugamano) {
     const L = 1.95;
-    for (const dx of [-0.31, 0.31]) p.box(this.mat.telaio, 0.04, 0.05, L, [x + dx, 0.29, z]);
+    for (const dx of [-0.31, 0.31]) p.box(this.mat.telaio, 0.05, 0.07, L, [x + dx, 0.28, z]);
     for (const dz of [-0.9, 0.9]) {
-      p.box(this.mat.telaio, 0.66, 0.035, 0.04, [x, 0.29, z + dz]);
-      for (const dx of [-0.31, 0.31]) p.box(this.mat.telaio, 0.04, 0.28, 0.04, [x + dx, 0.14, z + dz]);
+      p.box(this.mat.telaio, 0.66, 0.04, 0.05, [x, 0.29, z + dz]);
+      for (const dx of [-0.31, 0.31]) p.box(this.mat.telaio, 0.05, 0.28, 0.05, [x + dx, 0.14, z + dz]);
     }
-    p.box(matCuscino, 0.62, 0.07, 1.22, [x, 0.35, z + 0.36]);
+    p.box(matCuscino, 0.62, 0.08, 1.22, [x, 0.36, z + 0.36]);
     const a = 0.62, lb = 0.72;
     const yb = 0.35 + Math.sin(a) * lb / 2, zb = z - 0.25 - Math.cos(a) * lb / 2;
-    p.box(matCuscino, 0.62, 0.07, lb, [x, yb, zb], [-a, 0, 0]);
+    p.box(matCuscino, 0.62, 0.08, lb, [x, yb, zb], [-a, 0, 0]);
     p.box(this.mat.telaio, 0.6, 0.03, lb, [x, yb - 0.05, zb + 0.02], [-a, 0, 0]);
     p.box(matCuscino, 0.46, 0.08, 0.2, [x, yb + Math.sin(a) * 0.3 + 0.04, zb - Math.cos(a) * 0.3 + 0.02], [-a, 0, 0]);
     if (asciugamano) {
-      asciugamano.box(this.mat.asciugamano, 0.5, 0.012, 1.0, [x, 0.39, z + 0.42]);
-      asciugamano.box(this.mat.asciugamano, 0.5, 0.012, 0.5, [x, yb + 0.04, zb + 0.05], [-a, 0, 0]);
-      asciugamano.box(this.mat.cuscinoBlu, 0.3, 0.22, 0.18, [x + 0.12, 0.5, z + 0.85]);
+      asciugamano.box(this.mat.asciugamano, 0.5, 0.012, 1.0, [x, 0.405, z + 0.42]);
+      asciugamano.box(this.mat.asciugamano, 0.5, 0.012, 0.5, [x, yb + 0.045, zb + 0.05], [-a, 0, 0]);
+      asciugamano.cil(this.mat.accento, 0.07, 0.07, 0.42, 14, [x, 0.48, z + 0.86], [0, 0, Math.PI / 2]);
     }
   }
 
   _tavolino(p, x, z) {
-    p.cil(this.mat.telaio, 0.22, 0.22, 0.03, 16, [x, 0.48, z]);
-    p.cil(this.mat.telaio, 0.03, 0.03, 0.46, 6, [x, 0.24, z]);
-    p.cil(this.mat.telaio, 0.16, 0.16, 0.02, 12, [x, 0.01, z]);
+    p.cil(this.mat.telaio, 0.22, 0.22, 0.03, 24, [x, 0.48, z]);
+    p.cil(this.mat.telaio, 0.03, 0.03, 0.46, 8, [x, 0.24, z]);
+    p.cil(this.mat.telaio, 0.16, 0.16, 0.02, 18, [x, 0.01, z]);
   }
 
   /** Le geometrie di ogni tipo di posto, costruite una volta e condivise. */
@@ -1094,34 +1272,36 @@ export class ScenaPiscina {
       this._lettino(p, 0.47, 0.2, this.mat.cuscino, a);
       const ox = 0, oz = -0.95;
       this._tavolino(p, ox, oz);
-      p.cil(this.mat.telaio, 0.028, 0.028, 2.4, 8, [ox, 1.2, oz]);
-      p.cil(this.mat.telaio, 0.2, 0.22, 0.08, 16, [ox, 0.04, oz]);
-      const gt = new THREE.ConeGeometry(1.4, 0.46, 12, 1, true);
-      gt.translate(0, 0, 0);
-      tela = { geo: gt, pos: [ox, 2.42, oz] };
-      p.sfera(this.mat.telaio, 0.06, [ox, 2.68, oz]);
+      p.cil(this.mat.telaio, 0.03, 0.03, 2.7, 10, [ox, 1.35, oz]);
+      p.cil(this.mat.bronzo, 0.2, 0.23, 0.08, 24, [ox, 0.04, oz]);
+      p.sfera(this.mat.ottone, 0.055, [ox, 2.75, oz]);
+      /* La tela: una cupola bassa che finisce in una balza (i punti vanno dal centro alla balza). */
+      const sagoma = [[0.001, 0.46], [0.3, 0.43], [0.62, 0.35], [0.95, 0.23], [1.25, 0.09], [1.42, 0], [1.43, -0.17]]
+        .map(([x, y]) => new Vector2(x, y));
+      tela = { geo: new THREE.LatheGeometry(sagoma, 24), pos: [ox, 2.25, oz] };
     } else if (tipo === "lettino") {
-      this._lettino(p, 0, 0.1, this.mat.cuscinoBlu, a);
+      this._lettino(p, 0, 0.1, this.mat.cuscinoVerde, a);
       this._tavolino(p, 0.62, -0.55);
     } else if (tipo === "daybed") {
       p.box(this.mat.legno, 2.1, 0.3, 2.1, [0, 0.15, 0]);
       p.box(this.mat.cuscino, 1.94, 0.18, 1.94, [0, 0.39, 0]);
       for (const dx of [-0.6, 0, 0.6]) p.box(this.mat.cuscinoSabbia, 0.56, 0.42, 0.18, [dx, 0.66, -0.82], [-0.2, 0, 0]);
-      for (const dx of [-0.45, 0.45]) p.box(this.mat.cuscinoBlu, 0.34, 0.3, 0.12, [dx, 0.62, -0.62], [-0.3, 0, 0]);
-      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) p.box(this.mat.legnoScuro, 0.08, 2.35, 0.08, [dx, 1.17, dz]);
-      for (const dz of [-1, 1]) p.box(this.mat.legnoScuro, 2.08, 0.08, 0.08, [0, 2.32, dz]);
-      for (const dx of [-1, 1]) p.box(this.mat.legnoScuro, 0.08, 0.08, 2.08, [dx, 2.32, 0]);
+      for (const dx of [-0.45, 0.45]) p.box(this.mat.accento, 0.34, 0.3, 0.12, [dx, 0.62, -0.62], [-0.3, 0, 0]);
+      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) p.box(this.mat.telaio, 0.08, 2.35, 0.08, [dx, 1.17, dz]);
+      for (const dz of [-1, 1]) p.box(this.mat.telaio, 2.08, 0.08, 0.08, [0, 2.32, dz]);
+      for (const dx of [-1, 1]) p.box(this.mat.telaio, 0.08, 0.08, 2.08, [dx, 2.32, 0]);
       p.box(this.mat.tela, 2.16, 0.04, 2.16, [0, 2.38, 0]);
       p.box(this.mat.tenda, 2.0, 2.0, 0.02, [0, 1.3, -1.02]);
       for (const dx of [-1.02, 1.02]) {
         p.box(this.mat.tenda, 0.02, 2.0, 0.9, [dx, 1.3, -0.5]);
-        p.cil(this.mat.tenda, 0.11, 0.08, 2.0, 8, [dx, 1.3, 0.92]);
+        p.cil(this.mat.tenda, 0.11, 0.08, 2.0, 12, [dx, 1.3, 0.92]);
       }
       occ = ["tetto"];
     } else if (tipo === "gazebo") {
       p.box(this.mat.legno, 3.3, 0.12, 3.3, [0, 0.06, 0]);
-      for (const [dx, dz] of [[-1.55, -1.55], [1.55, -1.55], [-1.55, 1.55], [1.55, 1.55]]) p.cil(this.mat.legnoScuro, 0.07, 0.07, 2.6, 8, [dx, 1.4, dz]);
+      for (const [dx, dz] of [[-1.55, -1.55], [1.55, -1.55], [-1.55, 1.55], [1.55, 1.55]]) p.box(this.mat.telaio, 0.12, 2.6, 0.12, [dx, 1.4, dz]);
       p.aggiungi(new THREE.ConeGeometry(2.45, 1.05, 4, 1), this.mat.tela, [0, 3.22, 0], [0, Math.PI / 4, 0]);
+      p.sfera(this.mat.ottone, 0.08, [0, 3.78, 0]);
       p.box(this.mat.tela, 3.4, 0.25, 0.04, [0, 2.6, 1.66]);
       p.box(this.mat.tela, 3.4, 0.25, 0.04, [0, 2.6, -1.66]);
       p.box(this.mat.tela, 0.04, 0.25, 3.4, [1.66, 2.6, 0]);
@@ -1129,16 +1309,16 @@ export class ScenaPiscina {
       p.box(this.mat.tenda, 3.1, 2.4, 0.02, [0, 1.35, -1.6]);
       for (const dx of [-1.62, 1.62]) {
         p.box(this.mat.tenda, 0.02, 2.4, 1.3, [dx, 1.35, -0.9]);
-        p.cil(this.mat.tenda, 0.14, 0.1, 2.3, 8, [dx, 1.3, 1.5]);
+        p.cil(this.mat.tenda, 0.14, 0.1, 2.3, 12, [dx, 1.3, 1.5]);
       }
-      /* Divano, tavolino e due pouf. */
-      p.box(this.mat.legnoScuro, 2.6, 0.32, 0.85, [0, 0.28, -1.05]);
+      /* Divano in teak, tavolino in travertino e due pouf. */
+      p.box(this.mat.telaio, 2.6, 0.32, 0.85, [0, 0.28, -1.05]);
       p.box(this.mat.cuscino, 2.5, 0.16, 0.78, [0, 0.52, -1.02]);
       p.box(this.mat.cuscinoSabbia, 2.5, 0.5, 0.18, [0, 0.78, -1.38], [-0.15, 0, 0]);
-      for (const dx of [-0.8, 0, 0.8]) p.box(this.mat.cuscinoBlu, 0.4, 0.32, 0.12, [dx, 0.78, -1.2], [-0.25, 0, 0]);
-      p.cil(this.mat.legno, 0.45, 0.45, 0.05, 20, [0, 0.45, 0.05]);
-      p.cil(this.mat.legnoScuro, 0.06, 0.06, 0.4, 6, [0, 0.25, 0.05]);
-      for (const dx of [-0.85, 0.85]) p.cil(this.mat.cuscinoSabbia, 0.28, 0.28, 0.42, 16, [dx, 0.33, 0.75]);
+      for (const dx of [-0.8, 0, 0.8]) p.box(this.mat.cuscinoVerde, 0.4, 0.32, 0.12, [dx, 0.78, -1.2], [-0.25, 0, 0]);
+      p.cil(this.mat.bordo, 0.45, 0.45, 0.05, 28, [0, 0.45, 0.05]);
+      p.cil(this.mat.bronzo, 0.06, 0.06, 0.4, 8, [0, 0.25, 0.05]);
+      for (const dx of [-0.85, 0.85]) p.cil(this.mat.cuscinoSabbia, 0.28, 0.28, 0.42, 22, [dx, 0.33, 0.75]);
       occ = ["tetto"];
     }
     const out = { parti: p.geometrie(), asciugamani: a.perMateriale.size ? a.geometrie() : null, tela, occ };
@@ -1178,12 +1358,19 @@ export class ScenaPiscina {
       occlusori.push(tela);
     }
     const r = TIPI[tipo].raggio;
+    const ombra = new THREE.Mesh(new THREE.CircleGeometry(r * 1.05, 40), new THREE.MeshBasicMaterial({
+      map: this.tex.ombra, transparent: true, depthWrite: false, color: "#000000", toneMapped: false,
+    }));
+    ombra.rotation.x = -Math.PI / 2;
+    ombra.position.y = 0.055;
+    ombra.renderOrder = 2;
+    gruppo.add(ombra);
     const alone = new THREE.Mesh(new THREE.CircleGeometry(r * 1.22, 48), new THREE.MeshBasicMaterial({
       map: this.tex.alone, transparent: true, depthWrite: false, color: COLORI_STATO.libero, toneMapped: false,
     }));
     alone.rotation.x = -Math.PI / 2;
     alone.position.y = 0.07;
-    alone.renderOrder = 2;
+    alone.renderOrder = 3;
     gruppo.add(alone);
     const hit = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 2.8, 12), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.y = 1.4;
@@ -1201,7 +1388,7 @@ export class ScenaPiscina {
     this.livello.appendChild(pin);
 
     this.scene.add(gruppo);
-    const posto = { id: dati.id, dati, tipo, gruppo, tela, asciugamani, alone, hit, pin, occlusori, fase: Math.random() * 6.28, stato: "libero" };
+    const posto = { id: dati.id, dati, tipo, gruppo, tela, asciugamani, alone, ombra, hit, pin, occlusori, fase: Math.random() * 6.28, stato: "libero" };
     this._posiziona(posto);
     return posto;
   }
@@ -1220,6 +1407,8 @@ export class ScenaPiscina {
     this.scene.remove(posto.gruppo);
     posto.alone.geometry.dispose();
     posto.alone.material.dispose();
+    posto.ombra.geometry.dispose();
+    posto.ombra.material.dispose();
     posto.hit.geometry.dispose();
     posto.pin.remove();
   }
@@ -1406,29 +1595,33 @@ export class ScenaPiscina {
     const tramonto = 1 - smooth(4, 26, alt);
     const notte = 1 - smooth(-8, 2, alt);
     this.uCielo.uSole.value.set(d.x, d.y, d.z).normalize();
-    const cieloGiorno = new Color("#3f93dd"), cieloTram = new Color("#5b78b8"), cieloNotte = new Color("#0a1430");
-    const orizGiorno = new Color("#d3ecf7"), orizTram = new Color("#f6c08a"), orizNotte = new Color("#1b2a4d");
+    const cieloGiorno = new Color("#86aecb"), cieloTram = new Color("#8a8fb4"), cieloNotte = new Color("#0b1328");
+    const orizGiorno = new Color("#efe5d3"), orizTram = new Color("#f3c79c"), orizNotte = new Color("#1c2740");
     const cielo = cieloGiorno.clone().lerp(cieloTram, tramonto * 0.8).lerp(cieloNotte, notte);
     const oriz = orizGiorno.clone().lerp(orizTram, tramonto * 0.85 * (1 - notte * 0.5)).lerp(orizNotte, notte);
     this.uCielo.uCielo.value.copy(cielo);
     this.uCielo.uOrizzonte.value.copy(oriz);
     this.uCielo.uNotte.value = notte;
-    this.uCielo.uColSole.value.set("#fff3dc").lerp(new Color("#ff9a4d"), tramonto * 0.9);
+    this.uCielo.uColSole.value.set("#fff0d8").lerp(new Color("#ffa86a"), tramonto * 0.9);
     this.scene.fog.color.copy(oriz);
+    for (const m of this._colline || []) {
+      m.color.copy(m.userData.base).lerp(oriz, m.userData.velo + tramonto * 0.3).multiplyScalar(0.3 + 0.7 * giorno);
+    }
 
     const luna = notte > 0.5;
     const dirLuce = luna ? new Vector3(-0.4, 0.8, 0.3).normalize() : new Vector3(d.x, Math.max(0.03, d.y), d.z).normalize();
     this.sole.position.copy(dirLuce.multiplyScalar(90));
     this.sole.target.position.set(0, 0, 0);
-    this.sole.intensity = luna ? 0.35 : 3.1 * giorno;
+    this.sole.intensity = luna ? 0.3 : 2.9 * giorno;
     this.sole.color.copy(luna ? new Color("#9fb6ff") : this.uCielo.uColSole.value);
-    this.emisfero.intensity = 0.25 + 0.75 * giorno + 0.1 * notte;
-    this.emisfero.color.set("#cfe8ff").lerp(new Color("#ffd2a6"), tramonto * 0.5).lerp(new Color("#3a4f8a"), notte);
-    this.emisfero.groundColor.set("#6f8f4f").lerp(new Color("#1a2430"), notte);
+    this.emisfero.intensity = 0.15 + 0.35 * giorno + 0.15 * notte;
+    this.emisfero.color.set("#e4ecef").lerp(new Color("#ffd8b0"), tramonto * 0.5).lerp(new Color("#3a4f8a"), notte);
+    this.emisfero.groundColor.set("#8b8a69").lerp(new Color("#1a2430"), notte);
+    this.scene.environmentIntensity = 0.1 + 0.55 * giorno;
     this.uAcqua.uLuce.value = 0.25 + 0.75 * giorno;
     this.uAcqua.uNotte.value = notte;
     this.mat.lampada.emissiveIntensity = notte * 3 + tramonto * 0.4;
-    this.renderer.toneMappingExposure = 1.05 + notte * 0.15;
+    this.renderer.toneMappingExposure = 1 + notte * 0.15;
   }
 
   /** Sole o ombra (di alberi, edifici e altri ombrelloni) su un posto, ora per ora. */
@@ -1505,7 +1698,7 @@ export class ScenaPiscina {
     this.annullaInserimento();
     const mod = this._modello(tipo);
     const g = new THREE.Group();
-    const mat = new THREE.MeshBasicMaterial({ color: "#3fa9f5", transparent: true, opacity: 0.45, depthWrite: false });
+    const mat = new THREE.MeshBasicMaterial({ color: "#e0b85a", transparent: true, opacity: 0.5, depthWrite: false });
     for (const geo of mod.parti.values()) g.add(new THREE.Mesh(geo, mat));
     if (mod.tela) { const t = new THREE.Mesh(mod.tela.geo, mat); t.position.set(...mod.tela.pos); g.add(t); }
     g.visible = false;
@@ -1714,7 +1907,7 @@ export class ScenaPiscina {
     const dx = -0.4 - x, dz = 0.6 - z;
     f.rotation.y = Math.atan2(dx, dz);
     const ok = problemiPosto({ id: "_nuovo", tipo: this.inserimento.tipo, x, z }, this.layout).length === 0;
-    this.inserimento.mat.color.set(ok ? "#3fa9f5" : "#ff3b30");
+    this.inserimento.mat.color.set(ok ? "#e0b85a" : "#ff3b30");
   }
 
   _appoggiaFantasma() {
@@ -1833,6 +2026,7 @@ export class ScenaPiscina {
     this._ro.disconnect();
     if (this._io) this._io.disconnect();
     this.controls.dispose();
+    if (this._rtAmbiente) this._rtAmbiente.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.livello.remove();

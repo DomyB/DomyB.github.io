@@ -912,15 +912,21 @@ function disegnaMinimappa() {
     b.scale(dpr, dpr);
     const poli = (pts, col) => { b.beginPath(); pts.forEach(([x, z], i) => (i ? b.lineTo(X(x), Z(z)) : b.moveTo(X(x), Z(z)))); b.closePath(); b.fillStyle = col; b.fill(); };
     const rett = (r, col) => { b.fillStyle = col; b.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s); };
-    b.fillStyle = "#86b862"; b.beginPath(); b.roundRect(X(si.x0), Z(si.z0), (si.x1 - si.x0) * s, (si.z1 - si.z0) * s, 6); b.fill();
-    poli(C.SOLARIUM, "#e8e0d0");
-    poli(C.GIOCHI, "#e48a63");
-    rett(C.MAPPA.ingresso, "#c08a5a");
-    rett(C.MAPPA.pedana, "#b07a4a");
-    rett(C.MAPPA.bar, "#d9d3c7");
-    rett(C.MAPPA.bagni, "#c9c2b5");
-    poli(C.VASCA, "#3fb8d0");
-    b.fillStyle = "#10303a"; b.font = "700 8px system-ui"; b.textAlign = "center";
+    /* Una pianta stampata: carta, prato salvia, travertino, acqua color vetro di mare. */
+    b.fillStyle = "#f3eee4"; b.fillRect(0, 0, W, H);
+    b.fillStyle = "#b9c3a2"; b.fillRect(X(si.x0), Z(si.z0), (si.x1 - si.x0) * s, (si.z1 - si.z0) * s);
+    b.strokeStyle = "rgba(26,24,21,0.35)"; b.lineWidth = 0.75;
+    b.strokeRect(X(si.x0) + 0.5, Z(si.z0) + 0.5, (si.x1 - si.x0) * s - 1, (si.z1 - si.z0) * s - 1);
+    poli(C.SOLARIUM, "#ece4d4");
+    poli(C.GIOCHI, "#ddd0b6");
+    rett(C.MAPPA.ingresso, "#a98563");
+    rett(C.MAPPA.pedana, "#9b7656");
+    rett(C.MAPPA.bar, "#c48f73");
+    rett(C.MAPPA.bagni, "#c48f73");
+    poli(C.VASCA, "#7db5b1");
+    b.strokeStyle = "rgba(255,255,255,0.7)"; b.lineWidth = 1; b.stroke();
+    b.fillStyle = "#1a1815"; b.font = "600 7px 'Hanken Grotesk', system-ui"; b.textAlign = "center";
+    if ("letterSpacing" in b) b.letterSpacing = "1.5px";
     b.fillText("BAR", X(9.9), Z(-13.2));
     b.fillText("N ↑", W - 14, 14);
   }
@@ -928,14 +934,17 @@ function disegnaMinimappa() {
   g.clearRect(0, 0, cv.width, cv.height);
   g.drawImage(sfondoMini, 0, 0);
   g.scale(dpr, dpr);
-  const colori = { libero: "#3fae74", parziale: "#e0a53b", occupato: "#c43c4a", filtrato: "#b3aa9c" };
+  const colori = { libero: "#3f8f5f", parziale: "#c08a2b", occupato: "#a8323e", filtrato: "#b3aa9c" };
   const stati = statiScena();
   for (const p of attivi()) {
+    const sel = p.id === stato.selezionato;
     g.beginPath();
-    g.arc(X(p.x), Z(p.z), Math.max(2.2, C.TIPI[p.tipo].raggio * s * 0.55), 0, Math.PI * 2);
-    g.fillStyle = p.id === stato.selezionato ? "#ffc83d" : colori[stati[p.id]] || colori.libero;
+    g.arc(X(p.x), Z(p.z), Math.max(2, C.TIPI[p.tipo].raggio * s * 0.5) + (sel ? 1 : 0), 0, Math.PI * 2);
+    g.fillStyle = sel ? "#d9b25e" : colori[stati[p.id]] || colori.libero;
     g.fill();
-    if (p.id === stato.selezionato) { g.lineWidth = 2; g.strokeStyle = "#10303a"; g.stroke(); }
+    g.lineWidth = sel ? 1.6 : 0.8;
+    g.strokeStyle = sel ? "#1a1815" : "rgba(248,244,237,0.9)";
+    g.stroke();
   }
   const cam = stato.scena.statoCamera();
   if (cam.pov) {
@@ -948,11 +957,11 @@ function disegnaMinimappa() {
     g.arc(x, z, r, a0 - half, a0 + half);
     g.closePath();
     const gr = g.createRadialGradient(x, z, 2, x, z, r);
-    gr.addColorStop(0, "rgba(255,200,61,0.75)");
-    gr.addColorStop(1, "rgba(255,200,61,0)");
+    gr.addColorStop(0, "rgba(201,160,80,0.7)");
+    gr.addColorStop(1, "rgba(201,160,80,0)");
     g.fillStyle = gr;
     g.fill();
-    g.beginPath(); g.arc(x, z, 3.5, 0, Math.PI * 2); g.fillStyle = "#10303a"; g.fill();
+    g.beginPath(); g.arc(x, z, 3.5, 0, Math.PI * 2); g.fillStyle = "#1a1815"; g.fill();
   }
   stato.mini = { X, Z, s, ox, oz };
 }
