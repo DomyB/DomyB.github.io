@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { logout } from "@/actions/auth";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { StaffNav } from "@/components/staff-nav";
+import { StaffNav, type StaffNavItem } from "@/components/staff-nav";
 import { db } from "@/db";
 import { tickets } from "@/db/schema";
 import { requireStaff } from "@/lib/auth";
@@ -27,7 +27,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     .from(tickets)
     .where(and(eq(tickets.status, "open"), inArray(tickets.department, visibleDepartments(role)), full ? undefined : eq(tickets.kind, "service")));
 
-  const items = [
+  const items = ([
     can(role, "dashboard") && { href: "/staff", label: t.nav.today },
     can(role, "reservations") && { href: "/staff/reservations", label: t.nav.reservations },
     can(role, "tickets") && { href: "/staff/requests", label: full ? t.nav.requestsAndComplaints : t.nav.requests, count: open },
@@ -36,7 +36,9 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     can(role, "team") && { href: "/staff/team", label: t.nav.team },
     can(role, "settings") && { href: "/staff/settings", label: t.nav.settings },
     can(role, "audit") && { href: "/staff/activity", label: t.nav.activity },
-  ].filter((i): i is { href: string; label: string; count?: number } => Boolean(i));
+    // The pool has its own back office (bookings of the sunbeds, bar orders, layout), served from public/piscina.
+    full && { href: "/piscina/admin", label: t.nav.pool, external: true },
+  ] as (StaffNavItem | false)[]).filter((i): i is StaffNavItem => Boolean(i));
 
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-travertine text-[0.9375rem] lg:flex-row">

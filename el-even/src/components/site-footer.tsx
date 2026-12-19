@@ -59,6 +59,12 @@ export async function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                {/* Plain HTML served from public/piscina, not a route of this app. */}
+                <a href="/piscina" className="hover:underline">
+                  {nav.pool}
+                </a>
+              </li>
             </ul>
           </nav>
           <nav aria-label={t.guestNav}>

@@ -6,6 +6,7 @@ export const client: ClientMessages = {
     rooms: "Stanze",
     location: "Dove siamo",
     contact: "Contatti",
+    pool: "Piscina",
     myStay: "Il mio soggiorno",
     book: "Prenota",
     bookStay: "Prenota un soggiorno",

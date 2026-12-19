@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "npm run piscina && next dev",
+    "build": "npm run piscina && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -16,7 +16,8 @@
     "setup": "npm run db:migrate && npm run db:seed",
     "test:e2e": "bash e2e/run.sh",
     "db:reset": "tsx --env-file-if-exists=.env.local src/db/reset.ts",
-    "vercel-build": "npm run db:migrate && npm run db:seed && next build"
+    "vercel-build": "npm run piscina && npm run db:migrate && npm run db:seed && next build",
+    "piscina": "node scripts/copy-piscina.mjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

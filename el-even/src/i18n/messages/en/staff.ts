@@ -20,6 +20,7 @@ export const staff = {
       team: "Team",
       settings: "Settings",
       activity: "Activity log",
+      pool: "Pool & bar",
     },
   },
   dashboard: {

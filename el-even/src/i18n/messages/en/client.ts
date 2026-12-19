@@ -8,6 +8,7 @@ export const client = {
     rooms: "Rooms",
     location: "Location",
     contact: "Contact",
+    pool: "Pool",
     myStay: "My stay",
     book: "Book",
     bookStay: "Book a stay",

@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
       { source: "/apartments/:slug", destination: "/rooms", permanent: true },
     ];
   },
+  async rewrites() {
+    // The pool site is plain HTML copied into public/piscina (scripts/copy-piscina.mjs).
+    // Next.js serves public files by their exact name, so the two pages are mapped here.
+    return [
+      { source: "/piscina", destination: "/piscina/index.html" },
+      { source: "/piscina/admin", destination: "/piscina/admin/index.html" },
+    ];
+  },
   async headers() {
     return [
       {

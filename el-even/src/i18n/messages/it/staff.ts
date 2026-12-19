@@ -18,6 +18,7 @@ export const staff: StaffMessages = {
       team: "Team",
       settings: "Impostazioni",
       activity: "Registro attività",
+      pool: "Piscina e bar",
     },
   },
   dashboard: {

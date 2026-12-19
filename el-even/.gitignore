@@ -43,3 +43,6 @@ next-env.d.ts
 # local database
 /data/
 !.env.example
+
+# the pool site, copied from ../piscina by scripts/copy-piscina.mjs
+/public/piscina/

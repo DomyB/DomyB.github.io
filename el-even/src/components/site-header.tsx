@@ -7,6 +7,9 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { LanguageSwitcher } from "./language-switcher";
 
+/** The pool site is plain HTML served from public/piscina, not a route of this app: it is reached with an ordinary link. */
+const POOL = "/piscina";
+
 /** Pages that open on a full-bleed photograph: the header sits over it, in white, until the page is scrolled. */
 const opensOnPhoto = (pathname: string) => pathname === "/" || pathname === "/about" || /^\/rooms\/[^/]+$/.test(pathname);
 
@@ -16,6 +19,7 @@ export function SiteHeader() {
   const NAV = [
     { href: "/about", label: t.nav.house },
     { href: "/rooms", label: t.nav.rooms },
+    { href: POOL, label: t.nav.pool },
     { href: "/location", label: t.nav.location },
     { href: "/contact", label: t.nav.contact },
   ];
@@ -62,16 +66,19 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label={t.nav.main} className="hidden items-center gap-9 lg:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-              className="eyebrow relative py-1 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) => {
+            const className =
+              "eyebrow relative py-1 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100";
+            return item.href === POOL ? (
+              <a key={item.href} href={item.href} className={className}>
+                {item.label}
+              </a>
+            ) : (
+              <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? "page" : undefined} className={className}>
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-3 sm:gap-5">
@@ -101,12 +108,24 @@ export function SiteHeader() {
             </button>
           </div>
           <nav aria-label={t.nav.mobile} className="mt-12 flex flex-col">
-            {[...NAV, { href: "/account", label: t.nav.myStay }].map((item, i) => (
-              <Link key={item.href} href={item.href} className="flex items-baseline gap-4 border-b border-white/15 py-4" onClick={() => menu.current?.close()}>
-                <span className="numeral w-6 text-white/50">{["I", "II", "III", "IV", "V"][i]}</span>
-                <span className="display text-4xl">{item.label}</span>
-              </Link>
-            ))}
+            {[...NAV, { href: "/account", label: t.nav.myStay }].map((item, i) => {
+              const inner = (
+                <>
+                  <span className="numeral w-6 text-white/50">{["I", "II", "III", "IV", "V", "VI"][i]}</span>
+                  <span className="display text-4xl">{item.label}</span>
+                </>
+              );
+              const className = "flex items-baseline gap-4 border-b border-white/15 py-4";
+              return item.href === POOL ? (
+                <a key={item.href} href={item.href} className={className}>
+                  {inner}
+                </a>
+              ) : (
+                <Link key={item.href} href={item.href} className={className} onClick={() => menu.current?.close()}>
+                  {inner}
+                </Link>
+              );
+            })}
           </nav>
           <LanguageSwitcher variant="inline" className="mt-auto pt-8" />
           <Link href="/book" className="btn btn-ivory mt-6 w-full" onClick={() => menu.current?.close()}>
