@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797532411679,
+      "tag": "0000_amusing_tarantula",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797533452678,
+      "tag": "0001_polite_celestials",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797536129223,
+      "tag": "0002_rooms_in_one_house",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797538368877,
+      "tag": "0003_guest_language_and_arrival",
+      "breakpoints": true
+    }
+  ]
+}

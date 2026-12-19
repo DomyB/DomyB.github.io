@@ -6,5 +6,6 @@ User-agent: *
 Allow: /
 Disallow: /studio/
 Disallow: /hotel/admin/
+Disallow: /piscina/admin/
 
 Sitemap: {{ '/sitemap.xml' | absolute_url }}

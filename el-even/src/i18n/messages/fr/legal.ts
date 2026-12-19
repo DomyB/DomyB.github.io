@@ -1,0 +1,93 @@
+import type { LegalMessages } from "../en/legal";
+
+export const legal: LegalMessages = {
+  contact: {
+    metaTitle: "Contact",
+    metaDescription: "Une question, une réservation, une demande particulière pour votre séjour à Rome ? Écrivez directement à l’équipe d’El-Even.",
+    eyebrow: "Contact",
+    title: "Écrivez-nous",
+    intro: "L’hospitalité, pour nous, se vit de personne à personne. Pour toute question, réservation ou demande particulière concernant votre séjour à Rome, écrivez-nous directement.",
+    directly: "En direct",
+    company: "Société",
+    registeredOffice: "Siège social",
+    alreadyBooked: "Vous avez déjà réservé ?",
+    alreadyBookedBody: "Connectez-vous à <a>votre séjour</a> pour écrire à l’équipe au sujet de votre réservation.",
+    write: "Écrire à l’équipe",
+    form: {
+      name: "Nom",
+      email: "E-mail",
+      subject: "Objet",
+      message: "Message",
+      website: "Site web",
+      consent: "Votre nom et votre adresse e-mail ne servent qu’à vous répondre. Voir la <a>politique de confidentialité</a>.",
+      send: "Envoyer",
+      sending: "Envoi en cours…",
+    },
+    result: {
+      received: "Merci. Votre message est bien parvenu à l’équipe, qui vous répondra par e-mail.",
+      sent: "Merci, votre message a bien été envoyé.",
+      nameMissing: "Merci de nous indiquer votre nom.",
+      emailInvalid: "Merci d’indiquer une adresse e-mail valide, pour que nous puissions vous répondre.",
+      messageTooShort: "Merci d’écrire un court message.",
+      tooMany: "Vous nous avez écrit plusieurs fois récemment. Merci de nous envoyer plutôt un e-mail directement.",
+    },
+    /** Stored for the team (house language): keep it a single plain line. */
+    defaultSubject: "Message depuis le site",
+  },
+  policies: {
+    metaTitle: "Informations pratiques",
+    metaDescription: "Arrivée et départ, paiement, et comment joindre l’équipe pendant votre séjour à El-Even.",
+    eyebrow: "Pour nos hôtes",
+    title: "Informations pratiques",
+    checkIn: "Arrivée",
+    checkInFrom: "À partir de {time}.",
+    checkOut: "Départ",
+    checkOutBy: "Au plus tard à {time}.",
+    ask: "Précisé par l’équipe avec votre réservation. <a>Demandez-nous</a> si vous souhaitez le savoir à l’avance.",
+    payment: "Paiement",
+    paymentArranged: "Le règlement se convient directement avec l’équipe, après l’envoi de votre demande de réservation. Aucun paiement n’est demandé sur ce site.",
+    changes: "Modification et annulation",
+    changesBody: "Faites-en la demande depuis <a>votre séjour</a> ou par e-mail. Les conditions applicables sont celles que l’équipe vous confirme avec votre réservation.",
+    during: "Pendant votre séjour",
+    duringBody: "Depuis <a>votre compte</a>, vous pouvez demander un service, le ménage ou de l’aide, et signaler un problème. Chaque message parvient à l’équipe concernée.",
+    data: "Vos données",
+    dataBody: "Voir la <a>politique de confidentialité</a>.",
+  },
+  privacy: {
+    metaTitle: "Confidentialité",
+    metaDescription: "Comment El-Even traite les données personnelles sur ce site.",
+    eyebrow: "Informations légales",
+    title: "Politique de confidentialité",
+    controller: {
+      title: "Responsable du traitement",
+      body: "{company}, {office}. Pour toute question relative à vos données personnelles : <a>{email}</a>.",
+    },
+    stored: {
+      title: "Données conservées par ce site",
+      body: "Lorsque vous créez un compte ou réservez : votre nom, votre adresse e-mail, votre numéro de téléphone si vous le communiquez, une version protégée (hachée) de votre mot de passe, les dates de votre séjour, le nombre de personnes et les remarques que vous ajoutez. Lorsque vous envoyez un message, une demande ou une réclamation : son contenu et vos coordonnées. Chaque membre de l’équipe ne voit que ce que son rôle exige ; le personnel de ménage et de service n’a accès ni aux coordonnées ni aux informations de paiement.",
+    },
+    payments: {
+      title: "Paiements",
+      body: "Les paiements en ligne s’effectuent sur une page hébergée par Stripe. Les données de votre carte ou de votre portefeuille électronique y sont saisies et ne parviennent jamais à ce site ; nous ne conservons que le montant, l’issue du paiement et sa référence Stripe.",
+    },
+    cookies: {
+      title: "Cookies",
+      body: "Un cookie strictement nécessaire maintient votre session ouverte. Ce site ne dépose aucun cookie publicitaire, de profilage ou de mesure d’audience, et les polices de caractères sont servies depuis notre propre adresse.",
+    },
+    purpose: {
+      title: "Finalités et durée de conservation",
+      body: "Vos données servent à gérer votre réservation et votre séjour, à vous répondre et à respecter les obligations légales applicables à l’hébergement en Italie. Elles sont conservées pendant les durées prévues par la loi pour les registres de réservation et les documents fiscaux.",
+    },
+    rights: {
+      title: "Vos droits",
+      body: "Conformément au RGPD, vous pouvez demander à accéder à vos données, à les rectifier ou à les effacer, ou encore demander la limitation de leur traitement ou vous y opposer. Écrivez à <a>{email}</a>.",
+    },
+  },
+  notFound: {
+    eyebrow: "Page introuvable",
+    title: "Cette porte ne s’ouvre pas.",
+    body: "La page a peut-être changé d’adresse, ou l’adresse saisie comporte une erreur.",
+    home: "Retour à l’accueil",
+    rooms: "Les chambres",
+  },
+};
