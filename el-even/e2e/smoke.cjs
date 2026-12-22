@@ -78,12 +78,18 @@ async function webhook(payload, { sign = true } = {}) {
   const visit = page.getByRole("dialog", { name: "A visit to the house" });
   const floor = async () => visit.locator(".tour-floor[aria-current=true]").getAttribute("aria-label");
   const until = async (test) => { for (let i = 0; i < 30 && !(await test()); i++) await page.waitForTimeout(100); return test(); };
-  await page.getByRole("button", { name: "La Loggia: step in" }).click();
+  await page.getByRole("link", { name: "La Loggia: step in" }).click();
   check("home: choosing a floor of the house walks into its room", (await floor()) === "La Loggia" && (await visit.getByRole("region", { name: "La Loggia" }).getByRole("link", { name: "See the room" }).getAttribute("href")) === "/rooms/la-loggia");
   await page.keyboard.press("ArrowUp");
   check("home: the stairs can be climbed from the keyboard", await until(async () => (await floor()) === "L’Altana"));
   await page.keyboard.press("Escape");
   check("home: Escape leaves the visit", await until(async () => !(await visit.isVisible())));
+  const bare = await ctx({ javaScriptEnabled: false });
+  const barePage = await bare.newPage();
+  await barePage.goto(BASE);
+  await Promise.all([barePage.waitForURL(/\/rooms\/la-loggia$/), barePage.getByRole("link", { name: "La Loggia: step in" }).click()]);
+  check("home: without the page's code a floor still leads to its room", (await barePage.locator("h1").innerText()).includes("La Loggia"));
+  await bare.close();
   await page.goto(`${BASE}/apartments`);
   check("old apartment addresses lead to the rooms", page.url().endsWith("/rooms"));
   check("rooms: all four are listed floor by floor and compared", (await page.getByRole("heading", { level: 2 }).allInnerTexts()).slice(0, 4).join("|") === "Il Giardino|Piano Nobile|La Loggia|L’Altana" && (await page.getByRole("table").getByRole("row").count()) === 5);
@@ -522,7 +528,7 @@ async function webhook(payload, { sign = true } = {}) {
     }
     if (label === "phone") {
       await m.goto(BASE);
-      await m.getByRole("button", { name: "Piano Nobile: step in" }).tap();
+      await m.getByRole("link", { name: "Piano Nobile: step in" }).tap();
       await m.waitForTimeout(900);
       const inside = await m.getByRole("dialog", { name: "A visit to the house" }).getByRole("heading", { name: "Piano Nobile" }).boundingBox();
       check("phone: pressing a floor of the house fills the screen with its room", inside && inside.y > 0 && inside.y + inside.height < viewport.height);

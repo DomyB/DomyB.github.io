@@ -10,7 +10,9 @@ import { HouseTour, type TourStart, type TourStop } from "./house-tour";
 
 /* The house on the home page. It is drawn shut; when it comes into view the
    floors open one after the other and every room is there, in its place, with
-   its own photograph. Each floor is a button that walks into that room.
+   its own photograph. Pressing a floor walks into that room; underneath it is
+   an ordinary link to the room's page, so a press made before the page's code
+   has arrived, or without it, still leads to the room.
    Positions are in the drawing's own units: 360 across, 536 down. */
 const W = 360;
 const H = 536;
@@ -79,15 +81,19 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
 
   if (!room) return null;
   const cell = (stop: TourStop, photo: number, box: Box, order: number, label: string, caption?: React.ReactNode) => (
-    <button
+    <a
       key={`${stop.id}-${photo}`}
-      type="button"
+      href={stop.href}
       className="casa-room"
       data-stop={photo === 0 ? stop.id : undefined}
       data-current={stop.id === current}
       style={{ ...place(box), "--d": `${order * 170}ms` } as React.CSSProperties}
       aria-label={fmt(t.explorer.enter, { room: label })}
-      onClick={(e) => enter(stop.id, photo, e.currentTarget)}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab was asked for
+        e.preventDefault();
+        enter(stop.id, photo, e.currentTarget);
+      }}
       onPointerEnter={(e) => e.pointerType === "mouse" && stop !== shared && setCurrent(stop.id)}
       onFocus={() => stop !== shared && setCurrent(stop.id)}
     >
@@ -103,7 +109,7 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
         />
         {caption}
       </span>
-    </button>
+    </a>
   );
 
   return (

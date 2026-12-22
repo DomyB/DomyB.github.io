@@ -1,7 +1,7 @@
 /* The drawn parts of the house on the home page, in a 360 × 536 box shared with
    house-explorer.tsx: the façade with its shutters closed, and the staircase
    that shows once the floors are open. Decoration only; the rooms themselves
-   are buttons laid over this drawing. */
+   are links laid over this drawing. */
 
 const PLASTER = "#ead8bd";
 const TRIM = "#fbf7ef";
