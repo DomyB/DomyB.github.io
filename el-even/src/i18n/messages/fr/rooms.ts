@@ -1,0 +1,81 @@
+import type { RoomsMessages } from "../en/rooms";
+
+export const rooms: RoomsMessages = {
+  shared: {
+    spec: {
+      size: "Surface",
+      sleeps: "Capacité",
+      bedrooms: "Chambres",
+      beds: "Literie",
+      bathrooms: "Salles de bains",
+      view: "Vue",
+      floor: "Étage",
+    },
+    sqm: "{n} m²",
+    perNight: "La nuit",
+    theHouse: "La maison",
+    reserve: "Réserver",
+    enquire: "Nous écrire",
+    enquirySubject: "À propos de {room}",
+  },
+  index: {
+    metaTitle: "Les chambres",
+    metaDescription: "Les chambres de la maison El-Even à Rome, étage par étage : surface, literie, capacité et tarif à la nuit.",
+    eyebrow: "Les chambres",
+    titleFirst: "Une maison,",
+    titleSecond: "étage <accent>par étage</accent>",
+    intro: "Toutes les chambres sont sous le même toit, et aucune ne ressemble à une autre. Nous les présentons de la même façon, du jardin jusqu’au toit, pour que vous puissiez les comparer d’un coup d’œil.",
+    empty: {
+      title: "Les chambres ne sont pas encore présentées en ligne.",
+      body: "Indiquez à l’équipe vos dates et le nombre de personnes : elle vous répondra personnellement, en vous précisant les disponibilités.",
+      action: "Écrire par e-mail",
+      subject: "Projet de séjour",
+    },
+    seeRoom: "Voir la chambre",
+    seeRoomLabel: "{room} : voir la chambre",
+    compare: {
+      eyebrow: "En un coup d’œil",
+      title: "Côte à côte",
+      room: "Chambre",
+    },
+    sampleNotice: "El-Even n’a pas encore publié ses chambres. Les noms, les détails, les tarifs et les photographies présentés ici sont des exemples de démonstration, masqués sur le site en ligne.",
+  },
+  detail: {
+    breadcrumb: "Fil d’Ariane",
+    book: "Réserver cette chambre",
+    enquireAbout: "Se renseigner sur cette chambre",
+    theRoom: "La chambre",
+    sampleNotice: "Cette chambre est un exemple de démonstration. Son nom, ses détails et ses photographies sont inventés ou issus de banques d’images, et ne décrivent aucune chambre réelle d’El-Even.",
+    specs: {
+      eyebrow: "En détail",
+      title: "Dans la chambre",
+      pending: "Les caractéristiques et les équipements s’afficheront ici dès que l’établissement les aura confirmés.",
+    },
+    house: {
+      eyebrow: "La maison",
+      title: "De l’autre côté de votre porte",
+      teamName: "L’équipe",
+      teamBody: "Une équipe à vos côtés dès votre arrivée, et vos demandes pendant le séjour, depuis votre compte.",
+      aboutLink: "La maison",
+      locationLink: "Situation",
+    },
+    reserve: {
+      rate: "<rate>{rate}</rate> la nuit",
+      minimum: { one: "{n} nuit minimum", other: "{n} nuits minimum" },
+      upTo: { one: "jusqu’à {n} personne", other: "jusqu’à {n} personnes" },
+      hintTotal: "Le montant total s’affiche avant toute saisie.",
+      hintDirect: "En direct avec la maison, sans intermédiaire.",
+      closed: "La réservation en ligne n’est pas encore ouverte pour cette chambre. Écrivez à l’équipe en lui indiquant vos dates.",
+      email: "Écrire à {email}",
+    },
+    others: {
+      label: "Les autres chambres",
+      previous: "Chambre précédente",
+      next: "Chambre suivante",
+    },
+    bar: {
+      rate: "{rate} / nuit",
+      book: "Réserver",
+    },
+  },
+};

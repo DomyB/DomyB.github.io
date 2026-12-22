@@ -1,0 +1,81 @@
+import type { RoomsMessages } from "../en/rooms";
+
+export const rooms: RoomsMessages = {
+  shared: {
+    spec: {
+      size: "Superficie",
+      sleeps: "Capacidad",
+      bedrooms: "Dormitorios",
+      beds: "Camas",
+      bathrooms: "Baños",
+      view: "Vistas",
+      floor: "Planta",
+    },
+    sqm: "{n} m²",
+    perNight: "Por noche",
+    theHouse: "La casa",
+    reserve: "Reservar",
+    enquire: "Consultar",
+    enquirySubject: "Consulta: {room}",
+  },
+  index: {
+    metaTitle: "Habitaciones",
+    metaDescription: "Las habitaciones de la casa El-Even en Roma, planta por planta: superficie, camas, capacidad y precio por noche.",
+    eyebrow: "Las habitaciones",
+    titleFirst: "Una casa,",
+    titleSecond: "planta <accent>a planta</accent>",
+    intro: "Todas las habitaciones comparten techo, y ninguna se parece a otra. Aquí las presentamos del mismo modo, del jardín al tejado, para que puedas compararlas con calma.",
+    empty: {
+      title: "Las habitaciones aún no están publicadas en la web.",
+      body: "Cuéntale al equipo tus fechas y cuántos seréis, y te contestará personalmente con lo que haya disponible.",
+      action: "Escribir por correo",
+      subject: "Consulta de disponibilidad",
+    },
+    seeRoom: "Ver la habitación",
+    seeRoomLabel: "{room}: ver la habitación",
+    compare: {
+      eyebrow: "De un vistazo",
+      title: "Frente a frente",
+      room: "Habitación",
+    },
+    sampleNotice: "El-Even aún no ha publicado sus habitaciones. Los nombres, detalles, tarifas y fotografías que ves aquí son ejemplos de demostración y no aparecen en la web pública.",
+  },
+  detail: {
+    breadcrumb: "Ruta de navegación",
+    book: "Reservar esta habitación",
+    enquireAbout: "Preguntar por esta habitación",
+    theRoom: "La habitación",
+    sampleNotice: "Esta habitación es un ejemplo de demostración. Su nombre, sus detalles y sus fotografías son inventados o de archivo, y no corresponden a ninguna habitación real de El-Even.",
+    specs: {
+      eyebrow: "Detalles",
+      title: "En esta habitación",
+      pending: "Las características y el equipamiento aparecerán aquí en cuanto la casa los confirme.",
+    },
+    house: {
+      eyebrow: "La casa",
+      title: "Más allá de tu puerta",
+      teamName: "El equipo",
+      teamBody: "Un equipo dedicado desde el momento en que llegas y, durante la estancia, tus peticiones a través de tu cuenta de huésped.",
+      aboutLink: "La casa",
+      locationLink: "Ubicación",
+    },
+    reserve: {
+      rate: "<rate>{rate}</rate> por noche",
+      minimum: { one: "mínimo {n} noche", other: "mínimo {n} noches" },
+      upTo: { one: "hasta {n} persona", other: "hasta {n} personas" },
+      hintTotal: "Verás el precio total antes de darnos ningún dato.",
+      hintDirect: "Reservas directamente con la casa, sin intermediarios.",
+      closed: "Esta habitación aún no se puede reservar online. Escribe al equipo con tus fechas.",
+      email: "Escribir a {email}",
+    },
+    others: {
+      label: "Otras habitaciones",
+      previous: "Habitación anterior",
+      next: "Habitación siguiente",
+    },
+    bar: {
+      rate: "{rate} / noche",
+      book: "Reservar",
+    },
+  },
+};

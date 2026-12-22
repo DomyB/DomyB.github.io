@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- Sul sito El-Even le pagine si aprono anche senza barra finale (/piscina): la base tiene giusti i percorsi relativi. -->
+  <base href="/piscina/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Piscina &amp; Solarium · El-Even</title>
+  <meta name="description" content="Gira attorno alla piscina in 3D, siediti in ogni posto per vedere la sua vista, controlla sole e ombra ora per ora e prenota il tuo posto. Poi ordina da bere e da mangiare direttamente al lettino.">
+  <meta name="theme-color" content="#f8f4ed">
+  <link rel="icon" href="img/el-even.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/rufina-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <!-- I moduli si chiedono tutti insieme, invece di scoprirli uno alla volta. -->
+  <link rel="modulepreload" href="js/app.js">
+  <link rel="modulepreload" href="js/core.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/ancore.js">
+  <link rel="modulepreload" href="js/pianta.js">
+  <link rel="modulepreload" href="js/texture.js">
+  <link rel="modulepreload" href="vendor/three.min.js">
+  <link rel="modulepreload" href="js/scene.js">
+  <link rel="modulepreload" href="js/arredo.js">
+  <link rel="modulepreload" href="js/forme.js">
+  <link rel="modulepreload" href="js/shader.js">
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="salta" href="#pannello">Vai alla scelta del posto</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="Piscina e solarium di El-Even">
+        <img class="brand__mark" src="img/el-even.svg" alt="" width="44" height="44">
+        <span>
+          <span class="brand__name">El-Even</span>
+          <span class="brand__sub">Piscina &amp; Solarium</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Sezioni del sito">
+        <div class="nav__voci" id="voci">
+          <a class="nav__link" href="#mappa">Mappa</a>
+          <a class="nav__link" href="#prezzi">Prezzi</a>
+          <a class="nav__link" href="#bar">Bar</a>
+          <a class="nav__link" href="#info">Info</a>
+          <a class="nav__link nav__casa" data-casa href="https://el-even.vercel.app/">La casa</a>
+        </div>
+        <button class="btn btn--primary btn--small" type="button" id="apri-mie">
+          <span class="solo-largo">Le mie prenotazioni</span><span class="solo-stretto">Prenotazioni</span>
+          <span class="badge" id="mie-n" hidden></span>
+        </button>
+        <button class="nav__apri" type="button" id="apri-voci" aria-controls="voci" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================== Mappa 3D -->
+    <section class="esperienza" id="mappa" aria-label="Mappa 3D della piscina e prenotazione">
+      <div class="scena" id="scena">
+        <div class="scena__attesa" id="attesa"><span class="rotella" aria-hidden="true"></span>Prepariamo la piscina…</div>
+        <div class="scena__senza3d" id="senza3d" hidden>
+          <p><strong>La mappa 3D non si può mostrare su questo dispositivo.</strong></p>
+          <p>Puoi comunque scegliere il posto dall'elenco e prenotarlo.</p>
+        </div>
+
+        <div class="hud hud--alto">
+          <div class="vetro giorni" id="giorni" role="group" aria-label="Giorno"></div>
+          <div class="vetro segmenti" id="fasce" role="radiogroup" aria-label="Fascia oraria">
+            <button type="button" role="radio" data-fascia="giornata" aria-checked="true">Giornata</button>
+            <button type="button" role="radio" data-fascia="mattina" aria-checked="false">Mattina</button>
+            <button type="button" role="radio" data-fascia="pomeriggio" aria-checked="false">Pomeriggio</button>
+          </div>
+        </div>
+
+        <div class="hud hud--viste vetro" role="group" aria-label="Vista">
+          <button type="button" data-vista="3d" class="is-on" title="Vista 3D: trascina per girare">3D</button>
+          <button type="button" data-vista="pianta" title="Vista dall'alto, come una pianta">Pianta</button>
+          <button type="button" data-vista="giro" title="La camera gira da sola">Giro</button>
+          <button type="button" id="schermo-intero" title="Schermo intero" aria-label="Schermo intero">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="hud hud--sole vetro">
+          <button type="button" class="sole__play" id="sole-play" aria-label="Guarda il sole muoversi durante la giornata" title="Guarda il sole muoversi">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          </button>
+          <span class="sole__icona" id="sole-icona" aria-hidden="true">☀</span>
+          <input type="range" id="ora" min="7" max="21.5" step="0.25" value="11" aria-label="Ora del giorno: sposta il sole e le ombre">
+          <output id="ora-txt" for="ora">11:00</output>
+        </div>
+
+        <div class="hud hud--legenda vetro" aria-hidden="true">
+          <span><i class="pallino pallino--libero"></i>Libero</span>
+          <span><i class="pallino pallino--parziale"></i>Solo in parte</span>
+          <span><i class="pallino pallino--occupato"></i>Occupato</span>
+        </div>
+
+        <canvas class="minimappa vetro" id="minimappa" width="240" height="170" aria-hidden="true"></canvas>
+
+        <div class="pov" id="pov" hidden>
+          <div class="pov__testa vetro">
+            <span><span class="pov__dal">Vista dal posto </span><strong id="pov-id"></strong></span>
+          </div>
+          <p class="pov__aiuto">Trascina per guardarti intorno · <span class="con-mouse">rotella</span><span class="con-dita">due dita</span> per avvicinare</p>
+          <div class="pov__azioni">
+            <button type="button" class="vetro tondo" id="pov-prec" aria-label="Posto precedente">‹</button>
+            <button type="button" class="vetro" id="pov-esci"><span class="pov__torna">Torna alla mappa</span><span class="pov__mappa">← Mappa</span></button>
+            <button type="button" class="vetro tondo" id="pov-succ" aria-label="Posto successivo">›</button>
+          </div>
+        </div>
+
+        <div class="fumetto" id="fumetto" hidden></div>
+        <div class="avviso-live" id="avviso-live" hidden></div>
+      </div>
+
+      <aside class="pannello" id="pannello" data-altezza="basso" tabindex="-1">
+        <button type="button" class="pannello__maniglia" id="maniglia" aria-label="Espandi o riduci il pannello"><span></span></button>
+        <div class="pannello__sbircia" id="sbircia"></div>
+        <div class="pannello__corpo">
+
+          <!-- Nessun posto scelto -->
+          <div class="vp" data-vp="intro">
+            <p class="eyebrow">Prenota il tuo posto</p>
+            <h1 class="pannello__titolo">Scegli il tuo <em>posto al sole</em></h1>
+            <p class="lede lede--piccola">Tocca un posto e <strong>ti ci trovi seduto</strong>, con la sua vista sulla vasca. Sposta l'ora per capire dove batte il sole.</p>
+            <p class="contatore" id="contatore"></p>
+            <div class="filtri" id="filtri" role="group" aria-label="Tipo di posto"></div>
+            <p class="legenda" aria-hidden="true"><span><i class="pallino pallino--libero"></i>Libero</span><span><i class="pallino pallino--parziale"></i>Solo in parte</span><span><i class="pallino pallino--occupato"></i>Occupato</span></p>
+            <div class="elenco" id="elenco"></div>
+          </div>
+
+          <!-- Un posto scelto -->
+          <div class="vp" data-vp="posto" hidden>
+            <button type="button" class="indietro" data-vai="intro">← Tutti i posti</button>
+            <p class="eyebrow" id="p-fila"></p>
+            <h2 class="pannello__titolo" id="p-titolo"></h2>
+            <p class="p-tipo" id="p-tipo"></p>
+            <div class="p-fasce" id="p-fasce" role="radiogroup" aria-label="Fascia oraria"></div>
+            <p class="p-stato" id="p-stato" role="status"></p>
+            <div class="p-azioni">
+              <button type="button" class="btn btn--ghost btn--blocco" id="p-vista">
+                <span id="p-vista-txt">Siediti qui e guarda</span>
+              </button>
+              <button type="button" class="btn btn--primary btn--blocco" id="p-prenota">Prenota</button>
+            </div>
+            <div class="sole-ombra">
+              <p class="sole-ombra__titolo"><strong>Sole e ombra</strong> <span id="p-sole-data"></span></p>
+              <div class="sole-ombra__barra" id="p-sole" role="img"></div>
+              <div class="sole-ombra__ore" id="p-sole-ore"></div>
+              <p class="sole-ombra__testo" id="p-sole-txt"></p>
+            </div>
+            <dl class="distanze" id="p-distanze"></dl>
+            <p class="p-descr" id="p-descr"></p>
+          </div>
+
+          <!-- I dati per prenotare -->
+          <div class="vp" data-vp="prenota" hidden>
+            <button type="button" class="indietro" data-vai="posto">← Torna al posto</button>
+            <p class="eyebrow">Prenotazione</p>
+            <h2 class="pannello__titolo">Quasi <em>fatto</em></h2>
+            <div class="riepilogo" id="f-riepilogo"></div>
+            <form class="modulo" id="form-prenota" novalidate>
+              <div class="campi-2">
+                <div class="campo">
+                  <label for="f-nome">Nome</label>
+                  <input id="f-nome" name="nome" autocomplete="given-name" required>
+                  <p class="campo__errore" data-err="nome"></p>
+                </div>
+                <div class="campo">
+                  <label for="f-cognome">Cognome</label>
+                  <input id="f-cognome" name="cognome" autocomplete="family-name" required>
+                  <p class="campo__errore" data-err="cognome"></p>
+                </div>
+              </div>
+              <div class="campo">
+                <label for="f-telefono">Telefono</label>
+                <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required>
+                <p class="campo__errore" data-err="telefono"></p>
+              </div>
+              <div class="campo">
+                <label for="f-email">Email <small>(ti mandiamo il codice della prenotazione)</small></label>
+                <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+                <p class="campo__errore" data-err="email"></p>
+              </div>
+              <div class="campi-2">
+                <div class="campo">
+                  <label for="f-persone">Persone</label>
+                  <select id="f-persone" name="persone"></select>
+                </div>
+                <div class="campo campo--totale">
+                  <span class="campo__etichetta">Totale</span>
+                  <strong id="f-totale"></strong>
+                  <small>da pagare alla cassa</small>
+                </div>
+              </div>
+              <div class="campo">
+                <label for="f-note">Note <small>(facoltative)</small></label>
+                <textarea id="f-note" name="note" rows="2" maxlength="500" placeholder="Es. arriviamo verso le 11, serve un seggiolone…"></textarea>
+              </div>
+              <div class="trappola" aria-hidden="true">
+                <label for="f-sito">Lascia vuoto questo campo</label>
+                <input id="f-sito" name="sito_web" tabindex="-1" autocomplete="off">
+              </div>
+              <label class="consenso">
+                <input type="checkbox" name="privacy" id="f-privacy">
+                <span>Ho letto l'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e acconsento al trattamento dei dati per gestire la prenotazione.</span>
+              </label>
+              <p class="campo__errore" data-err="privacy"></p>
+              <p class="alert alert--errore" id="f-errore" role="alert" hidden></p>
+              <button type="submit" class="btn btn--primary btn--blocco btn--grande" id="f-invia">Conferma la prenotazione</button>
+            </form>
+          </div>
+
+          <!-- Prenotazione fatta -->
+          <div class="vp" data-vp="fatto" hidden>
+            <div class="fatto">
+              <div class="fatto__spunta" aria-hidden="true">
+                <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+              </div>
+              <p class="eyebrow">Prenotazione confermata</p>
+              <h2 class="pannello__titolo">Il posto <em id="ok-posto"></em> è tuo</h2>
+              <p class="fatto__codice">Codice <strong id="ok-codice"></strong></p>
+              <dl class="riepilogo-dl" id="ok-riepilogo"></dl>
+              <p class="alert alert--info" id="ok-demo" hidden><strong>Modalità dimostrativa:</strong> la prenotazione è salvata solo in questo browser.</p>
+              <p class="fatto__nota">Paghi alla cassa quando arrivi. Ti abbiamo scritto all'indirizzo <strong id="ok-email"></strong>; il codice è salvato anche in <em>Le mie prenotazioni</em>.</p>
+              <div class="fatto__azioni">
+                <button type="button" class="btn btn--primary btn--blocco" id="ok-ordina">Ordina da bere e mangiare al posto</button>
+                <button type="button" class="btn btn--ghost btn--blocco" id="ok-calendario">Aggiungi al calendario</button>
+                <button type="button" class="btn btn--testo" data-vai="intro">Prenota un altro posto</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===================================================== Prezzi -->
+    <section class="sezione" id="prezzi">
+      <div class="wrap">
+        <p class="eyebrow">Prezzi</p>
+        <h2>Cinque modi di <em>stare</em> a bordo vasca</h2>
+        <p class="lede">Prezzi per persona? No: per posto, per la giornata intera o per mezza giornata. Si paga alla cassa all'arrivo.</p>
+        <div class="tipi" id="tipi"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== Bar -->
+    <section class="sezione sezione--sabbia" id="bar">
+      <div class="wrap">
+        <div class="bar__testa">
+          <div>
+            <p class="eyebrow">Bar &amp; cucina</p>
+            <h2>Te lo portiamo <em>al lettino</em></h2>
+            <p class="lede">Dopo aver prenotato, ordina dal telefono: il bar riceve l'ordine e lo consegna al tuo posto. Paghi alla consegna.</p>
+          </div>
+          <button type="button" class="btn btn--primary" id="bar-ordina">Ordina al tuo posto</button>
+        </div>
+        <div class="menu-vetrina" id="menu-vetrina"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== Info -->
+    <section class="sezione" id="info">
+      <div class="wrap info">
+        <div>
+          <p class="eyebrow">Informazioni</p>
+          <h2>Orari e <em>regole</em></h2>
+          <dl class="orari" id="orari"></dl>
+          <ul class="regole">
+            <li>La prenotazione vale per il posto scelto, per tutte le persone indicate.</li>
+            <li>Cuffia non obbligatoria, doccia prima del bagno sì.</li>
+            <li>I bambini sotto i 12 anni entrano in acqua con un adulto.</li>
+            <li id="regola-annulla">Puoi annullare online dalla sezione <em>Le mie prenotazioni</em>.</li>
+          </ul>
+        </div>
+        <div class="contatti">
+          <h3 data-dove>Dove siamo</h3>
+          <p data-indirizzo></p>
+          <p><a data-mappa href="#" target="_blank" rel="noopener">Apri in Google Maps ↗</a></p>
+          <h3>Contatti</h3>
+          <p class="contatti__righe"><a data-telefono href="#"></a><a data-email href="#"></a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="firma" data-casa href="https://el-even.vercel.app/"><img src="img/el-even.svg" alt="" width="36" height="36"><span>El-Even</span></a>
+      <p>© <span id="anno"></span> <span data-nome>El-Even · Piscina &amp; Solarium</span></p>
+      <nav aria-label="Collegamenti">
+        <a data-casa href="https://el-even.vercel.app/">La casa</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="admin/">Area riservata</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ===================================================== Area cliente -->
+  <dialog class="dialogo" id="cliente" aria-labelledby="c-titolo">
+    <div class="dialogo__testa">
+      <h2 id="c-titolo">Le mie prenotazioni</h2>
+      <button type="button" class="chiudi" data-chiudi aria-label="Chiudi">×</button>
+    </div>
+    <div class="dialogo__corpo">
+      <!-- Accesso -->
+      <div data-pagina="accesso">
+        <div id="c-salvate"></div>
+        <form class="modulo cerca" id="form-cerca" novalidate>
+          <h3>Hai un codice di prenotazione?</h3>
+          <p class="aiuto">Lo trovi nell'email di conferma. Inserisci anche l'email usata per prenotare.</p>
+          <div class="campi-2">
+            <div class="campo">
+              <label for="c-codice">Codice</label>
+              <input id="c-codice" name="codice" placeholder="P-2026-0001" autocomplete="off" autocapitalize="characters" required>
+            </div>
+            <div class="campo">
+              <label for="c-email">Email</label>
+              <input id="c-email" name="email" type="email" autocomplete="email" required>
+            </div>
+          </div>
+          <p class="alert alert--errore" id="c-errore" role="alert" hidden></p>
+          <button type="submit" class="btn btn--primary" id="c-cerca">Apri la prenotazione</button>
+        </form>
+      </div>
+
+      <!-- Una prenotazione aperta -->
+      <div data-pagina="prenotazione" hidden>
+        <button type="button" class="indietro" id="c-indietro">← Tutte le prenotazioni</button>
+        <div class="c-testa" id="c-testa"></div>
+        <div class="schede" role="tablist" aria-label="Prenotazione">
+          <button type="button" role="tab" data-scheda="ordina" aria-selected="true">Ordina</button>
+          <button type="button" role="tab" data-scheda="ordini" aria-selected="false">I tuoi ordini <span class="badge" id="c-n-ordini" hidden></span></button>
+          <button type="button" role="tab" data-scheda="dettagli" aria-selected="false">Prenotazione</button>
+        </div>
+
+        <div class="scheda" data-pannello="ordina" role="tabpanel">
+          <p class="alert alert--info" id="c-no-ordini" hidden></p>
+          <div id="c-ordina">
+            <div class="menu-cat" id="c-cat"></div>
+            <div class="menu-lista" id="c-menu"></div>
+            <div class="carrello" id="c-carrello">
+              <div class="carrello__riga">
+                <strong id="c-tot-txt">Carrello vuoto</strong>
+                <span class="carrello__tot" id="c-tot"></span>
+              </div>
+              <details class="carrello__opzioni" id="c-opzioni" open>
+                <summary><span id="c-opzioni-txt">Consegna e note</span></summary>
+                <div class="campi-2">
+                <div class="campo">
+                  <label for="c-consegna">Consegna</label>
+                  <select id="c-consegna"></select>
+                </div>
+                <div class="campo">
+                  <label for="c-note">Note</label>
+                  <input id="c-note" maxlength="300" placeholder="Es. senza ghiaccio">
+                </div>
+                </div>
+              </details>
+              <p class="alert alert--errore" id="c-ord-errore" role="alert" hidden></p>
+              <button type="button" class="btn btn--primary btn--blocco" id="c-invia" disabled>Invia l'ordine</button>
+              <p class="aiuto">Paghi alla consegna, in contanti o con carta.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="scheda" data-pannello="ordini" role="tabpanel" hidden>
+          <div id="c-ordini"></div>
+          <p class="aiuto">Lo stato si aggiorna da solo ogni 20 secondi.</p>
+        </div>
+
+        <div class="scheda" data-pannello="dettagli" role="tabpanel" hidden>
+          <dl class="riepilogo-dl" id="c-dettagli"></dl>
+          <div class="c-azioni">
+            <button type="button" class="btn btn--ghost" id="c-mappa">Vedi il posto sulla mappa</button>
+            <button type="button" class="btn btn--ghost" id="c-calendario">Aggiungi al calendario</button>
+            <button type="button" class="btn btn--pericolo" id="c-annulla">Annulla la prenotazione</button>
+          </div>
+          <p class="alert alert--errore" id="c-ann-errore" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="notifica" id="notifica" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

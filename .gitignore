@@ -6,7 +6,7 @@ _site/
 
 # Local Ruby tooling (only used for previewing on your own computer)
 .bundle/
-vendor/
+/vendor/
 Gemfile.lock
 
 # OS clutter

@@ -1,0 +1,81 @@
+import type { RoomsMessages } from "../en/rooms";
+
+export const rooms: RoomsMessages = {
+  shared: {
+    spec: {
+      size: "Größe",
+      sleeps: "Gäste",
+      bedrooms: "Schlafzimmer",
+      beds: "Betten",
+      bathrooms: "Bäder",
+      view: "Blick",
+      floor: "Etage",
+    },
+    sqm: "{n} m²",
+    perNight: "Pro Nacht",
+    theHouse: "Das Haus",
+    reserve: "Reservieren",
+    enquire: "Anfragen",
+    enquirySubject: "Anfrage: {room}",
+  },
+  index: {
+    metaTitle: "Zimmer",
+    metaDescription: "Die Zimmer des El-Even in Rom, Etage für Etage: Größe, Betten, Belegung und Preis pro Nacht.",
+    eyebrow: "Die Zimmer",
+    titleFirst: "Ein Haus,",
+    titleSecond: "Etage <accent>für Etage</accent>",
+    intro: "Alle Zimmer liegen unter einem Dach, und jedes ist ein Unikat. Damit Sie sie leicht vergleichen können, stellen wir sie alle auf die gleiche Weise vor – vom Garten bis unters Dach.",
+    empty: {
+      title: "Die Zimmer stehen noch nicht online.",
+      body: "Nennen Sie uns Ihre Reisedaten und die Zahl der Gäste – unser Team antwortet Ihnen persönlich und sagt Ihnen, was frei ist.",
+      action: "Per E-Mail anfragen",
+      subject: "Anfrage zu einem Aufenthalt",
+    },
+    seeRoom: "Zum Zimmer",
+    seeRoomLabel: "{room}: zum Zimmer",
+    compare: {
+      eyebrow: "Auf einen Blick",
+      title: "Im Vergleich",
+      room: "Zimmer",
+    },
+    sampleNotice: "El-Even hat seine Zimmer noch nicht veröffentlicht. Namen, Angaben, Preise und Fotos auf dieser Seite sind Beispiele zur Veranschaulichung und auf der öffentlichen Website ausgeblendet.",
+  },
+  detail: {
+    breadcrumb: "Navigationspfad",
+    book: "Dieses Zimmer buchen",
+    enquireAbout: "Zu diesem Zimmer anfragen",
+    theRoom: "Das Zimmer",
+    sampleNotice: "Dieses Zimmer ist ein Beispiel zur Veranschaulichung. Name, Angaben und Fotos sind erfunden oder stammen aus Bildarchiven; sie beschreiben kein echtes Zimmer des El-Even.",
+    specs: {
+      eyebrow: "Im Detail",
+      title: "In diesem Zimmer",
+      pending: "Angaben und Ausstattung erscheinen hier, sobald das Haus sie bestätigt hat.",
+    },
+    house: {
+      eyebrow: "Das Haus",
+      title: "Vor Ihrer Zimmertür",
+      teamName: "Das Team",
+      teamBody: "Ein eigenes Team vom Moment Ihrer Ankunft an – und Ihre Wünsche während des Aufenthalts ganz einfach über Ihr Gästekonto.",
+      aboutLink: "Das Haus",
+      locationLink: "Lage",
+    },
+    reserve: {
+      rate: "<rate>{rate}</rate> pro Nacht",
+      minimum: { one: "mindestens {n} Nacht", other: "mindestens {n} Nächte" },
+      upTo: { one: "für {n} Gast", other: "bis zu {n} Gäste" },
+      hintTotal: "Den Gesamtpreis sehen Sie, bevor Sie irgendwelche Angaben machen.",
+      hintDirect: "Direkt beim Haus gebucht, ohne Vermittler.",
+      closed: "Online ist dieses Zimmer noch nicht buchbar. Schreiben Sie uns Ihre Reisedaten.",
+      email: "E-Mail an {email}",
+    },
+    others: {
+      label: "Weitere Zimmer",
+      previous: "Vorheriges Zimmer",
+      next: "Nächstes Zimmer",
+    },
+    bar: {
+      rate: "{rate} / Nacht",
+      book: "Buchen",
+    },
+  },
+};
