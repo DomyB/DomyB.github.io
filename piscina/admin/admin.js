@@ -1104,9 +1104,7 @@ function futurePerPosto() {
 
 function gradiDi(rot) { return ((Math.round(((rot || 0) * 180) / Math.PI) % 360) + 360) % 360; }
 
-function versoLaVasca(p) {
-  return Math.atan2(C.CENTRO_VASCA[0] - p.x, C.CENTRO_VASCA[1] - p.z);
-}
+function versoLaVasca(p) { return C.versoLaVasca(p.x, p.z); }
 
 function scriviOrientamento(p) {
   const g = gradiDi(p.rot);
@@ -1167,7 +1165,7 @@ function disegnaRiassuntoEditor() {
   const conta = {};
   for (const p of l) conta[p.tipo] = (conta[p.tipo] || 0) + 1;
   const spenti = l.filter((p) => p.attivo === false).length;
-  const nomi = { ombrellone: ["ombrellone", "ombrelloni"], lettino: ["lettino", "lettini"], daybed: ["daybed", "daybed"], gazebo: ["gazebo", "gazebo"] };
+  const nomi = { ombrellone: ["ombrellone", "ombrelloni"], lettino: ["lettino", "lettini"], daybed: ["daybed", "daybed"], salotto: ["salottino", "salottini"], gazebo: ["cabana", "cabane"] };
   $("e-riassunto").textContent = plurale(l.length, "posto", "posti") + ": "
     + Object.keys(nomi).filter((t) => conta[t]).map((t) => plurale(conta[t], nomi[t][0], nomi[t][1])).join(", ")
     + (spenti ? " · " + plurale(spenti, "non prenotabile", "non prenotabili") : "")
@@ -1209,7 +1207,7 @@ function vicino(tipo, x, z, max) {
 function edInserisci({ tipo, x, z, rot }) {
   mostraInserimento(null);
   const simile = vicino(tipo, x, z, 9);
-  const fila = simile ? simile.fila : { ombrellone: "D", lettino: "C", daybed: "V", gazebo: "G" }[tipo];
+  const fila = simile ? simile.fila : { ombrellone: "A", lettino: "B", daybed: "D", salotto: "S", gazebo: "C" }[tipo];
   const id = nuovoId(fila);
   const nuovo = {
     id, tipo, fila,
@@ -1224,7 +1222,7 @@ function mostraInserimento(tipo) {
   S.inserendo = tipo;
   $("e-inserimento").hidden = !tipo;
   if (tipo) {
-    const art = { ombrellone: "il nuovo ombrellone", lettino: "il nuovo lettino", daybed: "il nuovo daybed", gazebo: "il nuovo gazebo" }[tipo];
+    const art = { ombrellone: "il nuovo ombrellone", lettino: "il nuovo lettino", daybed: "il nuovo daybed", salotto: "il nuovo salottino", gazebo: "la nuova cabana" }[tipo];
     $("e-inserimento-txt").textContent = "Clicca sulla mappa dove mettere " + art + ".";
   }
   for (const b of $$("[data-aggiungi]")) b.classList.toggle("is-on", b.dataset.aggiungi === tipo);
@@ -1588,7 +1586,7 @@ function anteprimaImpostazioni() {
   $("i-fasce").textContent = a < c && c < z
     ? "Giornata intera " + C.ora(a) + "–" + C.ora(z) + " · mattina " + C.ora(a) + "–" + C.ora(c) + " · pomeriggio " + C.ora(c) + "–" + C.ora(z) + "."
     : "L'apertura deve venire prima del cambio, e il cambio prima della chiusura.";
-  const ombrellone = S.dati.layout.find((p) => p.tipo === "ombrellone") || { tipo: "ombrellone", prezzo: 25 };
+  const ombrellone = S.dati.layout.find((p) => p.tipo === "ombrellone") || { tipo: "ombrellone", prezzo: C.TIPI.ombrellone.prezzo };
   const limite = C.aggiungiGiorni(oggiIso(), imp.giorniAnticipo);
   $("i-esempio").textContent = "Esempio: un ombrellone da " + C.euro(ombrellone.prezzo) + " costa " + C.euro(C.prezzoPosto(ombrellone, "mattina", imp))
     + " la mattina o il pomeriggio. Oggi si può prenotare fino a " + C.dataLunga(limite) + "; i clienti annullano online fino a "

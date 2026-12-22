@@ -1,7 +1,7 @@
 # La piscina di El-Even: mappa 3D, prenotazione dei posti e ordini al posto
 
 Il sito della piscina con solarium di El-Even, servito dentro il sito della casa. I clienti vedono la piscina **in 3D dall'alto**, cliccano
-su un ombrellone, un lettino, un daybed o un gazebo e **vedono la piscina da quel posto**; poi lo
+su un ombrellone, un lettino, un daybed, il salottino o la cabana e **vedono la piscina da quel posto**; poi lo
 **prenotano** per una giornata intera, una mattina o un pomeriggio e, una volta lì, **ordinano da bere
 e da mangiare** che viene portato al posto. Il proprietario, da una pagina riservata, **decide dove
 mettere i posti**, vede le prenotazioni e segue gli ordini in tempo reale.
@@ -123,14 +123,16 @@ Serve un account Google: meglio quello della piscina, così il foglio e le email
 ## 2. Cosa possono fare i clienti
 
 - **Guardare la piscina in 3D.** Si ruota trascinando, si ingrandisce con la rotellina o con due dita.
-  I pulsanti passano dalla vista 3D alla **pianta dall'alto**. Ogni posto ha un cerchio colorato:
-  **libero**, **occupato** o **selezionato**, per la data e la fascia scelte in alto.
-- **Vedere la piscina dal posto.** Cliccando un posto la telecamera vola lì, all'altezza di chi è
-  sdraiato sul lettino: si vede la vista vera da quel posto e ci si guarda intorno trascinando.
+  I pulsanti passano dalla vista 3D alla **pianta disegnata a mano**. Ogni posto ha un filo colorato:
+  **libero**, **occupato** o **selezionato**, per la data e la fascia scelte in alto. La scena si apre
+  nell'ora d'oro, poco prima del tramonto.
+- **Vedere la piscina dal posto.** Cliccando un posto (sulla mappa, sulla pianta o nell'elenco) la
+  telecamera vola lì, all'altezza di chi è seduto: si vede la vista da quel posto, con i suoi cuscini
+  e il suo ombrellone in primo piano, e ci si guarda intorno trascinando.
   Le frecce passano al posto precedente o successivo.
 - **Capire dove batte il sole.** Il cursore dell'ora sposta il sole e le ombre nella scena, dall'apertura
-  alla chiusura. Per ogni posto una barra mostra **le ore di sole e di ombra** (alberi, edifici,
-  gazebo vicini), oltre alla distanza dall'acqua, dal bar, dai bagni e dall'area giochi.
+  alla chiusura. Per ogni posto una barra mostra **le ore di sole e di ombra** (palme, cabane e
+  ombrelloni vicini), oltre alla distanza dall'acqua, dai gradini della vasca e dal bar.
 - **Prenotare.** Scelgono data e fascia (giornata intera, mattina, pomeriggio), lasciano nome, email
   e telefono e ricevono subito il **codice della prenotazione** (es. `P-2027-0042`). Si paga alla
   cassa: il sito non chiede pagamenti online.
@@ -161,14 +163,17 @@ https://el-even.vercel.app/piscina/admin chiede la **chiave** impostata in `CHIA
   ogni ordine mostra posto, cliente, prodotti, totale, orario di consegna e note. Si aggiorna da sola
   ogni pochi secondi e **suona** quando arriva un ordine nuovo (il browser chiede di cliccare una volta
   sulla pagina prima di poter suonare). Tienila aperta su un tablet al bar.
-- **Disposizione.** L'editor 3D dei posti, visto dall'alto:
+- **Disposizione.** L'editor dei posti, sulla pianta disegnata (o in 3D):
   - **trascina** un posto per spostarlo; la maniglia o i pulsanti lo **ruotano** (anche con i tasti
     `Q` / `E`; le frecce lo spostano di poco);
-  - **aggiungi** un ombrellone, un lettino, un daybed o un gazebo dalla barra in alto, poi clicca dove
-    metterlo; **duplica** o **elimina** il posto selezionato;
+  - **aggiungi** un ombrellone, un lettino, un daybed, un salottino o una cabana dalla barra in
+    alto, poi clicca dove metterlo; **duplica** o **elimina** il posto selezionato;
   - nel pannello a lato cambi **codice** (es. `A12`), **fila**, **prezzo** della giornata intera, note
     e se il posto è **attivo** (un posto non attivo resta nella mappa ma non si può prenotare);
-  - un posto **sopra un altro, dentro la vasca o fuori dal terreno** diventa rosso, con l'avviso;
+  - l'**ombrellone** si sistema da solo di fianco ai lettini, e due posti vicini si dividono quello
+    che sta in mezzo;
+  - un posto **sopra un altro, dentro la vasca, sopra una palma o fuori dalla terrazza** diventa
+    rosso, con l'avviso;
   - **Annulla** (Ctrl/⌘ + Z) torna indietro di una modifica; **Ripristina** riporta la disposizione
     iniziale;
   - nulla cambia per i clienti finché non premi **Salva disposizione**. Le prenotazioni già fatte
@@ -204,10 +209,13 @@ riga nel foglio.
 | Colori e caratteri | le variabili in cima a [`style.css`](style.css) (`:root`), già con la palette di El-Even |
 | Posti, prezzi, menu, orari | dall'area riservata, senza toccare i file |
 
-- **La forma della piscina.** La pianta 3D (vasca, solarium, bar, bagni, pedana, area giochi, siepi,
-  alberi) è descritta in metri in [`js/core.js`](js/core.js), nell'oggetto `MAPPA`: x verso est,
+- **La forma della piscina.** La terrazza (vasca, bar, palme, fioriere, lanterne) è descritta in metri in [`js/core.js`](js/core.js), nell'oggetto `MAPPA`: x verso est,
   z verso sud, origine al centro della vasca. Se la piscina vera è diversa dal disegno di partenza,
-  si correggono lì i punti del bordo della vasca (`vasca`) e degli altri elementi.
+  si correggono lì le misure della vasca (`vasca`) e degli altri elementi. Il
+  disegno a mano e la scena 3D si aggiornano da soli.
+- **L'arredo.** I modelli e i materiali (lettini, ombrelloni, cabana, palme, bar) sono in
+  [`js/arredo.js`](js/arredo.js) e [`js/forme.js`](js/forme.js), le luci e i colori delle ore del giorno in
+  [`js/scene.js`](js/scene.js) (`setOra`), la pianta a mano in [`js/pianta.js`](js/pianta.js).
 - **La libreria 3D.** La scena usa [three.js](https://threejs.org) (licenza MIT), inclusa nel sito in
   `vendor/three.min.js` così non si carica nulla da altri server. Per aggiornarla si ricostruisce con
   `tools/piscina/build-three.sh`.

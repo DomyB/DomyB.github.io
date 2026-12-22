@@ -1,7 +1,7 @@
 /* =============================================================================
    Sito della piscina: tutto quello che fa il cliente.
    - la mappa 3D (js/scene.js): scegliere giorno, fascia e ora del sole, girare
-     attorno, toccare un posto, "sedersi" lì per vedere la vista;
+     attorno, toccare un posto e trovarsi seduti lì, con la sua vista;
    - il pannello del posto: prezzi, disponibilità, sole e ombra, distanze;
    - la prenotazione, e poi "Le mie prenotazioni": ordini al posto, stato degli
      ordini, annullamento, calendario.
@@ -9,6 +9,7 @@
 import * as C from "./core.js";
 import { chiama, DEMO, nonAnnullabile } from "./api.js";
 import { ancoreInterne } from "./ancore.js";
+import { CARTA, CORSIVO, disegnaBase, disegnaOmbrellone, disegnaPosto } from "./pianta.js";
 
 ancoreInterne();
 
@@ -16,7 +17,7 @@ const cfg = window.PISCINA_CONFIG || {};
 const $ = (id) => document.getElementById(id);
 const CHIAVE_MIE = "piscina-mie-prenotazioni";
 const CHIAVE_CLIENTE = "piscina-cliente";
-const ORDINE_FILE = ["A", "B", "C", "D", "V", "G"];
+const ORDINE_FILE = ["A", "B", "D", "C", "S"];
 
 const stato = {
   conf: null,
@@ -55,9 +56,8 @@ async function avvia() {
   if (dataUrl && /^\d{4}-\d{2}-\d{2}$/.test(dataUrl) && dataUrl >= oggi()) stato.data = dataUrl;
   else if (!C.fascePrenotabili(oggi(), imp()).length && imp().giorniAnticipo > 0) stato.data = C.aggiungiGiorni(oggi(), 1);
   scegliFasciaValida();
-  const adesso = new Date();
-  const h = adesso.getHours() + adesso.getMinutes() / 60;
-  stato.ora = stato.data === oggi() && h >= 7 && h <= 21.5 ? Math.round(h * 4) / 4 : 11;
+  /* Si comincia nell'ora d'oro: il cursore del sole permette di vedere tutte le altre. */
+  stato.ora = C.oraDorata(stato.data, imp());
   $("ora").value = stato.ora;
 
   if (DEMO) {
@@ -78,7 +78,7 @@ async function avvia() {
   collegaEventi();
 
   const posto = par.get("posto");
-  if (posto && trovaPosto(posto.toUpperCase())) seleziona(posto.toUpperCase(), { vola: true });
+  if (posto && trovaPosto(posto.toUpperCase())) seleziona(posto.toUpperCase(), { vista: true });
   const codice = par.get("prenotazione");
   if (codice || location.hash === "#ordina") {
     const salvata = leggiMie().find((m) => m.id === (codice || "").toUpperCase());
@@ -95,18 +95,21 @@ async function avviaScena() {
     s.setLayout(stato.conf.layout);
     s.setStati(statiScena());
     s.setOra(stato.ora, stato.data);
-    if (stato.selezionato) s.seleziona(stato.selezionato, { vola: true });
-    s.on("pronta", () => $("attesa").classList.add("is-via"));
-    setTimeout(() => $("attesa").classList.add("is-via"), 3500);
-    s.on("seleziona", ({ id }) => {
-      seleziona(id, { vola: false });
-      if (s.inVistaPosto()) s.vistaPosto(id);
+    if (stato.selezionato) s.seleziona(stato.selezionato);
+    s.on("pronta", () => {
+      $("attesa").classList.add("is-via");
+      stato.pronta = true;
+      /* Arrivati con un link a un posto: finito il volo d'ingresso, ci si siede. */
+      if (stato.selezionato && !s.inVistaPosto()) s.vistaPosto(stato.selezionato);
     });
+    setTimeout(() => $("attesa").classList.add("is-via"), 3500);
+    s.on("seleziona", ({ id }) => seleziona(id, { vista: true }));
     s.on("clicVuoto", () => { if (stato.vp === "posto") deseleziona(); });
     s.on("sopra", mostraFumetto);
     s.on("vista", ({ modo }) => {
       const pov = modo === "posto";
       document.querySelector(".esperienza").classList.toggle("is-pov", pov);
+      document.querySelector(".esperienza").classList.toggle("is-pianta", modo === "pianta");
       $("pov").hidden = !pov;
       if (pov) {
         $("pov-id").textContent = stato.selezionato || "";
@@ -268,7 +271,7 @@ function disegnaFiltri() {
 }
 
 function plurale(tipo) {
-  return { ombrellone: "Ombrelloni", lettino: "Lettini", daybed: "Daybed", gazebo: "Gazebo" }[tipo] || C.TIPI[tipo].breve;
+  return { ombrellone: "Ombrelloni", lettino: "Lettini", daybed: "Daybed", salotto: "Salottino", gazebo: "Cabana" }[tipo] || C.TIPI[tipo].breve;
 }
 
 function disegnaElenco() {
@@ -295,7 +298,7 @@ function disegnaElenco() {
       b.dataset.id = p.id;
       b.innerHTML = `<strong>${esc(p.id)}</strong>${esc(C.TIPI[p.tipo].breve)}<span>${C.euro(C.prezzoPosto(p, stato.fascia, imp()))}</span>`;
       b.setAttribute("aria-label", `${C.TIPI[p.tipo].breve} ${p.id}, ${etichettaStato(s)}, ${C.euro(C.prezzoPosto(p, stato.fascia, imp()))}`);
-      b.addEventListener("click", () => seleziona(p.id, { vola: true }));
+      b.addEventListener("click", () => seleziona(p.id, { vista: true }));
       b.addEventListener("pointerenter", () => { if (stato.scena) stato.scena.sopra = p.id; });
       b.addEventListener("pointerleave", () => { if (stato.scena && stato.scena.sopra === p.id) stato.scena.sopra = null; });
       grid.appendChild(b);
@@ -315,7 +318,8 @@ function etichettaStato(s) {
 
 /* ================================================================ Posto scelto */
 
-function seleziona(id, { vola = false } = {}) {
+/** Sceglie un posto. Con `vista` ci si siede subito lì; con `vola` la mappa si avvicina e basta. */
+function seleziona(id, { vola = false, vista = false } = {}) {
   if (!trovaPosto(id)) return;
   stato.selezionato = id;
   if (stato.scena) stato.scena.seleziona(id, { vola });
@@ -326,6 +330,7 @@ function seleziona(id, { vola = false } = {}) {
   }
   mostraVista("posto");
   mostraPosto();
+  if (vista && stato.scena && stato.pronta) stato.scena.vistaPosto(id);
   if ($("pov").hidden) altezzaPannello(isStretto() ? "basso" : "alto");
   const u = new URL(location.href);
   u.searchParams.set("posto", id);
@@ -380,7 +385,7 @@ function mostraPosto() {
 
   const d = C.distanze(p);
   $("p-distanze").innerHTML = [
-    ["💧", "Acqua", d.acqua], ["🍹", "Bar", d.bar], ["🚻", "Bagni", d.bagni], ["🚪", "Ingresso", d.ingresso],
+    ["💧", "Acqua", d.acqua], ["🪜", "Gradini", d.gradini], ["🍹", "Bar", d.bar],
   ].map(([i, n, m]) => `<div><span class="ico" aria-hidden="true">${i}</span><dt>${n}</dt><dd>${m} m</dd></div>`).join("");
   $("p-descr").textContent = t.descrizione + (p.note ? " " + p.note : "");
   disegnaSole();
@@ -418,14 +423,14 @@ function disegnaSole() {
   });
   const soli = tratti.filter((t) => t.sole);
   let testo;
-  if (!soli.length) testo = "All'ombra di alberi, edifici o ombrelloni vicini per tutta la giornata.";
-  else if (tratti.length === 1) testo = "Sole diretto tutto il giorno, senza ombre di alberi o edifici.";
+  if (!soli.length) testo = "All'ombra delle palme o degli ombrelloni vicini per tutta la giornata.";
+  else if (tratti.length === 1) testo = "Sole diretto tutto il giorno, senza ombre di palme o ombrelloni vicini.";
   else {
     const lista = soli.map((t) => "dalle " + oraBreve(t.da * 60) + " alle " + oraBreve(t.a * 60));
     testo = "Sole diretto " + (lista.length > 1 ? lista.slice(0, -1).join(", ") + " e " + lista[lista.length - 1] : lista[0]) + "; ombra nel resto della giornata.";
   }
   if (p.tipo === "ombrellone") testo += " L'ombrellone ti ripara quando vuoi.";
-  if (p.tipo === "daybed" || p.tipo === "gazebo") testo += " Il tetto in tela fa ombra sul posto.";
+  if (p.tipo === "gazebo") testo += " Il telo della cabana fa ombra sul letto.";
   box.setAttribute("aria-label", testo);
   $("p-sole-txt").textContent = testo;
   segnaOraSole();
@@ -463,8 +468,7 @@ function vicino(passo) {
   const i = lista.findIndex((p) => p.id === stato.selezionato);
   const n = lista[(i + passo + lista.length) % lista.length];
   if (!n) return;
-  seleziona(n.id);
-  if (stato.scena) stato.scena.vistaPosto(n.id);
+  seleziona(n.id, { vista: true });
 }
 
 /* ================================================================ Prenotazione */
@@ -832,8 +836,9 @@ function disegnaSezioni() {
   const icone = {
     ombrellone: '<svg viewBox="0 0 54 54" class="tipo__ico" fill="none" stroke="#1a1815" stroke-width="1.2" stroke-linecap="round"><circle cx="27" cy="27" r="26" stroke="#d8cfc0"/><path d="M11 25a16 12 0 0 1 32 0z" fill="#7a1b29" stroke="none"/><path d="M21 25a6 12 0 0 1 12 0" fill="#f8f4ed" stroke="none"/><path d="M27 13v28M18 41h18"/></svg>',
     lettino: '<svg viewBox="0 0 54 54" class="tipo__ico" fill="none" stroke="#1a1815" stroke-width="1.2" stroke-linecap="round"><circle cx="27" cy="27" r="26" stroke="#d8cfc0"/><path d="M12 33h21l8-10"/><path d="M15 33v5M32 33v5"/><circle cx="39" cy="15" r="4" fill="#846634" stroke="none"/></svg>',
-    daybed: '<svg viewBox="0 0 54 54" class="tipo__ico" fill="none" stroke="#1a1815" stroke-width="1.2" stroke-linecap="round"><circle cx="27" cy="27" r="26" stroke="#d8cfc0"/><path d="M13 16h28M15 16v22M39 16v22"/><path d="M15 17c4 8 4 14 0 20M39 17c-4 8-4 14 0 20" stroke="#7a1b29"/><rect x="16" y="31" width="22" height="5" fill="#efe9de"/></svg>',
-    gazebo: '<svg viewBox="0 0 54 54" class="tipo__ico" fill="none" stroke="#1a1815" stroke-width="1.2" stroke-linecap="round"><circle cx="27" cy="27" r="26" stroke="#d8cfc0"/><path d="M11 22l16-9 16 9z" fill="#846634" stroke="none"/><path d="M14 22v17M40 22v17M11 39h32"/><path d="M19 33h16v6H19z" fill="#efe9de"/></svg>',
+    daybed: '<svg viewBox="0 0 54 54" class="tipo__ico" fill="none" stroke="#1a1815" stroke-width="1.2" stroke-linecap="round"><circle cx="27" cy="27" r="26" stroke="#d8cfc0"/><rect x="15" y="13" width="24" height="28" fill="#efe9de"/><path d="M27 22v19M15 22h24"/><rect x="17.5" y="15" width="7.5" height="4.6" fill="#7a1b29" stroke="none"/><rect x="29" y="15" width="7.5" height="4.6" fill="#7a1b29" stroke="none"/></svg>',
+    salotto: '<svg viewBox="0 0 54 54" class="tipo__ico" fill="none" stroke="#1a1815" stroke-width="1.2" stroke-linecap="round"><circle cx="27" cy="27" r="26" stroke="#d8cfc0"/><circle cx="27" cy="27" r="6"/><path d="M13 21a7 7 0 0 1 9-8l-1 5-3 3zM41 21a7 7 0 0 0-9-8l1 5 3 3zM13 33a7 7 0 0 0 9 8l-1-5-3-3zM41 33a7 7 0 0 1-9 8l1-5 3-3z" fill="#7a1b29" stroke="none"/></svg>',
+    gazebo: '<svg viewBox="0 0 54 54" class="tipo__ico" fill="none" stroke="#1a1815" stroke-width="1.2" stroke-linecap="round"><circle cx="27" cy="27" r="26" stroke="#d8cfc0"/><path d="M12 15h30M14 15v24M40 15v24"/><path d="M14 16c5 8 4 14 0 21M40 16c-5 8-4 14 0 21" stroke="#846634"/><rect x="18.5" y="31" width="17" height="6" fill="#7a1b29" stroke="none"/></svg>',
   };
   const box = $("tipi");
   box.textContent = "";
@@ -895,40 +900,39 @@ function compilaRecapiti() {
 /* ================================================================ Mini-mappa */
 
 let sfondoMini = null;
+if (document.fonts && document.fonts.load) document.fonts.load("13px 'Nothing You Could Do'").then(() => { sfondoMini = null; }, () => {});
+/** I letti e gli ombrelloni a matita, sotto ai pallini di stato. */
+function disegnaPostiMini(b, ox, oz, s) {
+  const metti = (d, fn) => { b.save(); b.translate(ox + d.x * s, oz + d.z * s); b.scale(s, s); b.rotate(-(d.rot || 0)); fn(b); b.restore(); };
+  for (const p of attivi()) metti(p, (c) => disegnaPosto(c, p.tipo, 1.9));
+  for (const o of stato.scena.pianoOmbrelloni()) metti(o, (c) => { c.globalAlpha = 0.92; disegnaOmbrellone(c, 1.35, 1.9); });
+}
+
 function disegnaMinimappa() {
   const cv = $("minimappa");
   if (!stato.scena || cv.offsetParent === null) return;
   const W = 240, H = 170, dpr = Math.min(2, window.devicePixelRatio || 1);
   if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; sfondoMini = null; }
   const si = C.MAPPA.sito;
-  const s = Math.min((W - 14) / (si.x1 - si.x0), (H - 14) / (si.z1 - si.z0));
-  const ox = W / 2 - ((si.x0 + si.x1) / 2) * s, oz = H / 2 - ((si.z0 + si.z1) / 2) * s;
+  const s = Math.min((W - 12) / (si.x1 - si.x0), (H - 30) / (si.z1 - si.z0 + 0.9));
+  const ox = W / 2 - ((si.x0 + si.x1) / 2) * s, oz = H / 2 + 5 - ((si.z0 + si.z1 + 0.9) / 2) * s;
   const X = (x) => ox + x * s, Z = (z) => oz + z * s;
   const g = cv.getContext("2d");
   if (!sfondoMini) {
+    /* Lo stesso disegno a mano della vista "Pianta", in piccolo. */
     sfondoMini = document.createElement("canvas");
     sfondoMini.width = W * dpr; sfondoMini.height = H * dpr;
     const b = sfondoMini.getContext("2d");
     b.scale(dpr, dpr);
-    const poli = (pts, col) => { b.beginPath(); pts.forEach(([x, z], i) => (i ? b.lineTo(X(x), Z(z)) : b.moveTo(X(x), Z(z)))); b.closePath(); b.fillStyle = col; b.fill(); };
-    const rett = (r, col) => { b.fillStyle = col; b.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s); };
-    /* Una pianta stampata: carta, prato salvia, travertino, acqua color vetro di mare. */
-    b.fillStyle = "#f3eee4"; b.fillRect(0, 0, W, H);
-    b.fillStyle = "#b9c3a2"; b.fillRect(X(si.x0), Z(si.z0), (si.x1 - si.x0) * s, (si.z1 - si.z0) * s);
-    b.strokeStyle = "rgba(26,24,21,0.35)"; b.lineWidth = 0.75;
-    b.strokeRect(X(si.x0) + 0.5, Z(si.z0) + 0.5, (si.x1 - si.x0) * s - 1, (si.z1 - si.z0) * s - 1);
-    poli(C.SOLARIUM, "#ece4d4");
-    poli(C.GIOCHI, "#ddd0b6");
-    rett(C.MAPPA.ingresso, "#a98563");
-    rett(C.MAPPA.pedana, "#9b7656");
-    rett(C.MAPPA.bar, "#c48f73");
-    rett(C.MAPPA.bagni, "#c48f73");
-    poli(C.VASCA, "#7db5b1");
-    b.strokeStyle = "rgba(255,255,255,0.7)"; b.lineWidth = 1; b.stroke();
-    b.fillStyle = "#1a1815"; b.font = "600 7px 'Hanken Grotesk', system-ui"; b.textAlign = "center";
-    if ("letterSpacing" in b) b.letterSpacing = "1.5px";
-    b.fillText("BAR", X(9.9), Z(-13.2));
-    b.fillText("N ↑", W - 14, 14);
+    b.fillStyle = CARTA; b.fillRect(0, 0, W, H);
+    b.save();
+    b.translate(ox, oz); b.scale(s, s);
+    disegnaBase(b, { spess: 1.9, fine: false });
+    b.restore();
+    b.fillStyle = "#26211e"; b.textAlign = "left";
+    b.font = "13px " + CORSIVO; b.fillText("La piscina", 9, 15);
+    b.font = "11px " + CORSIVO; b.textAlign = "right"; b.fillText("N ↑", W - 9, 14);
+    disegnaPostiMini(b, ox, oz, s);
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, cv.width, cv.height);
@@ -939,7 +943,7 @@ function disegnaMinimappa() {
   for (const p of attivi()) {
     const sel = p.id === stato.selezionato;
     g.beginPath();
-    g.arc(X(p.x), Z(p.z), Math.max(2, C.TIPI[p.tipo].raggio * s * 0.5) + (sel ? 1 : 0), 0, Math.PI * 2);
+    g.arc(X(p.x), Z(p.z + (p.tipo === "ombrellone" ? Math.cos(p.rot || 0) * 0.45 : 0)), sel ? 4.4 : 3.1, 0, Math.PI * 2);
     g.fillStyle = sel ? "#d9b25e" : colori[stati[p.id]] || colori.libero;
     g.fill();
     g.lineWidth = sel ? 1.6 : 0.8;
@@ -1059,8 +1063,7 @@ function collegaEventi() {
       if (dd < d) { d = dd; best = p; }
     }
     if (!best) return;
-    seleziona(best.id, { vola: true });
-    if (stato.scena && stato.scena.inVistaPosto()) stato.scena.vistaPosto(best.id);
+    seleziona(best.id, { vista: true });
   });
 
   /* Area cliente. */

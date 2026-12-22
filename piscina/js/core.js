@@ -11,133 +11,46 @@
 /* ------------------------------------------------------------------ Pianta */
 
 export const MAPPA = {
-  /* Il perimetro del terreno. */
-  sito: { x0: -24.5, x1: 24.5, z0: -16.5, z1: 17.6 },
+  /* La terrazza: il perimetro pavimentato in pietra. */
+  sito: { x0: -13.4, x1: 12.6, z0: -8.0, z1: 8.0 },
 
-  /* Il bordo dell'acqua: punti di una curva chiusa e morbida (a fagiolo). */
-  vasca: [
-    [-11.85, 1.5], [-11.0, -1.6], [-9.25, -3.6], [-6.5, -4.4], [-3.75, -4.05],
-    [-1.5, -2.9], [0.75, -2.75], [3.0, -4.55], [6.0, -6.0], [9.25, -6.35],
-    [11.75, -5.35], [12.5, -2.75], [12.35, 0.0], [11.15, 3.15], [8.75, 5.45],
-    [4.75, 6.45], [-1.25, 6.7], [-6.25, 6.15], [-9.75, 4.75],
+  /* L'acqua: un rettangolo, con i gradini per scendere al centro del lato sud. */
+  vasca: { x0: -7.2, x1: 7.2, z0: -3.2, z1: 3.2 },
+  gradini: { x0: -1.5, x1: 1.5 },
+
+  /* Il bancone del bar, con gli sgabelli sul lato sud. */
+  bar: { x0: 7.75, x1: 12.15, z0: 5.05, z1: 6.15 },
+
+  /* Il muretto curvo nell'angolo nord-est: un quarto di cerchio attorno alla palma grande. */
+  angolo: { r: 2.9 },
+
+  /* Palme in vaso: x, z, vaso ("quadro" o "tondo"), scala. */
+  palme: [
+    { x: -8.35, z: -6.45, vaso: "quadro", s: 1.0 },
+    { x: -1.55, z: -6.45, vaso: "quadro", s: 1.08 },
+    { x: 5.05, z: -6.45, vaso: "quadro", s: 1.02 },
+    { x: 11.15, z: -6.65, vaso: "tondo", s: 1.22 },
+    { x: -8.45, z: 6.35, vaso: "quadro", s: 1.05 },
+    { x: 6.6, z: 6.35, vaso: "quadro", s: 0.98 },
+    { x: -0.9, z: 6.1, vaso: "tondo", s: 0.78 },
   ],
-  /* Il solarium pavimentato in pietra attorno alla vasca. */
-  solarium: [
-    [-18.6, 0.6], [-17.9, -4.9], [-15.2, -8.6], [-10.4, -10.1], [-5.2, -9.8],
-    [-1.6, -8.4], [1.9, -8.9], [6.0, -9.3], [11.0, -9.1], [14.9, -7.9],
-    [16.6, -2.6], [15.3, 1.6], [13.9, 6.4], [13.7, 10.6], [11.3, 13.4],
-    [7.0, 13.4], [4.9, 11.6], [-4.8, 11.6], [-9.6, 12.0], [-14.6, 10.4],
-    [-17.6, 5.9],
+  /* Fioriere in pietra con arbusti fioriti. */
+  fioriere: [
+    { x0: 11.45, x1: 12.45, z0: -4.9, z1: 4.4 },
+    { x0: -13.25, x1: -9.35, z0: 5.6, z1: 7.85 },
+    { x0: -13.25, x1: -9.55, z0: -7.85, z1: -6.75 },
   ],
-  /* La pedana di legno all'ingresso (in basso) con il suo semicerchio. */
-  ingresso: { x0: -8.3, x1: 9.3, z0: 11.6, z1: 17.6, arco: { x: 2.4, z: 11.6, r: 3.6 } },
-  /* La pedana rialzata in legno vicino alla vasca (area VIP). */
-  pedana: { x0: 14.4, x1: 19.8, z0: -8.0, z1: -2.2, h: 0.45 },
-  /* Il bar e i servizi (bagni, docce, spogliatoi). */
-  bar: { x0: 5.2, x1: 14.6, z0: -16.0, z1: -11.0 },
-  bagni: { x0: 15.6, x1: 19.9, z0: -16.0, z1: -11.0 },
-  /* L'area giochi per i bambini. */
-  giochi: [
-    [15.4, 2.6], [17.6, 1.4], [21.3, 1.6], [23.4, 3.9], [23.6, 8.6],
-    [22.4, 11.4], [19.6, 12.4], [16.6, 11.2], [15.2, 7.6],
-  ],
-  /* Siepi basse: ogni siepe è una fila di punti. */
-  siepi: [
-    [[-19.6, 1.4], [-19.2, -4.8], [-16.4, -9.4], [-11.0, -11.2], [-6.4, -11.0]],
-    [[-19.4, 8.0], [-17.0, 10.9], [-12.4, 12.6], [-6.6, 13.0], [-1.2, 12.5]],
-    [[6.2, 14.4], [9.4, 15.0], [12.6, 13.6], [14.7, 10.4]],
-    [[-2.2, -12.0], [1.6, -12.0]],
-  ],
-  /* Alberi: [x, z, raggio della chioma, tipo]. tipo: chioma, palma, cespuglio. */
-  alberi: [],
-  /* Vialetti a lastre quadrate: un rettangolo riempito di lastre. */
-  vialetti: [
-    { x0: 1.8, x1: 4.8, z0: -16.2, z1: -9.0 },
-    { x0: 4.8, x1: 20.4, z0: -10.6, z1: -8.8 },
-  ],
-  /* Tavolini con quattro sedie sul prato (non prenotabili). */
-  tavoli: [
-    [-21.9, -0.2], [-21.9, 3.6], [-17.4, 13.6], [-13.4, 14.4],
-  ],
-  vasi: [[-0.6, -10.3], [-0.6, -9.0]],
-  lampioni: [[0.2, 9.6], [4.6, 9.6], [-8.0, 11.8], [9.0, 11.8], [15.0, -9.0]],
-  docce: [[13.2, -8.4], [-17.4, -6.4]],
+  /* Lanterne con la candela, appoggiate a terra. */
+  lanterne: [[-7.9, -3.7], [7.75, -3.75], [-7.85, 3.75], [2.05, 3.95], [-2.05, 3.95], [7.75, 4.1]],
 
   /* I punti di riferimento usati per le distanze mostrate ai clienti. */
   punti: {
-    bar: [10.0, -11.2],
-    bagni: [17.7, -11.0],
-    ingresso: [2.4, 16.8],
-    giochi: [19.4, 6.8],
+    bar: [9.95, 6.7],
+    gradini: [0, 3.2],
   },
 };
 
-/* Alberi e cespugli, generati una volta sola in modo sempre uguale. */
-(function popolaAlberi() {
-  const a = MAPPA.alberi;
-  /* Due file di cespugli tondi in alto a sinistra. */
-  for (let x = -19.6; x <= -3.4; x += 1.55) {
-    a.push([x, -15.1, 0.62, "cespuglio"]);
-    a.push([x + 0.75, -13.55, 0.6, "cespuglio"]);
-  }
-  /* Una siepe di cespugli lungo il lato ovest. */
-  for (let z = -15.4; z <= 16.8; z += 1.45) a.push([-23.6, z, 0.58, "cespuglio"]);
-  /* Arbusti sparsi dietro la siepe in alto a sinistra. */
-  [[-17.9, -11.1], [-15.2, -12.0], [-12.9, -12.4], [-8.6, -12.6], [-4.9, -12.6]]
-    .forEach(([x, z]) => a.push([x, z, 0.75, "cespuglio"]));
-  /* Grandi alberi da ombra. */
-  a.push([-21.2, -11.2, 2.4, "chioma"]);
-  a.push([21.9, -14.4, 1.6, "chioma"]);
-  a.push([22.4, -1.6, 2.1, "chioma"]);
-  a.push([22.6, 14.6, 2.0, "chioma"]);
-  a.push([-1.0, -14.6, 1.4, "chioma"]);
-  /* Alberi più chiari lungo il lato est. */
-  [[22.6, -9.4], [22.8, -6.2], [20.2, 0.4], [17.0, 13.4], [14.4, 15.6]]
-    .forEach(([x, z]) => a.push([x, z, 1.15, "chioma"]));
-  /* Palme: una fila in basso a sinistra e qualcuna attorno alla vasca. */
-  for (let i = 0; i < 5; i++) a.push([-21.0 + i * 2.7, 16.0, 1.6, "palma"]);
-  [[-15.8, -9.8], [-0.4, 11.0], [5.2, 11.0], [13.4, -9.8], [15.0, 2.0], [-19.4, 6.2]]
-    .forEach(([x, z]) => a.push([x, z, 1.5, "palma"]));
-  /* Piccoli arbusti tra i vialetti e attorno all'area giochi. */
-  [[14.0, 12.2], [12.6, 15.6], [10.4, 16.4], [-9.6, 13.6], [-2.6, 13.8], [7.6, -12.6], [0.4, -10.6]]
-    .forEach(([x, z]) => a.push([x, z, 0.55, "cespuglio"]));
-})();
-
 /* --------------------------------------------------------------- Geometria */
-
-/** Campiona una curva chiusa e morbida (Catmull-Rom) che passa per i punti. */
-export function curvaChiusa(punti, perTratto = 10) {
-  const n = punti.length;
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const p0 = punti[(i - 1 + n) % n], p1 = punti[i], p2 = punti[(i + 1) % n], p3 = punti[(i + 2) % n];
-    for (let s = 0; s < perTratto; s++) {
-      const t = s / perTratto, t2 = t * t, t3 = t2 * t;
-      out.push([0, 1].map((k) => 0.5 * (
-        2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
-        (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)));
-    }
-  }
-  return out;
-}
-
-/** Campiona una curva aperta e morbida che passa per i punti (per le siepi). */
-export function curvaAperta(punti, perTratto = 8) {
-  const n = punti.length;
-  if (n < 3) return punti.slice();
-  const out = [];
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = punti[Math.max(0, i - 1)], p1 = punti[i], p2 = punti[i + 1], p3 = punti[Math.min(n - 1, i + 2)];
-    for (let s = 0; s < perTratto; s++) {
-      const t = s / perTratto, t2 = t * t, t3 = t2 * t;
-      out.push([0, 1].map((k) => 0.5 * (
-        2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
-        (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)));
-    }
-  }
-  out.push(punti[n - 1].slice());
-  return out;
-}
 
 export function dentro(poligono, x, z) {
   let c = false;
@@ -176,30 +89,40 @@ export function puntoPiuVicino(poligono, x, z) {
   return best;
 }
 
-/* Poligoni già campionati, calcolati una volta. */
-export const VASCA = curvaChiusa(MAPPA.vasca, 12);
-export const SOLARIUM = curvaChiusa(MAPPA.solarium, 10);
-export const GIOCHI = curvaChiusa(MAPPA.giochi, 8);
-export const CENTRO_VASCA = [-0.4, 0.6];
+/** I quattro angoli di un rettangolo { x0, x1, z0, z1 }. */
+export function angoli(r) { return [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1], [r.x0, r.z1]]; }
+
+export const VASCA = angoli(MAPPA.vasca);
+
+/** L'angolo con cui un posto in (x, z) guarda dritto verso l'acqua. */
+export function versoLaVasca(x, z) {
+  const [px, pz] = dentro(VASCA, x, z) ? [0, 0] : puntoPiuVicino(VASCA, x, z);
+  return Math.atan2(px - x, pz - z);
+}
 
 /* ------------------------------------------------------------- Tipi di posto */
 
+/* "gazebo" è il nome interno delle cabane: resta così perché è scritto nelle prenotazioni già salvate. */
 export const TIPI = {
   ombrellone: {
-    nome: "Ombrellone + 2 lettini", breve: "Ombrellone", persone: 2, prezzo: 25, raggio: 1.45,
-    descrizione: "Un ombrellone con due lettini imbottiti e un tavolino.",
+    nome: "Ombrellone + 2 lettini", breve: "Ombrellone", persone: 2, prezzo: 30, raggio: 1.3,
+    descrizione: "Due lettini affiancati con i cuscini, l'ombrellone bordeaux e un tavolino in pietra.",
   },
   lettino: {
     nome: "Lettino singolo", breve: "Lettino", persone: 1, prezzo: 12, raggio: 0.95,
-    descrizione: "Un lettino imbottito con schienale regolabile.",
+    descrizione: "Un lettino imbottito a bordo vasca, con il suo tavolino.",
   },
   daybed: {
-    nome: "Daybed con tenda", breve: "Daybed", persone: 2, prezzo: 70, raggio: 1.45,
-    descrizione: "Un letto da giorno per due con tende, cuscini e servizio al posto.",
+    nome: "Daybed matrimoniale", breve: "Daybed", persone: 2, prezzo: 70, raggio: 1.45,
+    descrizione: "Un grande letto da giorno per due, con i cuscini e la vista piena sulla vasca.",
+  },
+  salotto: {
+    nome: "Salottino con 4 poltrone", breve: "Salottino", persone: 4, prezzo: 50, raggio: 1.85,
+    descrizione: "Quattro poltrone attorno a un tavolo in pietra, per stare in compagnia.",
   },
   gazebo: {
-    nome: "Gazebo privato", breve: "Gazebo", persone: 4, prezzo: 100, raggio: 2.0,
-    descrizione: "Un gazebo riservato con divano, due lettini e tende chiudibili.",
+    nome: "Cabana privata", breve: "Cabana", persone: 4, prezzo: 100, raggio: 2.1,
+    descrizione: "Una cabana riservata con le tende in lino, un grande letto e i cuscini bordeaux.",
   },
 };
 
@@ -251,75 +174,35 @@ export const MENU_PREDEFINITO = [
   { id: "ghiacciolo", cat: "Gelati e frutta", nome: "Ghiacciolo", desc: "", prezzo: 2, icona: "🧊", attivo: true },
 ];
 
-/** La disposizione iniziale dei posti, ricavata dalla forma della vasca. */
+/** La disposizione iniziale dei posti (la stessa di LAYOUT_PREDEFINITO in backend/Code.gs). */
 export function layoutPredefinito() {
   const posti = [];
-  const lobo = [-6.4, 1.2]; // il centro della parte sinistra (più ampia) della vasca
-
-  /* Posizione a una certa distanza dal bordo dell'acqua, lungo un raggio. */
-  function suRaggio(gradi, distanza) {
-    const a = (gradi * Math.PI) / 180;
-    const dx = Math.cos(a), dz = Math.sin(a);
-    const r = bordoLungoRaggio(lobo, dx, dz);
-    return [lobo[0] + dx * (r + distanza), lobo[1] + dz * (r + distanza)];
-  }
-  function verso(x, z, tx, tz) { return Math.atan2(tx - x, tz - z); }
-  function aggiungi(id, tipo, fila, x, z, rot, prezzo) {
-    posti.push({ id, tipo, fila, x: arrotonda(x, 2), z: arrotonda(z, 2), rot: arrotonda(rot, 3), prezzo, attivo: true });
-  }
-
-  /* Fila A: ombrelloni in prima fila attorno alla parte sinistra della vasca. */
-  [96, 120, 143, 166, 189, 212, 235, 258, 281].forEach((g, i) => {
-    const [x, z] = suRaggio(g, 2.25);
-    aggiungi("A" + (i + 1), "ombrellone", "A", x, z, verso(x, z, lobo[0], lobo[1]), 30);
-  });
-  /* Fila B: ombrelloni in seconda fila, sfalsati. */
-  [131, 154, 177, 200, 223, 246].forEach((g, i) => {
-    const [x, z] = suRaggio(g, 5.0);
-    aggiungi("B" + (i + 1), "ombrellone", "B", x, z, verso(x, z, lobo[0], lobo[1]), 25);
-  });
-  /* Fila C: lettini singoli sul lato nord, rivolti verso l'acqua. */
-  [2.6, 4.4, 6.2, 8.0, 9.8, 11.6].forEach((x, i) => {
-    const z = -7.6 + Math.max(0, (x - 9.8) * 0.35);
-    aggiungi("C" + (i + 1), "lettino", "C", x, z, 0.12 - i * 0.04, 12);
-  });
-  /* Fila D: ombrelloni nel giardino a sud-est. */
-  [[6.6, 9.2], [9.6, 8.8], [12.0, 6.0], [10.6, 11.6]].forEach(([x, z], i) => {
-    aggiungi("D" + (i + 1), "ombrellone", "D", x, z, verso(x, z, 6.0, 2.0), 25);
-  });
-  /* Pedana VIP: due daybed. */
-  aggiungi("V1", "daybed", "V", 15.9, -6.4, verso(15.9, -6.4, 9, -1.5), 70);
-  aggiungi("V2", "daybed", "V", 18.3, -3.8, verso(18.3, -3.8, 9, -1.5), 70);
-  /* Gazebo privati sul prato. */
-  aggiungi("G1", "gazebo", "G", -21.3, -5.0, Math.PI / 2, 100);
-  aggiungi("G2", "gazebo", "G", -21.4, 10.6, verso(-21.4, 10.6, -6.4, 1.2), 100);
+  const aggiungi = (id, tipo, x, z, rot, prezzo) => {
+    posti.push({ id, tipo, fila: id.charAt(0), x, z, rot: arrotonda(rot, 3), prezzo: prezzo || TIPI[tipo].prezzo, attivo: true });
+  };
+  /* A: la zona lounge a nord. Due letti vicini si dividono l'ombrellone che sta in mezzo. */
+  [-6.3, -3.4, 0.3, 3.2, 6.9].forEach((x, i) => aggiungi("A" + (i + 1), "ombrellone", x, -6.05, 0));
+  /* B: i lettini singoli sul lato est, con la testa verso le fioriere. */
+  [-3.7, -2.0, -0.3, 1.4, 3.1].forEach((z, i) => aggiungi("B" + (i + 1), "lettino", 9.7, z, -Math.PI / 2));
+  /* C: la cabana, aperta verso l'acqua. */
+  aggiungi("C1", "gazebo", -11.0, -3.15, Math.PI / 2);
+  /* D: i daybed a sud, con un ombrellone a ciascun capo. */
+  aggiungi("D1", "ombrellone", -6.6, 6.0, Math.PI);
+  aggiungi("D2", "daybed", -3.35, 6.0, Math.PI);
+  aggiungi("D3", "daybed", 1.55, 6.0, Math.PI);
+  aggiungi("D4", "ombrellone", 4.8, 6.0, Math.PI);
+  /* S: il salottino. */
+  aggiungi("S1", "salotto", -10.95, 2.35, Math.PI / 2);
   return posti;
 }
 
 export const NOMI_FILE = {
-  A: "Prima fila",
-  B: "Seconda fila",
-  C: "Lato nord",
-  D: "Giardino",
-  V: "Pedana VIP",
-  G: "Gazebo",
+  A: "Zona lounge",
+  B: "Lettini a bordo vasca",
+  C: "Cabana",
+  D: "Terrazza dei daybed",
+  S: "Salottino",
 };
-
-/** La distanza dal punto (cx, cz) al bordo della vasca lungo la direzione (dx, dz). */
-function bordoLungoRaggio(c, dx, dz) {
-  let best = Infinity;
-  const p = VASCA;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const [ax, az] = p[j], [bx, bz] = p[i];
-    const ex = bx - ax, ez = bz - az;
-    const den = dx * ez - dz * ex;
-    if (Math.abs(den) < 1e-9) continue;
-    const t = ((ax - c[0]) * ez - (az - c[1]) * ex) / den;
-    const u = ((ax - c[0]) * dz - (az - c[1]) * dx) / den;
-    if (t > 0 && u >= 0 && u <= 1 && t < best) best = t;
-  }
-  return best === Infinity ? 0 : best;
-}
 
 /* ------------------------------------------------------------------- Regole */
 
@@ -361,14 +244,12 @@ export function fascePrenotabili(dataIso, imp, adesso = new Date()) {
 
 /** Le distanze a piedi (in linea d'aria) dai punti di interesse. */
 export function distanze(posto) {
-  const acqua = Math.max(0, distanzaDalBordo(VASCA, posto.x, posto.z) - (dentro(VASCA, posto.x, posto.z) ? 0 : 0));
+  const acqua = distanzaDalBordo(VASCA, posto.x, posto.z);
   const d = (p) => Math.round(Math.hypot(p[0] - posto.x, p[1] - posto.z));
   return {
     acqua: Math.max(1, Math.round(acqua)),
+    gradini: d(MAPPA.punti.gradini),
     bar: d(MAPPA.punti.bar),
-    bagni: d(MAPPA.punti.bagni),
-    ingresso: d(MAPPA.punti.ingresso),
-    giochi: d(MAPPA.punti.giochi),
   };
 }
 
@@ -381,13 +262,11 @@ export function problemiPosto(posto, tutti) {
     else out.push("è troppo vicino al bordo della vasca");
   }
   const s = MAPPA.sito;
-  if (posto.x < s.x0 + 0.5 || posto.x > s.x1 - 0.5 || posto.z < s.z0 + 0.5 || posto.z > s.z1 - 0.5) out.push("è fuori dal terreno");
-  for (const b of [MAPPA.bar, MAPPA.bagni]) {
-    if (posto.x > b.x0 - r * 0.6 && posto.x < b.x1 + r * 0.6 && posto.z > b.z0 - r * 0.6 && posto.z < b.z1 + r * 0.6) {
-      out.push("è sopra un edificio");
-      break;
-    }
-  }
+  if (posto.x < s.x0 + 0.5 || posto.x > s.x1 - 0.5 || posto.z < s.z0 + 0.5 || posto.z > s.z1 - 0.5) out.push("è fuori dalla terrazza");
+  const sopra = (b) => posto.x > b.x0 - r * 0.6 && posto.x < b.x1 + r * 0.6 && posto.z > b.z0 - r * 0.6 && posto.z < b.z1 + r * 0.6;
+  if (sopra(MAPPA.bar)) out.push("è sopra il bancone del bar");
+  if (MAPPA.fioriere.some(sopra)) out.push("è sopra una fioriera");
+  if (MAPPA.palme.some((p) => Math.hypot(p.x - posto.x, p.z - posto.z) < r * 0.6 + 0.4)) out.push("è sopra una palma");
   for (const altro of tutti || []) {
     if (altro === posto || altro.id === posto.id || altro.attivo === false) continue;
     const r2 = (TIPI[altro.tipo] || TIPI.ombrellone).raggio;
@@ -423,6 +302,12 @@ export function posizioneSole(dataIso, oreDecimali, imp) {
   const el = Math.asin(Math.max(-1, Math.min(1, sinEl)));
   const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(decl) * Math.cos(lat)) + Math.PI;
   return { altezza: el, azimut: az };
+}
+
+/** L'ora del pomeriggio in cui la luce è più bella: il sole basso, prima del tramonto. */
+export function oraDorata(dataIso, imp) {
+  for (let h = 20.5; h > 12; h -= 0.25) if (posizioneSole(dataIso, h, imp).altezza > 0.215) return h;
+  return 12;
 }
 
 /** La direzione verso il sole nel sistema della mappa (x est, y su, z sud). */

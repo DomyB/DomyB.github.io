@@ -68,10 +68,11 @@ var STATI_ORDINE = ["Nuovo", "In preparazione", "Consegnato", "Annullato"];
 /* ------------------------------------------------- Regole (come in core.js) */
 
 var TIPI = {
-  ombrellone: { nome: "Ombrellone + 2 lettini", persone: 2, prezzo: 25 },
+  ombrellone: { nome: "Ombrellone + 2 lettini", persone: 2, prezzo: 30 },
   lettino: { nome: "Lettino singolo", persone: 1, prezzo: 12 },
-  daybed: { nome: "Daybed con tenda", persone: 2, prezzo: 70 },
-  gazebo: { nome: "Gazebo privato", persone: 4, prezzo: 100 },
+  daybed: { nome: "Daybed matrimoniale", persone: 2, prezzo: 70 },
+  salotto: { nome: "Salottino con 4 poltrone", persone: 4, prezzo: 50 },
+  gazebo: { nome: "Cabana privata", persone: 4, prezzo: 100 },
 };
 
 var FASCE = {
@@ -119,35 +120,22 @@ var MENU_PREDEFINITO = [
 
 /** La disposizione iniziale dei posti: la stessa di layoutPredefinito() in core.js. */
 var LAYOUT_PREDEFINITO = [
-  { id: "A1", tipo: "ombrellone", fila: "A", x: -7.14, z: 8.23, rot: 3.037, prezzo: 30, attivo: true },
-  { id: "A2", tipo: "ombrellone", fila: "A", x: -9.92, z: 7.3, rot: 2.618, prezzo: 30, attivo: true },
-  { id: "A3", tipo: "ombrellone", fila: "A", x: -12.14, z: 5.53, rot: 2.217, prezzo: 30, attivo: true },
-  { id: "A4", tipo: "ombrellone", fila: "A", x: -13.69, z: 3.02, rot: 1.815, prezzo: 30, attivo: true },
-  { id: "A5", tipo: "ombrellone", fila: "A", x: -14.02, z: -0.01, rot: 1.414, prezzo: 30, attivo: true },
-  { id: "A6", tipo: "ombrellone", fila: "A", x: -12.88, z: -2.85, rot: 1.012, prezzo: 30, attivo: true },
-  { id: "A7", tipo: "ombrellone", fila: "A", x: -10.88, z: -5.2, rot: 0.611, prezzo: 30, attivo: true },
-  { id: "A8", tipo: "ombrellone", fila: "A", x: -8.02, z: -6.44, rot: 0.209, prezzo: 30, attivo: true },
-  { id: "A9", tipo: "ombrellone", fila: "A", x: -4.89, z: -6.58, rot: -0.192, prezzo: 30, attivo: true },
-  { id: "B1", tipo: "ombrellone", fila: "B", x: -12.87, z: 8.65, rot: 2.426, prezzo: 25, attivo: true },
-  { id: "B2", tipo: "ombrellone", fila: "B", x: -15.44, z: 5.61, rot: 2.025, prezzo: 25, attivo: true },
-  { id: "B3", tipo: "ombrellone", fila: "B", x: -16.85, z: 1.75, rot: 1.623, prezzo: 25, attivo: true },
-  { id: "B4", tipo: "ombrellone", fila: "B", x: -16.16, z: -2.35, rot: 1.222, prezzo: 25, attivo: true },
-  { id: "B5", tipo: "ombrellone", fila: "B", x: -14.07, z: -5.95, rot: 0.82, prezzo: 25, attivo: true },
-  { id: "B6", tipo: "ombrellone", fila: "B", x: -10.7, z: -8.46, rot: 0.419, prezzo: 25, attivo: true },
-  { id: "C1", tipo: "lettino", fila: "C", x: 2.6, z: -7.6, rot: 0.12, prezzo: 12, attivo: true },
-  { id: "C2", tipo: "lettino", fila: "C", x: 4.4, z: -7.6, rot: 0.08, prezzo: 12, attivo: true },
-  { id: "C3", tipo: "lettino", fila: "C", x: 6.2, z: -7.6, rot: 0.04, prezzo: 12, attivo: true },
-  { id: "C4", tipo: "lettino", fila: "C", x: 8, z: -7.6, rot: 0, prezzo: 12, attivo: true },
-  { id: "C5", tipo: "lettino", fila: "C", x: 9.8, z: -7.6, rot: -0.04, prezzo: 12, attivo: true },
-  { id: "C6", tipo: "lettino", fila: "C", x: 11.6, z: -6.97, rot: -0.08, prezzo: 12, attivo: true },
-  { id: "D1", tipo: "ombrellone", fila: "D", x: 6.6, z: 9.2, rot: -3.058, prezzo: 25, attivo: true },
-  { id: "D2", tipo: "ombrellone", fila: "D", x: 9.6, z: 8.8, rot: -2.655, prezzo: 25, attivo: true },
-  { id: "D3", tipo: "ombrellone", fila: "D", x: 12, z: 6, rot: -2.159, prezzo: 25, attivo: true },
-  { id: "D4", tipo: "ombrellone", fila: "D", x: 10.6, z: 11.6, rot: -2.695, prezzo: 25, attivo: true },
-  { id: "V1", tipo: "daybed", fila: "V", x: 15.9, z: -6.4, rot: -0.953, prezzo: 70, attivo: true },
-  { id: "V2", tipo: "daybed", fila: "V", x: 18.3, z: -3.8, rot: -1.328, prezzo: 70, attivo: true },
-  { id: "G1", tipo: "gazebo", fila: "G", x: -21.3, z: -5, rot: 1.571, prezzo: 100, attivo: true },
-  { id: "G2", tipo: "gazebo", fila: "G", x: -21.4, z: 10.6, rot: 2.131, prezzo: 100, attivo: true },
+  { id: "A1", tipo: "ombrellone", fila: "A", x: -6.3, z: -6.05, rot: 0, prezzo: 30, attivo: true },
+  { id: "A2", tipo: "ombrellone", fila: "A", x: -3.4, z: -6.05, rot: 0, prezzo: 30, attivo: true },
+  { id: "A3", tipo: "ombrellone", fila: "A", x: 0.3, z: -6.05, rot: 0, prezzo: 30, attivo: true },
+  { id: "A4", tipo: "ombrellone", fila: "A", x: 3.2, z: -6.05, rot: 0, prezzo: 30, attivo: true },
+  { id: "A5", tipo: "ombrellone", fila: "A", x: 6.9, z: -6.05, rot: 0, prezzo: 30, attivo: true },
+  { id: "B1", tipo: "lettino", fila: "B", x: 9.7, z: -3.7, rot: -1.571, prezzo: 12, attivo: true },
+  { id: "B2", tipo: "lettino", fila: "B", x: 9.7, z: -2, rot: -1.571, prezzo: 12, attivo: true },
+  { id: "B3", tipo: "lettino", fila: "B", x: 9.7, z: -0.3, rot: -1.571, prezzo: 12, attivo: true },
+  { id: "B4", tipo: "lettino", fila: "B", x: 9.7, z: 1.4, rot: -1.571, prezzo: 12, attivo: true },
+  { id: "B5", tipo: "lettino", fila: "B", x: 9.7, z: 3.1, rot: -1.571, prezzo: 12, attivo: true },
+  { id: "C1", tipo: "gazebo", fila: "C", x: -11, z: -3.15, rot: 1.571, prezzo: 100, attivo: true },
+  { id: "D1", tipo: "ombrellone", fila: "D", x: -6.6, z: 6, rot: 3.142, prezzo: 30, attivo: true },
+  { id: "D2", tipo: "daybed", fila: "D", x: -3.35, z: 6, rot: 3.142, prezzo: 70, attivo: true },
+  { id: "D3", tipo: "daybed", fila: "D", x: 1.55, z: 6, rot: 3.142, prezzo: 70, attivo: true },
+  { id: "D4", tipo: "ombrellone", fila: "D", x: 4.8, z: 6, rot: 3.142, prezzo: 30, attivo: true },
+  { id: "S1", tipo: "salotto", fila: "S", x: -10.95, z: 2.35, rot: 1.571, prezzo: 50, attivo: true },
 ];
 
 /* ------------------------------------------------------------------ Ingressi */

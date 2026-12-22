@@ -54,7 +54,7 @@ function remoto(payload) {
    Modalità dimostrativa: la stessa logica dello script di Google, nel browser.
    ============================================================================= */
 
-const CHIAVE = "piscina-demo-v1";
+const CHIAVE = "piscina-demo-v2";
 
 function carica() {
   let db;
@@ -111,7 +111,7 @@ function semina(db) {
     let seme = 0;
     for (const c of giorno) seme = (seme * 31 + c.charCodeAt(0)) >>> 0;
     const caso = () => ((seme = (seme * 1103515245 + 12345) >>> 0) / 4294967296);
-    const quanti = [11, 7, 4][gi];
+    const quanti = [6, 4, 2][gi];
     const scelti = layout.filter((p) => p.attivo).slice().sort(() => caso() - 0.5).slice(0, quanti);
     scelti.forEach((p, i) => {
       const r = caso();

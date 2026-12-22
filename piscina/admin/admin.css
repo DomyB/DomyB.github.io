@@ -153,8 +153,7 @@ body.admin .site-header { position: relative; z-index: 41; }
 .a-sigla[data-fila="B"] { --c: var(--gold); }
 .a-sigla[data-fila="C"] { --c: #5f7d6c; }
 .a-sigla[data-fila="D"] { --c: var(--pine); }
-.a-sigla[data-fila="V"] { --c: var(--ink); }
-.a-sigla[data-fila="G"] { --c: var(--muted); }
+.a-sigla[data-fila="S"] { --c: var(--ink); }
 
 .a-arrivo {
   display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center;

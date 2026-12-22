@@ -7,6 +7,7 @@
 @font-face { font-family: "Rufina"; src: url("fonts/rufina-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Rufina"; src: url("fonts/rufina-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Playfair Display"; src: url("fonts/playfair-display-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Nothing You Could Do"; src: url("fonts/nothing-you-could-do-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 /* La palette di El-Even: avorio e travertino per la pagina, inchiostro quasi
@@ -314,7 +315,7 @@ p { margin: 0 0 1rem; }
 .pov { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .pov::before {
   content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at center, transparent 60%, rgba(16, 15, 12, 0.34));
+  background: radial-gradient(ellipse at center, transparent 66%, rgba(40, 28, 18, 0.14));
 }
 .pov__testa {
   position: absolute; top: 0.9rem; left: 50%; transform: translateX(-50%);
@@ -334,6 +335,10 @@ p { margin: 0 0 1rem; }
 .pov__azioni button { border: 0; padding: 0.6rem 1.1rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .pov__azioni .tondo { width: 44px; padding: 0; font-size: 1.5rem; line-height: 1; }
 .esperienza.is-pov .hud--alto, .esperienza.is-pov .hud--legenda { opacity: 0; pointer-events: none; }
+/* Su schermi larghi i comandi stanno in alto a sinistra: in basso restano i cuscini e la vasca. */
+@media (min-width: 901px) { .pov__azioni { top: 0.9rem; bottom: auto; left: 0.9rem; transform: none; } }
+/* Sulla pianta disegnata il sole e la mini-mappa non servono: spazio al foglio. */
+.esperienza.is-pianta .hud--sole, .esperienza.is-pianta .minimappa { opacity: 0; pointer-events: none; }
 @media (max-width: 900px) { .esperienza.is-pov .hud--viste { opacity: 0; pointer-events: none; } }
 .hud--alto, .hud--legenda, .minimappa { transition: opacity 0.3s; }
 
@@ -417,7 +422,7 @@ p { margin: 0 0 1rem; }
 .sole-ombra__ore { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; font-variant-numeric: tabular-nums; }
 .sole-ombra__testo { font-size: 0.86rem; color: var(--muted); margin: 0.45rem 0 0; }
 
-.distanze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin: 0 0 1rem; }
+.distanze { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0 0 1rem; }
 .distanze div { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 0.5rem 0.3rem; text-align: center; }
 .distanze dt { font-size: 0.7rem; color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
 .distanze dd { margin: 0; font-weight: 750; font-size: 1.02rem; }
@@ -702,7 +707,7 @@ p { text-wrap: pretty; }
 /* Una vignettatura appena percettibile raccoglie lo sguardo verso la vasca. */
 .scena::after {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(120% 95% at 50% 45%, rgba(26, 24, 21, 0) 62%, rgba(26, 24, 21, 0.16) 100%);
+  background: radial-gradient(120% 95% at 50% 45%, rgba(60, 44, 28, 0) 64%, rgba(60, 44, 28, 0.1) 100%);
 }
 
 .fumetto { background: var(--ink); border-radius: var(--r); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28); }
@@ -758,13 +763,16 @@ p { text-wrap: pretty; }
 /* Sezioni. */
 .sezione { padding: clamp(4.5rem, 9vw, 7.5rem) 0; }
 .sezione h2 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); margin-bottom: 1rem; }
-.tipi { gap: 0; margin-top: 3rem; border-top: 1px solid var(--sand-deep); border-left: 1px solid var(--sand-deep); }
+.tipi { display: flex; flex-wrap: wrap; gap: 0; margin-top: 3rem; border-top: 1px solid var(--sand-deep); border-left: 1px solid var(--sand-deep); }
+/* Cinque proposte: tre e due sulle larghezze medie, tutte in fila su quelle grandi. */
+.tipo { flex: 1 1 min(100%, max(15rem, 30%)); min-width: 0; }
+@media (min-width: 1240px) { .tipo { flex-basis: 0; } }
 .tipo { background: transparent; border: 0; border-right: 1px solid var(--sand-deep); border-bottom: 1px solid var(--sand-deep); box-shadow: none; padding: 2rem 1.8rem 1.8rem; transition: background-color 0.4s var(--ease); }
 .tipo:hover { background: #fff; }
 .tipo__ico { width: 58px; height: 58px; margin-bottom: 1.4rem; }
 .tipo h3 { font-size: 1.65rem; }
 .tipo__prezzi { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 0.4rem; }
-.tipo__prezzi div { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; }
+.tipo__prezzi div { white-space: nowrap; font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
 .tipo__prezzi strong { font-weight: 400; font-size: 1.7rem; letter-spacing: -0.01em; text-transform: none; margin-top: 0.15rem; }
 .menu-vetrina { column-gap: 3.5rem; margin-top: 3rem; }
 .menu-vetrina h3 { font-size: 1.6rem; border-bottom: 1px solid var(--sand-deep); padding-bottom: 0.5rem; margin-bottom: 0.7rem; }
@@ -828,8 +836,9 @@ p { text-wrap: pretty; }
   .scena { position: absolute; inset: 0; }
   .minimappa { display: none; }
   .hud--alto { top: 0.6rem; left: 0.6rem; right: 0.6rem; }
-  .hud--viste { top: auto; bottom: calc(var(--peek, 118px) + 4.1rem); right: 0.6rem; flex-direction: column; }
-  .hud--viste button { padding: 0.45rem 0.55rem; font-size: 0.78rem; }
+  .hud--viste { top: auto; bottom: calc(var(--peek, 118px) + 4.1rem); right: 0.6rem; }
+  .esperienza.is-pianta .hud--viste { bottom: calc(var(--peek, 118px) + 0.6rem); }
+  .hud--viste button { padding: 0.5rem 0.7rem; font-size: 0.62rem; }
   .hud--sole { bottom: calc(var(--peek, 118px) + 0.6rem); left: 0.6rem; right: 0.6rem; max-width: none; }
   .segmenti button { padding: 0.45rem 0.6rem; font-size: 0.82rem; }
 
@@ -862,7 +871,7 @@ p { text-wrap: pretty; }
 
 @media (max-width: 560px) {
   .campi-2 { grid-template-columns: 1fr; gap: 0; }
-  .distanze { grid-template-columns: repeat(2, 1fr); }
+  .distanze { grid-template-columns: repeat(3, 1fr); }
   .dialogo { width: 100%; max-height: 94vh; margin: auto 0 0; border-radius: var(--r) 22px 0 0; }
   .dialogo__testa h2 { font-size: 1.35rem; }
   .giorno { min-width: 3rem; padding: 0.25rem 0.4rem; }
