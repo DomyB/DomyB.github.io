@@ -6,7 +6,6 @@ export const home: HomeMessages = {
   chapters: {
     door: "La porte",
     house: "La maison",
-    rooms: "Les chambres",
     day: "Au fil du jour",
     streets: "Le quartier",
     next: "La suite",
@@ -20,6 +19,7 @@ export const home: HomeMessages = {
       other: "Une maison, {count} chambres, et une histoire qui commence sur le pas de la porte.",
     },
     cue: "L’histoire",
+    enter: "Entrez dans la maison",
     fallbackImageAlt: "La fontaine de Trevi, à Rome, illuminée la nuit",
   },
   book: {
@@ -32,13 +32,9 @@ export const home: HomeMessages = {
   },
   house: {
     title: "Une maison, <accent>et non</accent> un hôtel",
-    lead: "Entre la porte de la rue et celle de votre chambre, toute une maison à vivre comme il vous plaira : des pièces où lire, une table où s’attarder, un escalier poli par un siècle de pas.",
-    rowLabel: "Les pièces de la maison, à faire défiler",
-    ownDoor: "Et puis, votre porte à vous.",
   },
   rooms: {
-    title: { one: "Une chambre, <accent>sans pareille</accent>", other: "{count} chambres, <accent>pas deux pareilles</accent>" },
-    lead: "{body} Choisissez un étage sur le dessin, ou une chambre par son nom.",
+    lead: "{body} Touchez un étage et entrez.",
     sleeps: { one: "{n} personne", other: "{n} personnes" },
     size: "{n} m²",
     allLink: "Toutes les chambres, côte à côte",

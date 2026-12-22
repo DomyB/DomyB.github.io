@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChapterNav, type Chapter } from "@/components/chapter-nav";
 import { DayStory } from "@/components/day-story";
-import { DragRow } from "@/components/drag-row";
+import { DoorPlate } from "@/components/door-plate";
 import { HouseExplorer } from "@/components/house-explorer";
+import type { TourStop } from "@/components/house-tour";
 import { PreviewNotice } from "@/components/sample";
 import { ScrollText } from "@/components/scroll-text";
 import { StayForm } from "@/components/stay-form";
@@ -54,12 +55,46 @@ export default async function HomePage() {
     ? [
         { id: "the-door", numeral: "I", label: t.chapters.door },
         { id: "the-house", numeral: "II", label: t.chapters.house },
-        { id: "the-rooms", numeral: "III", label: t.chapters.rooms },
-        { id: "a-day", numeral: "IV", label: t.chapters.day },
-        { id: "the-streets", numeral: "V", label: t.chapters.streets },
-        { id: "next-chapter", numeral: "VI", label: t.chapters.next },
+        { id: "a-day", numeral: "III", label: t.chapters.day },
+        { id: "the-streets", numeral: "IV", label: t.chapters.streets },
+        { id: "next-chapter", numeral: "V", label: t.chapters.next },
       ]
     : [];
+
+  /* The stops of the visit: the rooms, from the ground up, and the rooms everyone shares. */
+  const visit: TourStop[] = units.map(({ content: u, ops, canBook: open }) => ({
+    id: u.slug,
+    name: u.name,
+    numeral: u.numeral,
+    level: u.level,
+    mood: u.mood,
+    summary: u.summary,
+    floor: u.specs.floor,
+    facts: [u.specs.sleeps ? f.plural(u.specs.sleeps, t.rooms.sleeps) : null, u.specs.sizeSqm ? fmt(t.rooms.size, { n: f.number(u.specs.sizeSqm) }) : null].filter((fact): fact is string => Boolean(fact)),
+    rate: open && ops?.nightlyRateCents ? fmt(m.client.explorer.perNight, { rate: f.money(ops.nightlyRateCents) }) : null,
+    href: `/rooms/${u.slug}`,
+    hrefLabel: m.client.explorer.see,
+    bookHref: open ? `/book?unit=${u.slug}` : null,
+    photos: u.tour.map(({ image, line }) => ({ ...u.images[image], line })),
+  }));
+  const shared: TourStop | null = house
+    ? {
+        id: "shared",
+        name: house.name,
+        numeral: "",
+        level: 0,
+        mood: "",
+        summary: "",
+        floor: m.client.explorer.shared,
+        facts: [],
+        rate: null,
+        href: "/about",
+        hrefLabel: t.door.storyLink,
+        bookHref: null,
+        // From the front door inwards.
+        photos: (["hall", "salon", "table"] as const).flatMap((at) => house.story.shared.filter((s) => s.image === at).map((s) => ({ ...house.images[at], title: s.name, line: s.body }))),
+      }
+    : null;
 
   const opening: HouseImage = house?.images.opening ?? { src: "/photos/rome-trevi-fountain.jpg", alt: t.hero.fallbackImageAlt, width: 2560, height: 1106 };
 
@@ -92,9 +127,14 @@ export default async function HomePage() {
               {house ? f.plural(units.length, t.hero.lead, { count: roomCount.toLowerCase() }) : `${property.promise}.`}
             </p>
             {house ? (
-              <a href="#prologue" className="cue eyebrow hidden text-center text-white/80 hover:text-white sm:block">
-                {t.hero.cue}
-              </a>
+              <>
+                <a href="#the-house" className="btn btn-light w-full backdrop-blur-[2px] sm:hidden">
+                  {t.hero.enter}
+                </a>
+                <a href="#prologue" className="cue eyebrow hidden text-center text-white/80 hover:text-white sm:block">
+                  {t.hero.cue}
+                </a>
+              </>
             ) : null}
           </div>
         </div>
@@ -115,7 +155,7 @@ export default async function HomePage() {
       ) : null}
 
       {/* Prologue */}
-      <section id="prologue" className="shell scroll-mt-24 py-28 sm:py-40">
+      <section id="prologue" className="shell scroll-mt-24 py-20 sm:py-40">
         <p className="eyebrow text-center text-brass" data-reveal="fade">
           {t.prologue}
         </p>
@@ -127,26 +167,30 @@ export default async function HomePage() {
 
       {house ? (
         <>
-          {/* I. The door */}
+          {/* I. The door: pressed, it opens on the hall */}
           <section id="the-door" className="on-dark scroll-mt-0 overflow-hidden bg-pine text-white" aria-labelledby="ch-door">
-            <div className="shell grid items-center gap-14 py-24 sm:py-36 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-24">
-              <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-                <Plate image={house.images.facade} sizes="(min-width: 1024px) 42vw, 92vw" className="aspect-[3/4]" drift />
-                <Plate image={house.images.key} sizes="(min-width: 1024px) 18vw, 44vw" className="absolute -bottom-10 -right-4 aspect-square w-[46%] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] sm:-right-10" delay={350} />
-              </div>
-              <div className="pt-6 lg:pt-0">
+            <div className="shell grid gap-9 py-16 sm:py-36 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[1fr_auto] lg:gap-x-24">
+              <div className="lg:col-start-2 lg:self-end">
                 <ChapterMark numeral="I" dark>
                   {t.chapters.door}
                 </ChapterMark>
-                <h2 id="ch-door" className="display mt-8 text-5xl leading-[1.02] sm:text-7xl" data-reveal>
+                <h2 id="ch-door" className="display mt-6 text-[2.7rem] leading-[1.02] sm:mt-8 sm:text-7xl" data-reveal>
                   {house.story.door.title[0]} <span className="accent text-plaster">{house.story.door.title[1]}</span>
                 </h2>
-                <div className="mt-8 max-w-xl space-y-5 text-lg text-white/80" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
-                  {house.story.door.body.map((p) => (
-                    <p key={p}>{p}</p>
+              </div>
+              <div className="relative mx-auto w-full max-w-md lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-center">
+                <DoorPlate facade={house.images.facade} hall={house.images.hall} next="#the-house" />
+                <Plate image={house.images.key} sizes="18vw" className="pointer-events-none !absolute -bottom-10 -right-10 hidden aspect-square w-[34%] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] lg:block" delay={350} />
+              </div>
+              <div className="lg:col-start-2 lg:self-start">
+                <div className="max-w-xl space-y-5 text-lg text-white/80" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+                  {house.story.door.body.map((p, i) => (
+                    <p key={p} className={i ? "hidden sm:block" : ""}>
+                      {p}
+                    </p>
                   ))}
                 </div>
-                <p className="mt-10" data-reveal style={{ "--d": "220ms" } as React.CSSProperties}>
+                <p className="mt-7 sm:mt-10" data-reveal style={{ "--d": "220ms" } as React.CSSProperties}>
                   <Link href="/about" className="link-draw eyebrow">
                     {t.door.storyLink}
                   </Link>
@@ -155,78 +199,22 @@ export default async function HomePage() {
             </div>
           </section>
 
-          {/* II. The house: the rooms everyone shares */}
-          <section id="the-house" className="py-24 sm:py-36" aria-labelledby="ch-house">
-            <div className="shell grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-end">
-              <div>
-                <ChapterMark numeral="II">{t.chapters.house}</ChapterMark>
-                <h2 id="ch-house" className="display mt-8 text-5xl leading-[1.02] sm:text-7xl" data-reveal>
-                  {accented(t.house.title, "accent text-rosso")}
-                </h2>
-              </div>
-              <p className="max-w-xl text-lg text-muted lg:justify-self-end" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
-                {t.house.lead}
-              </p>
-            </div>
-            <DragRow label={t.house.rowLabel} className="mt-14 sm:mt-20">
-              {house.story.shared.map((s, i) => {
-                const image = house.images[s.image];
-                return (
-                  <figure key={s.name} className={`w-[78vw] sm:w-[44vw] lg:w-[34vw] ${i % 2 ? "sm:mt-16" : ""}`}>
-                    <div className="relative aspect-[4/5] overflow-hidden bg-stone">
-                      <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 34vw, (min-width: 640px) 44vw, 78vw" className="object-cover" style={{ objectPosition: image.focus }} />
-                    </div>
-                    <figcaption className="mt-5 flex items-baseline gap-4">
-                      <span className="numeral text-brass">{String(i + 1).padStart(2, "0")}</span>
-                      <span>
-                        <span className="display block text-3xl">{s.name}</span>
-                        <span className="mt-1 block text-muted">{s.body}</span>
-                      </span>
-                    </figcaption>
-                  </figure>
-                );
-              })}
-              <div className="flex w-[70vw] flex-col justify-center sm:w-[30vw] lg:w-[24vw]">
-                <p className="display text-3xl sm:text-4xl">{t.house.ownDoor}</p>
-                <a href="#the-rooms" className="link-draw eyebrow mt-6 self-start">
-                  {t.chapters.rooms}
-                </a>
-              </div>
-            </DragRow>
-          </section>
-
-          {/* III. The rooms */}
-          <section id="the-rooms" className="scroll-mt-10 bg-travertine py-24 sm:py-36" aria-labelledby="ch-rooms">
+          {/* II. The house: it opens, floor by floor, and every room can be walked into */}
+          <section id="the-house" className="scroll-mt-0 bg-travertine py-16 sm:py-32" aria-labelledby="ch-house">
             <div className="shell">
-              <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-end">
+              <div className="grid gap-5 sm:gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-end">
                 <div>
-                  <ChapterMark numeral="III">{t.chapters.rooms}</ChapterMark>
-                  <h2 id="ch-rooms" className="display mt-8 text-5xl leading-[1.02] sm:text-7xl" data-reveal>
-                    {accented(f.plural(units.length, t.rooms.title, { count: roomCount }), "accent text-rosso")}
+                  <ChapterMark numeral="II">{t.chapters.house}</ChapterMark>
+                  <h2 id="ch-house" className="display mt-6 text-[2.7rem] leading-[1.02] sm:mt-8 sm:text-7xl" data-reveal>
+                    {accented(t.house.title, "accent text-rosso")}
                   </h2>
                 </div>
                 <p className="max-w-xl text-lg text-muted lg:justify-self-end" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
                   {fmt(t.rooms.lead, { body: house.story.rooms.body })}
                 </p>
               </div>
-              <div className="mt-14 sm:mt-20" data-reveal>
-                <HouseExplorer
-                  rooms={units.map(({ content: u, ops, canBook: open }) => ({
-                    slug: u.slug,
-                    name: u.name,
-                    numeral: u.numeral,
-                    level: u.level,
-                    mood: u.mood,
-                    summary: u.summary,
-                    floor: u.specs.floor,
-                    facts: [u.specs.sleeps ? f.plural(u.specs.sleeps, t.rooms.sleeps) : null, u.specs.sizeSqm ? fmt(t.rooms.size, { n: f.number(u.specs.sizeSqm) }) : null].filter((fact): fact is string => Boolean(fact)),
-                    rate: open && ops?.nightlyRateCents ? f.money(ops.nightlyRateCents) : null,
-                    canBook: open,
-                    image: u.images[u.cover],
-                  }))}
-                />
-              </div>
-              <p className="mt-16" data-reveal>
+              <div className="mt-9 sm:mt-16">{shared ? <HouseExplorer rooms={visit} shared={shared} /> : null}</div>
+              <p className="mt-10 text-center md:mt-16 md:text-left">
                 <Link href="/rooms" className="link-draw eyebrow">
                   {t.rooms.allLink}
                 </Link>
@@ -234,26 +222,26 @@ export default async function HomePage() {
             </div>
           </section>
 
-          {/* IV. A day here */}
+          {/* III. A day here */}
           <section id="a-day" aria-labelledby="ch-day">
-            <div className="shell py-24 sm:pb-10 sm:pt-36 lg:pb-0">
-              <ChapterMark numeral="IV">{t.chapters.day}</ChapterMark>
-              <h2 id="ch-day" className="display mt-8 max-w-4xl text-5xl leading-[1.02] sm:text-7xl" data-reveal>
+            <div className="shell pb-9 pt-16 sm:pb-10 sm:pt-36 lg:pb-0">
+              <ChapterMark numeral="III">{t.chapters.day}</ChapterMark>
+              <h2 id="ch-day" className="display mt-6 max-w-4xl text-[2.7rem] leading-[1.02] sm:mt-8 sm:text-7xl" data-reveal>
                 {accented(t.day.title, "accent text-rosso")}
               </h2>
             </div>
             <DayStory steps={house.story.day} />
           </section>
 
-          {/* V. The streets around it */}
+          {/* IV. The streets around it */}
           <section id="the-streets" className="on-dark relative overflow-hidden bg-night text-white" aria-labelledby="ch-streets">
             <div className="absolute inset-0">
               <Image src={house.images.street.src} alt="" fill sizes="100vw" className="drift object-cover opacity-45" />
               <div className="absolute inset-0 bg-gradient-to-r from-night via-night/80 to-night/30" aria-hidden="true" />
             </div>
-            <div className="shell relative grid gap-14 py-24 sm:py-36 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
+            <div className="shell relative grid gap-10 py-16 sm:gap-14 sm:py-36 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
               <div>
-                <ChapterMark numeral="V" dark>
+                <ChapterMark numeral="IV" dark>
                   {t.chapters.streets}
                 </ChapterMark>
                 <h2 id="ch-streets" className="display mt-8 text-5xl leading-[1.02] sm:text-7xl" data-reveal>
@@ -277,7 +265,7 @@ export default async function HomePage() {
                         <span className="display text-2xl">{p.name}</span>
                         <span className="eyebrow ml-3 text-white/55">{p.kind}</span>
                       </span>
-                      <span className="tabular-nums text-white/75">{formatDistance(p.km, f)}</span>
+                      <span className="shrink-0 whitespace-nowrap tabular-nums text-white/75">{formatDistance(p.km, f)}</span>
                     </li>
                   ))}
               </ol>
@@ -311,10 +299,10 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* VI. What comes next: the villa */}
+      {/* V. What comes next: the villa */}
       <section id="next-chapter" className="on-dark bg-pine text-white" aria-labelledby="home-villa">
         <div className="grid lg:grid-cols-2">
-          <div className="relative min-h-[26rem] overflow-hidden lg:min-h-[48rem]" data-reveal="shutter">
+          <div className="relative min-h-[19rem] overflow-hidden sm:min-h-[26rem] lg:min-h-[48rem]" data-reveal="shutter">
             <Image
               src={house ? house.images.villa.src : "/photos/countryside-walk.jpg"}
               alt={house ? house.images.villa.alt : t.villa.fallbackImageAlt}
@@ -324,8 +312,8 @@ export default async function HomePage() {
               style={{ objectPosition: house?.images.villa.focus }}
             />
           </div>
-          <div className="flex flex-col justify-center px-[clamp(1.25rem,5vw,5rem)] py-20 sm:py-28">
-            <ChapterMark numeral={house ? "VI" : "·"} dark>
+          <div className="flex flex-col justify-center px-[clamp(1.25rem,5vw,5rem)] py-14 sm:py-28">
+            <ChapterMark numeral={house ? "V" : "·"} dark>
               {t.villa.mark}
             </ChapterMark>
             <h2 id="home-villa" className="display mt-8 text-5xl leading-[1.02] sm:text-6xl" data-reveal>
@@ -347,7 +335,7 @@ export default async function HomePage() {
       </section>
 
       {/* The last page is the guest's own. */}
-      <section className="shell py-28 text-center sm:py-40" aria-labelledby="home-close">
+      <section className="shell py-20 text-center sm:py-40" aria-labelledby="home-close">
         <p className="eyebrow text-brass" data-reveal="fade">
           {t.close.mark}
         </p>

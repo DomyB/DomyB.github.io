@@ -23,6 +23,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Des lunettes de lecture posées sur un livre ouvert, sur un couvre-lit blanc" },
       { alt: "Une salle de bains carrelée de vert sauge, un peignoir de soie suspendu à la porte" },
     ],
+    tour: [
+      { line: "Ici, le matin entre par le jardin, pas par la rue." },
+      { line: "Un lit en noyer, du linge blanc, une lampe restée allumée pour vous." },
+      { line: "Le coin le plus paisible de la maison : l’endroit rêvé pour finir son livre." },
+      { line: "Et la surprise : la salle de bains, toujours dans son vert sauge d’origine." },
+    ],
     stepInside: {
       frames: [{ caption: "Par la porte du jardin" }, { caption: "Dans la lumière du matin" }, { caption: "La salle de bains vert sauge" }],
     },
@@ -47,6 +53,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Un robinet de laiton patiné au-dessus d’une baignoire blanche" },
       { alt: "Fenêtres à volets sur des façades ocre et terre cuite, le long d’une rue de Rome" },
     ],
+    tour: [
+      { line: "La pièce autour de laquelle la maison a été bâtie : hauts plafonds, rideaux jusqu’au sol." },
+      { line: "Juste à côté, un salon rien que pour vous." },
+      { line: "Faites couler un bain. Ces robinets de laiton ont connu des journées plus longues que la vôtre." },
+      { line: "Puis ouvrez les persiennes : du balcon, toute la rue est à vos pieds." },
+    ],
     stepInside: {
       frames: [{ caption: "La clé tourne" }, { caption: "Quelques pas dans la chambre" }, { caption: "Et, du balcon, la rue" }],
     },
@@ -69,6 +81,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Un canapé en lin clair et son plaid tricoté, des gravures encadrées et des guéridons en bois" },
       { alt: "Une table et des chaises blanches près d’une fenêtre voilée de rideaux légers" },
       { alt: "Une baignoire îlot en pierre près d’un palmier, entre les murs de la salle de bains" },
+    ],
+    tour: [
+      { line: "Bois sombre, lampes en laiton. Fermez les persiennes, et l’après-midi reste dehors." },
+      { line: "Un coin de lin clair, pour l’heure où personne ne vous cherche." },
+      { line: "Une table près de la fenêtre, pour deux cafés et aucun programme." },
+      { line: "Et voilà pourquoi on demande cette chambre par son nom : la baignoire en pierre." },
     ],
     stepInside: {
       frames: [{ caption: "Devant la porte" }, { caption: "Volets mi-clos" }, { caption: "Le bain de pierre" }],
@@ -93,6 +111,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Un salon aux tons neutres et chauds, des suspensions en rotin et un canapé gris" },
       { alt: "Les toits et les coupoles de Rome sous un ciel du soir très doux" },
       { alt: "La coupole de Saint-Pierre au lever du soleil, derrière des statues de pierre" },
+    ],
+    tour: [
+      { line: "En haut de l’escalier, un lit bas et des tons clairs et chauds." },
+      { line: "Des lampes en rotin, un canapé, et la ville qui s’apaise en contrebas." },
+      { line: "Ouvrez la porte de la terrasse : les toits de Rome, tous à la fois." },
+      { line: "Aux premières lueurs, la coupole de Saint-Pierre se détache au-dessus des toits." },
     ],
     stepInside: {
       frames: [{ caption: "Sous la lanterne" }, { caption: "On monte jusqu’à la chambre" }, { caption: "Et l’on sort sur la terrasse" }],

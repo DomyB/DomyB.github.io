@@ -23,6 +23,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Unas gafas de leer sobre un libro abierto, encima de una colcha blanca" },
       { alt: "Un baño alicatado en verde salvia, con una bata de seda colgada en la puerta" },
     ],
+    tour: [
+      { line: "Aquí la mañana entra por el jardín, no por la calle." },
+      { line: "Una cama de nogal, sábanas blancas y una lámpara encendida para ti." },
+      { line: "El rincón más tranquilo de la casa: el sitio perfecto para terminar el libro." },
+      { line: "Y la sorpresa: el baño, todavía en su verde salvia original." },
+    ],
     stepInside: {
       frames: [{ caption: "Por la puerta del jardín" }, { caption: "Hacia la luz de la mañana" }, { caption: "El baño verde" }],
     },
@@ -47,6 +53,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Grifo de latón envejecido sobre una bañera blanca" },
       { alt: "Ventanas con contraventanas en fachadas ocres y terracota de una calle romana" },
     ],
+    tour: [
+      { line: "La habitación en torno a la cual se construyó la casa: techos altos, cortinas hasta el suelo." },
+      { line: "Al lado, una sala de estar solo para ti." },
+      { line: "Llena la bañera. Estos grifos de latón han visto días más largos que el tuyo." },
+      { line: "Y abre las contraventanas: desde el balcón, toda la calle queda a tus pies." },
+    ],
     stepInside: {
       frames: [{ caption: "Gira la llave" }, { caption: "Los primeros pasos dentro" }, { caption: "Y, desde el balcón, la calle" }],
     },
@@ -69,6 +81,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Sofá de lino claro con una manta de punto, láminas enmarcadas y mesitas auxiliares de madera" },
       { alt: "Mesa y sillas blancas junto a una ventana con visillos" },
       { alt: "Bañera exenta de piedra junto a una palmera, en un baño rodeado de muros" },
+    ],
+    tour: [
+      { line: "Madera oscura, lámparas de latón. Cierra las contraventanas y la tarde se queda fuera." },
+      { line: "Un rincón en lino claro, para la hora en que nadie te busca." },
+      { line: "Una mesa junto a la ventana, para dos cafés y ningún plan." },
+      { line: "Y por esto la piden por su nombre: la bañera de piedra." },
     ],
     stepInside: {
       frames: [{ caption: "Ante la puerta" }, { caption: "Contraventanas entornadas" }, { caption: "La bañera de piedra" }],
@@ -93,6 +111,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Sala de estar en tonos neutros y cálidos, con lámparas colgantes de ratán y un sofá gris" },
       { alt: "Tejados y cúpulas de Roma bajo un cielo suave de atardecer" },
       { alt: "La cúpula de San Pedro al amanecer, vista tras unas figuras de piedra tallada" },
+    ],
+    tour: [
+      { line: "En lo alto de la escalera, una cama baja y colores claros y cálidos." },
+      { line: "Lámparas de ratán, un sofá y la ciudad que se va callando ahí abajo." },
+      { line: "Abre la puerta de la terraza: los tejados de Roma, todos a la vez." },
+      { line: "Con la primera luz, la cúpula de San Pedro se recorta nítida sobre los tejados." },
     ],
     stepInside: {
       frames: [{ caption: "Bajo el farol" }, { caption: "Arriba, la habitación" }, { caption: "Y fuera, la terraza" }],

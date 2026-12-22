@@ -5,7 +5,6 @@ export const home: HomeMessages = {
   chapters: {
     door: "La soglia",
     house: "La casa",
-    rooms: "Le stanze",
     day: "Una giornata",
     streets: "Il quartiere",
     next: "Il seguito",
@@ -19,6 +18,7 @@ export const home: HomeMessages = {
       other: "Una casa, {count} stanze e una storia che comincia sulla soglia.",
     },
     cue: "La storia",
+    enter: "Entra in casa",
     fallbackImageAlt: "La Fontana di Trevi illuminata, di notte",
   },
   book: {
@@ -31,13 +31,9 @@ export const home: HomeMessages = {
   },
   house: {
     title: "Una casa, <accent>non</accent> un albergo",
-    lead: "Tra il portone e la tua porta c’è una casa da vivere come vuoi: angoli dove leggere, una tavola a cui attardarsi, una scala consumata da un secolo di passi.",
-    rowLabel: "Gli spazi della casa, scorri di lato",
-    ownDoor: "E poi, la tua porta.",
   },
   rooms: {
-    title: { one: "Una stanza, <accent>unica</accent>", other: "{count} stanze, <accent>nessuna uguale all’altra</accent>" },
-    lead: "{body} Scegli un piano sul disegno, o un nome.",
+    lead: "{body} Tocca un piano ed entra.",
     sleeps: { one: "{n} posto letto", other: "{n} posti letto" },
     size: "{n} m²",
     allLink: "Tutte le stanze, a confronto",

@@ -72,6 +72,8 @@ export type UnitContent = {
   /** Index into `images` of the picture used on cards and at the top of the page. */
   cover: number;
   stepInside: StepInside | null;
+  /** The visit from the drawing of the house: the photographs in the order you look around, each with one line of the story. */
+  tour: { image: number; line: string }[];
   /** Defaults used when the unit is first created in the database. */
   defaults: { maxGuests: number; minNights: number };
 };
@@ -126,6 +128,12 @@ export const unitCatalogue: UnitContent[] = [
         { image: 4, caption: "The green bathroom" },
       ],
     },
+    tour: [
+      { image: 0, line: "Morning comes in from the garden here, not from the street." },
+      { image: 2, line: "A walnut bed, white linen, a lamp left on for you." },
+      { image: 3, line: "The quietest corner of the house: the right place to finish the book." },
+      { image: 4, line: "And the surprise: the bathroom, still in its original sage green." },
+    ],
     defaults: { maxGuests: 2, minNights: 1 },
   },
   {
@@ -167,6 +175,12 @@ export const unitCatalogue: UnitContent[] = [
         { image: 4, caption: "And from the balcony, the street" },
       ],
     },
+    tour: [
+      { image: 0, line: "The room the house was built around: high ceilings, curtains to the floor." },
+      { image: 2, line: "Next door, a sitting room that is only yours." },
+      { image: 3, line: "Run the bath. These brass taps have seen longer days than this one." },
+      { image: 4, line: "Then open the shutters: from the balcony, the whole street is below you." },
+    ],
     defaults: { maxGuests: 4, minNights: 1 },
   },
   {
@@ -208,6 +222,12 @@ export const unitCatalogue: UnitContent[] = [
         { image: 4, caption: "The stone bath" },
       ],
     },
+    tour: [
+      { image: 0, line: "Dark wood, brass lamps. Close the shutters and the afternoon stays outside." },
+      { image: 2, line: "A corner in pale linen, for the hour when nobody is looking for you." },
+      { image: 3, line: "A table by the window, for two coffees and no plans." },
+      { image: 4, line: "And this is why guests ask for the room by name: the stone bath." },
+    ],
     defaults: { maxGuests: 3, minNights: 1 },
   },
   {
@@ -249,6 +269,12 @@ export const unitCatalogue: UnitContent[] = [
         { image: 4, caption: "Out onto the terrace" },
       ],
     },
+    tour: [
+      { image: 0, line: "At the top of the stairs, a low bed and warm, pale colours." },
+      { image: 2, line: "Rattan lamps, a sofa, the city gone quiet below." },
+      { image: 3, line: "Open the door to the terrace: the roofs of Rome, all at once." },
+      { image: 4, line: "At first light, the dome of St Peter’s stands clear above them." },
+    ],
     defaults: { maxGuests: 2, minNights: 1 },
   },
 ];

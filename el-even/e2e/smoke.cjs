@@ -72,11 +72,18 @@ async function webhook(payload, { sign = true } = {}) {
 
   /* ------------------------------------------------- One house, one address */
   console.log("\nThe house");
-  check("home: the story is told in chapters", (await page.locator("#the-door, #the-house, #the-rooms, #a-day, #the-streets, #next-chapter").count()) === 6 && (await page.locator("#the-door h2").innerText()).replace(/\s+/g, " ").includes("Every stay begins with a key"));
-  await page.getByRole("tab", { name: /La Loggia/ }).click();
-  check("home: choosing a floor of the house shows its room", (await page.getByRole("tabpanel").innerText()).includes("stone bath") && (await page.getByRole("tabpanel").getByRole("link", { name: "See the room" }).getAttribute("href")) === "/rooms/la-loggia");
-  await page.getByRole("tab", { name: /La Loggia/ }).press("ArrowRight");
-  check("home: the rooms can be stepped through from the keyboard", (await page.getByRole("tab", { name: /Altana/ }).getAttribute("aria-selected")) === "true");
+  check("home: the story is told in chapters", (await page.locator("#the-door, #the-house, #a-day, #the-streets, #next-chapter").count()) === 5 && (await page.locator("#the-door h2").innerText()).replace(/\s+/g, " ").includes("Every stay begins with a key"));
+  await page.getByRole("button", { name: "Open the door" }).click();
+  check("home: the front door opens on the hall", await page.getByText("Come in. Your room is up the stairs.").isVisible());
+  const visit = page.getByRole("dialog", { name: "A visit to the house" });
+  const floor = async () => visit.locator(".tour-floor[aria-current=true]").getAttribute("aria-label");
+  const until = async (test) => { for (let i = 0; i < 30 && !(await test()); i++) await page.waitForTimeout(100); return test(); };
+  await page.getByRole("button", { name: "La Loggia: step in" }).click();
+  check("home: choosing a floor of the house walks into its room", (await floor()) === "La Loggia" && (await visit.getByRole("region", { name: "La Loggia" }).getByRole("link", { name: "See the room" }).getAttribute("href")) === "/rooms/la-loggia");
+  await page.keyboard.press("ArrowUp");
+  check("home: the stairs can be climbed from the keyboard", await until(async () => (await floor()) === "L’Altana"));
+  await page.keyboard.press("Escape");
+  check("home: Escape leaves the visit", await until(async () => !(await visit.isVisible())));
   await page.goto(`${BASE}/apartments`);
   check("old apartment addresses lead to the rooms", page.url().endsWith("/rooms"));
   check("rooms: all four are listed floor by floor and compared", (await page.getByRole("heading", { level: 2 }).allInnerTexts()).slice(0, 4).join("|") === "Il Giardino|Piano Nobile|La Loggia|L’Altana" && (await page.getByRole("table").getByRole("row").count()) === 5);
@@ -514,6 +521,17 @@ async function webhook(payload, { sign = true } = {}) {
       check(`${label}: ${path.split("?")[0]} fits the screen without sideways scrolling`, await noOverflow(m));
     }
     if (label === "phone") {
+      await m.goto(BASE);
+      await m.getByRole("button", { name: "Piano Nobile: step in" }).tap();
+      await m.waitForTimeout(900);
+      const inside = await m.getByRole("dialog", { name: "A visit to the house" }).getByRole("heading", { name: "Piano Nobile" }).boundingBox();
+      check("phone: pressing a floor of the house fills the screen with its room", inside && inside.y > 0 && inside.y + inside.height < viewport.height);
+      await m.goBack();
+      await m.waitForTimeout(700);
+      check("phone: the back button returns to the house", !(await m.getByRole("dialog", { name: "A visit to the house" }).isVisible()) && new URL(m.url()).pathname === "/");
+      await m.getByRole("button", { name: "18:30, The golden hour" }).tap();
+      await m.waitForTimeout(900);
+      check("phone: the day moves to the hour that is pressed", (await m.locator(".day .tabular-nums").first().innerText()) === "18:30");
       await m.goto(BASE);
       await m.getByRole("button", { name: "Open menu" }).click();
       const menu = m.getByRole("dialog", { name: "Menu" });

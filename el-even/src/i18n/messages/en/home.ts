@@ -9,7 +9,6 @@ export const home = {
   chapters: {
     door: "The door",
     house: "The house",
-    rooms: "The rooms",
     day: "A day here",
     streets: "The streets",
     next: "What comes next",
@@ -21,6 +20,7 @@ export const home = {
     /** {count} is a number word from roomNumbers, lower-cased. */
     lead: { one: "One house, one room, and a story that begins at the door.", other: "One house, {count} rooms, and a story that begins at the door." },
     cue: "The story",
+    enter: "Step into the house",
     fallbackImageAlt: "The Trevi Fountain in Rome, lit at night",
   },
   book: {
@@ -33,15 +33,10 @@ export const home = {
   },
   house: {
     title: "A home, <accent>not</accent> a hotel",
-    lead: "Between the front door and your own there is a house to use as you please: rooms to read in, a table to linger at, a staircase worn by a century of feet.",
-    rowLabel: "Rooms of the house, scroll sideways",
-    ownDoor: "And then, your own door.",
   },
   rooms: {
-    /** {count} is a number word from roomNumbers. */
-    title: { one: "One room, <accent>one of a kind</accent>", other: "{count} rooms, <accent>no two alike</accent>" },
     /** {body} is the house's own paragraph about its rooms. */
-    lead: "{body} Choose a floor on the drawing, or a name.",
+    lead: "{body} Tap a floor and step inside.",
     sleeps: { one: "Sleeps {n}", other: "Sleeps {n}" },
     size: "{n} sqm",
     allLink: "All the rooms, side by side",

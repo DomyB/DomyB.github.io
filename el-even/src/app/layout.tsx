@@ -37,7 +37,7 @@ export const viewport: Viewport = { themeColor: "#f8f4ed", width: "device-width"
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale, m } = await getI18n();
   return (
-    <html lang={locale} suppressHydrationWarning className={`${rufina.variable} ${hanken.variable} ${playfair.variable} h-full antialiased`}>
+    <html data-scroll-behavior="smooth" lang={locale} suppressHydrationWarning className={`${rufina.variable} ${hanken.variable} ${playfair.variable} h-full antialiased`}>
       <head>
         {/* Lets the stylesheet hold back scroll reveals only when the script that shows them can run. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.js='1'" }} />

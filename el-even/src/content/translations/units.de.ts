@@ -23,6 +23,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Eine Lesebrille auf einem aufgeschlagenen Buch, liegen gelassen auf einer weißen Tagesdecke" },
       { alt: "Ein salbeigrün gefliestes Bad, an der Tür hängt ein seidener Morgenmantel" },
     ],
+    tour: [
+      { line: "Hier kommt der Morgen aus dem Garten herein, nicht von der Straße." },
+      { line: "Ein Bett aus Nussbaum, weiße Wäsche, eine Lampe, die für Sie brennt." },
+      { line: "Die ruhigste Ecke des Hauses – genau richtig, um das Buch zu Ende zu lesen." },
+      { line: "Und die Überraschung: das Bad, noch immer in seinem ursprünglichen Salbeigrün." },
+    ],
     stepInside: {
       frames: [{ caption: "Durch die Gartentür" }, { caption: "Hinein ins Morgenlicht" }, { caption: "Das grüne Bad" }],
     },
@@ -47,6 +53,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Ein patinierter Messinghahn über einer weißen Badewanne" },
       { alt: "Fensterläden an ocker- und terrakottafarbenen Häusern entlang einer römischen Straße" },
     ],
+    tour: [
+      { line: "Um dieses Zimmer herum wurde das Haus gebaut: hohe Decken, bodenlange Vorhänge." },
+      { line: "Gleich nebenan ein Wohnzimmer, das nur Ihnen gehört." },
+      { line: "Lassen Sie sich ein Bad ein. Diese Messinghähne haben schon längere Tage gesehen." },
+      { line: "Dann öffnen Sie die Läden: Vom Balkon aus liegt Ihnen die ganze Straße zu Füßen." },
+    ],
     stepInside: {
       frames: [{ caption: "Der Schlüssel dreht sich" }, { caption: "Ein paar Schritte ins Zimmer" }, { caption: "Und vom Balkon: die Straße" }],
     },
@@ -69,6 +81,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Helles Leinensofa mit Strickdecke, gerahmte Drucke und Beistelltische aus Holz" },
       { alt: "Weißer Tisch und Stühle an einem Fenster mit zarten Vorhängen" },
       { alt: "Frei stehende Steinwanne neben einer Palme in einem ummauerten Bad" },
+    ],
+    tour: [
+      { line: "Dunkles Holz, Messinglampen. Läden zu, und der Nachmittag bleibt draußen." },
+      { line: "Eine Ecke in hellem Leinen, für die Stunde, in der niemand nach Ihnen sucht." },
+      { line: "Ein Tisch am Fenster, für zwei Kaffee und keine Pläne." },
+      { line: "Und deshalb fragen Gäste nach genau diesem Zimmer: die Wanne aus Stein." },
     ],
     stepInside: {
       frames: [{ caption: "An der Tür" }, { caption: "Die Läden halb geschlossen" }, { caption: "Die Steinwanne" }],
@@ -93,6 +111,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Wohnzimmer in warmen Naturtönen mit Pendelleuchten aus Rattan und einem grauen Sofa" },
       { alt: "Dächer und Kirchenkuppeln Roms unter einem sanften Abendhimmel" },
       { alt: "Die Kuppel des Petersdoms bei Sonnenaufgang, hinter gemeißelten Steinfiguren" },
+    ],
+    tour: [
+      { line: "Ganz oben an der Treppe: ein niedriges Bett und helle, warme Farben." },
+      { line: "Rattanlampen, ein Sofa, und unten wird die Stadt still." },
+      { line: "Öffnen Sie die Tür zur Terrasse: die Dächer Roms, alle auf einmal." },
+      { line: "Im ersten Licht steht die Kuppel des Petersdoms klar über den Dächern." },
     ],
     stepInside: {
       frames: [{ caption: "Unter der Laterne" }, { caption: "Hinauf ins Zimmer" }, { caption: "Hinaus auf die Terrasse" }],

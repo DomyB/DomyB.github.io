@@ -3,12 +3,13 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { HouseImage } from "@/content/house";
+import { DaySwipe } from "./day-swipe";
 
 export type DayStep = { time: string; title: string; body: string; image: HouseImage };
 
 /** A day in the house. On wide screens the photograph stays in place while
-    the hours scroll past it and it changes with them; on phones each hour is
-    simply a photograph with its text. The page scrolls normally throughout. */
+    the hours scroll past it and it changes with them; smaller screens get the
+    whole day on one screen (day-swipe.tsx). The page scrolls normally throughout. */
 export function DayStory({ steps }: { steps: DayStep[] }) {
   const [active, setActive] = useState(0);
   const items = useRef<(HTMLLIElement | null)[]>([]);
@@ -25,9 +26,13 @@ export function DayStory({ steps }: { steps: DayStep[] }) {
   }, []);
 
   return (
-    <div className="lg:grid lg:grid-cols-2">
+    <>
+    <div className="lg:hidden">
+      <DaySwipe steps={steps} />
+    </div>
+    <div className="hidden grid-cols-2 lg:grid">
       {/* The photograph that stays. */}
-      <div className="sticky top-0 hidden h-[100svh] overflow-hidden lg:block" aria-hidden="true">
+      <div className="sticky top-0 h-[100svh] overflow-hidden" aria-hidden="true">
         {steps.map((s, i) => (
           <div key={s.time} className="absolute inset-0 transition-opacity duration-[1400ms] ease-out" style={{ opacity: i === active ? 1 : 0 }}>
             <Image
@@ -49,7 +54,7 @@ export function DayStory({ steps }: { steps: DayStep[] }) {
         </div>
       </div>
 
-      <ol className="lg:py-[18svh]">
+      <ol className="py-[18svh]">
         {steps.map((s, i) => (
           <li
             key={s.time}
@@ -57,14 +62,10 @@ export function DayStory({ steps }: { steps: DayStep[] }) {
               items.current[i] = el;
             }}
             data-index={i}
-            className="flex flex-col justify-center lg:min-h-[76svh] lg:px-[clamp(2rem,6vw,6rem)]"
+            className="flex min-h-[76svh] flex-col justify-center px-[clamp(2rem,6vw,6rem)]"
           >
-            <div className="relative aspect-[4/5] w-full overflow-hidden sm:aspect-[16/10] lg:hidden">
-              <Image src={s.image.src} alt={s.image.alt} fill sizes="100vw" className="object-cover" style={{ objectPosition: s.image.focus }} />
-            </div>
-            <div className={`px-[clamp(1.25rem,4vw,3.5rem)] py-12 transition-opacity duration-700 lg:px-0 lg:py-0 ${i === active ? "lg:opacity-100" : "lg:opacity-30"}`}>
-              <p className="numeral text-brass lg:hidden">{s.time}</p>
-              <p className="eyebrow hidden text-brass lg:block">
+            <div className={`transition-opacity duration-700 ${i === active ? "opacity-100" : "opacity-30"}`}>
+              <p className="eyebrow text-brass">
                 {String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
               </p>
               <h3 className="display mt-3 text-4xl sm:text-6xl">{s.title}</h3>
@@ -74,5 +75,6 @@ export function DayStory({ steps }: { steps: DayStep[] }) {
         ))}
       </ol>
     </div>
+    </>
   );
 }

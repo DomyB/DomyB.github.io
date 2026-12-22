@@ -23,6 +23,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Occhiali da lettura su un libro aperto, lasciato sul copriletto bianco" },
       { alt: "Un bagno piastrellato verde salvia, con una vestaglia di seta appesa alla porta" },
     ],
+    tour: [
+      { line: "Qui il mattino entra dal giardino, non dalla strada." },
+      { line: "Un letto in noce, lenzuola bianche, una lampada lasciata accesa per te." },
+      { line: "L’angolo più silenzioso della casa: quello giusto per finire il libro." },
+      { line: "E la sorpresa: il bagno, ancora nel suo verde salvia originale." },
+    ],
     stepInside: {
       frames: [{ caption: "Dalla porta del giardino" }, { caption: "Nella luce del mattino" }, { caption: "Il bagno verde" }],
     },
@@ -47,6 +53,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Un rubinetto in ottone anticato sopra una vasca bianca" },
       { alt: "Persiane su facciate color ocra e terracotta, lungo una strada romana" },
     ],
+    tour: [
+      { line: "La stanza attorno a cui è nata la casa: soffitti alti, tende fino a terra." },
+      { line: "Accanto, un salotto che è soltanto tuo." },
+      { line: "Riempi la vasca. L’ottone di questi rubinetti ha visto giornate più lunghe della tua." },
+      { line: "Poi apri le persiane: dal balcone, la strada è tutta sotto di te." },
+    ],
     stepInside: {
       frames: [{ caption: "La chiave gira" }, { caption: "Pochi passi, e sei dentro" }, { caption: "E dal balcone, la strada" }],
     },
@@ -69,6 +81,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Un divano in lino chiaro con un plaid di maglia, stampe incorniciate e tavolini di legno" },
       { alt: "Tavolo e sedie bianchi accanto a una finestra con tende leggere" },
       { alt: "Una vasca in pietra freestanding accanto a una palma, in un bagno cinto da muri" },
+    ],
+    tour: [
+      { line: "Legno scuro, lampade d’ottone. Chiudi le persiane e il pomeriggio resta fuori." },
+      { line: "Un angolo in lino chiaro, per l’ora in cui nessuno ti cerca." },
+      { line: "Un tavolo accanto alla finestra, per due caffè e nessun programma." },
+      { line: "Ed ecco perché gli ospiti la chiedono per nome: la vasca in pietra." },
     ],
     stepInside: {
       frames: [{ caption: "Sulla soglia" }, { caption: "Persiane socchiuse" }, { caption: "La vasca in pietra" }],
@@ -93,6 +111,12 @@ export const units: Record<string, Translation<UnitContent>> = {
       { alt: "Un salotto in toni neutri e caldi, con lampade a sospensione in rattan e un divano grigio" },
       { alt: "Tetti e cupole di Roma sotto un tenue cielo serale" },
       { alt: "La cupola di San Pietro all’alba, oltre alcune figure scolpite nella pietra" },
+    ],
+    tour: [
+      { line: "In cima alle scale, un letto basso e colori chiari e caldi." },
+      { line: "Lampade in rattan, un divano, la città che si fa silenziosa là sotto." },
+      { line: "Apri la porta della terrazza: i tetti di Roma, tutti insieme." },
+      { line: "Alle prime luci, la cupola di San Pietro si staglia nitida sopra i tetti." },
     ],
     stepInside: {
       frames: [{ caption: "Sotto la lanterna" }, { caption: "Su, fino alla stanza" }, { caption: "Fuori, in terrazza" }],

@@ -64,6 +64,8 @@ The four rooms in the file today (Il Giardino, Piano Nobile, La Loggia, L’Alta
 
 The map on `/location` is drawn with Leaflet on OpenStreetMap tiles. Old `/apartments` addresses redirect to `/rooms`.
 
+On the home page the house is a drawing that opens floor by floor (`src/components/house-explorer.tsx`, drawn in `house-drawing.tsx`). Pressing a floor opens the visit (`house-tour.tsx`): dragging sideways looks around the room, scrolling up and down takes the stairs, and the phone's back button leaves. A room's place in the drawing is its `level`; the photographs of the visit, and the one line of story that goes with each, are its `tour`. The shared rooms come from `house.story.shared`.
+
 "Step inside" is art-directed per room in the same file: three stills (door, interior, view or strongest feature), each with its own crop focus and caption, and an optional short video.
 
 ## Languages
