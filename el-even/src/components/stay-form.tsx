@@ -74,7 +74,7 @@ export function StayForm({
     <form
       action="/book"
       method="get"
-      className={layout === "row" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.7fr_0.7fr_0.7fr_auto] lg:items-end" : layout === "open" ? "grid gap-10" : "grid gap-4"}
+      className={layout === "row" ? "stay-row grid gap-x-10 gap-y-1 sm:grid-cols-2 sm:gap-y-5 lg:grid-cols-[1.7fr_0.7fr_0.7fr_auto] lg:items-end" : layout === "open" ? "grid gap-10" : "grid gap-5"}
       onSubmit={(e) => {
         if (!checkIn || !checkOut) {
           e.preventDefault();
@@ -101,7 +101,7 @@ export function StayForm({
           <div className={layout === "row" ? "sm:col-span-2 lg:col-span-1" : ""}>{dates}</div>
           <div className={layout === "stack" ? "grid grid-cols-2 gap-3" : "contents"}>{guests}</div>
           {layout === "stack" ? estimate : null}
-          <button type="submit" className="btn btn-primary w-full lg:w-auto">
+          <button type="submit" className={`btn btn-primary w-full lg:w-auto ${layout === "row" ? "mt-5 sm:col-span-2 sm:mt-2 lg:col-span-1 lg:mt-0" : "mt-2"}`}>
             {submit}
           </button>
         </>

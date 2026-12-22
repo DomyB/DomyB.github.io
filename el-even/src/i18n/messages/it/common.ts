@@ -8,8 +8,6 @@ export const common: CommonMessages = {
     socialImageAlt: "La Fontana di Trevi, di notte",
   },
   footer: {
-    invitation: "La porta è aperta.",
-    invitationAccent: "Entra pure.",
     theHouse: "La casa",
     forGuests: "Per gli ospiti",
     footerNav: "Piè di pagina",

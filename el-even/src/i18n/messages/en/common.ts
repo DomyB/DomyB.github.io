@@ -10,8 +10,6 @@ export const common = {
     socialImageAlt: "The Trevi Fountain in Rome at night",
   },
   footer: {
-    invitation: "The door is open.",
-    invitationAccent: "Come in.",
     theHouse: "The house",
     forGuests: "For guests",
     footerNav: "Footer",

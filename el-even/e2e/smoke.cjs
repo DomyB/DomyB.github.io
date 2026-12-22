@@ -84,6 +84,8 @@ async function webhook(payload, { sign = true } = {}) {
   check("home: the stairs can be climbed from the keyboard", await until(async () => (await floor()) === "L’Altana"));
   await page.keyboard.press("Escape");
   check("home: Escape leaves the visit", await until(async () => !(await visit.isVisible())));
+  await page.getByRole("button", { name: "23:00, The house at night" }).click();
+  check("home: choosing an hour turns the day to it", await until(async () => (await page.locator(".day-clock").innerText()) === "23:00" && (await page.locator(".day-words li").last().evaluate((el) => el.style.opacity)) === "1"));
   const bare = await ctx({ javaScriptEnabled: false });
   const barePage = await bare.newPage();
   await barePage.goto(BASE);
@@ -537,7 +539,7 @@ async function webhook(payload, { sign = true } = {}) {
       check("phone: the back button returns to the house", !(await m.getByRole("dialog", { name: "A visit to the house" }).isVisible()) && new URL(m.url()).pathname === "/");
       await m.getByRole("button", { name: "18:30, The golden hour" }).tap();
       await m.waitForTimeout(900);
-      check("phone: the day moves to the hour that is pressed", (await m.locator(".day .tabular-nums").first().innerText()) === "18:30");
+      check("phone: the day moves to the hour that is pressed", (await m.locator(".day-clock").innerText()) === "18:30");
       await m.goto(BASE);
       await m.getByRole("button", { name: "Open menu" }).click();
       const menu = m.getByRole("dialog", { name: "Menu" });

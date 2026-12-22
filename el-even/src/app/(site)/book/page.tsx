@@ -96,12 +96,12 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const anyPlaceholder = bookable.some((u) => !u.content.verified);
   const guestsLine = [f.plural(stay.adults, m.common.count.adults), stay.children ? f.plural(stay.children, m.common.count.children) : null].filter(Boolean).join(", ");
   const maxGuests = Math.max(2, ...bookable.map((u) => u.ops!.maxGuests));
-  const accent = (c: string) => <span className="accent text-rosso">{c}</span>;
+  const accent = (c: string) => <span className="accent">{c}</span>;
 
   if (bookable.length === 0) {
     return (
       <div className="shell py-24 sm:py-32">
-        <p className="eyebrow text-brass">{t.closed.eyebrow}</p>
+        <p className="kicker">{t.closed.eyebrow}</p>
         <h1 className="display mt-6 text-6xl sm:text-8xl">{t.closed.title}</h1>
         <p className="mt-8 max-w-xl text-lg text-muted">{t.closed.lead}</p>
         <a href={`mailto:${property.contact.email}?subject=${encodeURIComponent(t.closed.emailSubject)}`} className="btn btn-primary mt-8">
@@ -129,7 +129,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
           <Steps current={3} />
           <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-20">
             <div>
-              <p className="eyebrow text-brass">{d.eyebrow}</p>
+              <p className="kicker">{d.eyebrow}</p>
               <h1 className="display mt-4 text-5xl sm:text-7xl">{d.title}</h1>
               {user && isStaff(user.role) ? (
                 <p className="mt-10 border-l-2 border-warn bg-warn/5 px-4 py-3">
@@ -145,7 +145,6 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
 
                   <fieldset className="grid gap-7">
                     <legend className="mb-6 flex w-full items-baseline gap-4 border-b border-ink pb-3">
-                      <span className="numeral text-brass">01</span>
                       <span className="display text-3xl">{d.who.legend}</span>
                     </legend>
                     {user ? (
@@ -187,7 +186,6 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
 
                   <fieldset className="grid gap-7">
                     <legend className="mb-6 flex w-full items-baseline gap-4 border-b border-ink pb-3">
-                      <span className="numeral text-brass">02</span>
                       <span className="display text-3xl">{d.ready.legend}</span>
                       <span className="ml-auto text-sm text-muted">{d.ready.optional}</span>
                     </legend>
@@ -229,7 +227,6 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
 
                   <fieldset>
                     <legend className="mb-6 flex w-full items-baseline gap-4 border-b border-ink pb-3">
-                      <span className="numeral text-brass">03</span>
                       <span className="display text-3xl">{d.payment.legend}</span>
                     </legend>
                     {options.length ? (
@@ -278,7 +275,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
                   <Photo image={room.images[room.cover]} sizes="(min-width: 1024px) 36vw, 92vw" className="h-full w-full object-cover" />
                 </div>
                 <div className="p-6 sm:p-8">
-                  <h2 id="summary" className="eyebrow flex items-center justify-between text-brass">
+                  <h2 id="summary" className="kicker flex items-center justify-between">
                     {t.summary.title}
                     <span className="numeral normal-case">{room.numeral}</span>
                   </h2>
@@ -326,7 +323,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         </div>
         <div className="shell max-w-3xl py-10 sm:py-14 lg:mx-0 lg:px-[clamp(2rem,5vw,5rem)]">
           <Steps current={1} />
-          <p className="eyebrow mt-12 text-brass">{t.dates.eyebrow}</p>
+          <p className="kicker mt-12">{t.dates.eyebrow}</p>
           <h1 className="display mt-4 text-5xl sm:text-7xl">
             {rich(t.dates.title, { em: accent })}
           </h1>
@@ -350,7 +347,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
       <Steps current={2} />
       <div className="mt-12 flex flex-wrap items-end justify-between gap-8">
         <div>
-          <p className="eyebrow text-brass">
+          <p className="kicker">
             {[fmt(t.rooms.dates, { from: f.date(stay.checkIn, "short"), to: f.date(stay.checkOut) }), nights > 0 ? f.plural(nights, m.common.count.nights) : null, guestsLine].filter(Boolean).join(" · ")}
           </p>
           <h1 className="display mt-4 text-5xl sm:text-7xl">
@@ -381,7 +378,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
                 </Link>
                 <div className="flex flex-col justify-between gap-8 p-6 sm:p-9">
                   <div>
-                    <p className="eyebrow flex items-center gap-4 text-brass">
+                    <p className="kicker flex items-center gap-4">
                       <span className="numeral normal-case">{u.content.numeral}</span>
                       <span className="h-px w-8 bg-brass" aria-hidden="true" />
                       {specs.floor ?? t.rooms.house}

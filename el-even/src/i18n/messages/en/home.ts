@@ -19,7 +19,6 @@ export const home = {
     line2: "in <accent>Rome</accent>",
     /** {count} is a number word from roomNumbers, lower-cased. */
     lead: { one: "One house, one room, and a story that begins at the door.", other: "One house, {count} rooms, and a story that begins at the door." },
-    cue: "The story",
     enter: "Step into the house",
     fallbackImageAlt: "The Trevi Fountain in Rome, lit at night",
   },

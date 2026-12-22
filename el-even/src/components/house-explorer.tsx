@@ -13,19 +13,20 @@ import { HouseTour, type TourStart, type TourStop } from "./house-tour";
    its own photograph. Pressing a floor walks into that room; underneath it is
    an ordinary link to the room's page, so a press made before the page's code
    has arrived, or without it, still leads to the room.
-   Positions are in the drawing's own units: 360 across, 536 down. */
+   Positions are in the drawing's own units: 360 across, 600 down. The last
+   22 of every floor carry the name of the room, under its photograph. */
 const W = 360;
-const H = 536;
+const H = 600;
 type Box = { x: number; y: number; w: number; h: number };
 const FLOORS: Box[] = [
-  { x: 26, y: 372, w: 124, h: 112 }, // ground, beside the front door
-  { x: 26, y: 256, w: 268, h: 112 }, // first, the piano nobile
-  { x: 26, y: 150, w: 268, h: 102 }, // second
-  { x: 84, y: 66, w: 192, h: 78 }, // under the roof
+  { x: 28, y: 434, w: 111, h: 120 }, // ground, beside the front door
+  { x: 28, y: 297, w: 265, h: 131 }, // first, the piano nobile
+  { x: 28, y: 170, w: 265, h: 122 }, // second
+  { x: 94, y: 65, w: 172, h: 93 }, // under the roof
 ];
-const HALL: Box = { x: 153, y: 372, w: 54, h: 112 };
-const SALON: Box = { x: 210, y: 372, w: 84, h: 112 };
-const POOL: Box = { x: 26, y: 495, w: 308, h: 37 };
+const HALL: Box = { x: 141, y: 434, w: 56, h: 120 };
+const SALON: Box = { x: 199, y: 434, w: 94, h: 120 };
+const POOL: Box = { x: 28, y: 568, w: 304, h: 30 };
 
 const place = (b: Box): React.CSSProperties => ({ left: `${(b.x / W) * 100}%`, top: `${(b.y / H) * 100}%`, width: `${(b.w / W) * 100}%`, height: `${(b.h / H) * 100}%` });
 
@@ -36,8 +37,8 @@ function split(b: Box, i: number, n: number): Box {
 }
 
 const Arrow = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-    <path d="M5 12h14M13 6l6 6-6 6" />
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" className="casa-go" aria-hidden="true">
+    <path d="M2 12h20M16 6.5l6 5.500-6 5.500" />
   </svg>
 );
 
@@ -80,7 +81,7 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
   };
 
   if (!room) return null;
-  const cell = (stop: TourStop, photo: number, box: Box, order: number, label: string, caption?: React.ReactNode) => (
+  const cell = (stop: TourStop, photo: number, box: Box, order: number, label: string, narrow: boolean, caption?: React.ReactNode) => (
     <a
       key={`${stop.id}-${photo}`}
       href={stop.href}
@@ -98,16 +99,20 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
       onFocus={() => stop !== shared && setCurrent(stop.id)}
     >
       <span className="casa-room-in">
-        <Image
-          src={stop.photos[photo].src}
-          alt=""
-          fill
-          sizes="(min-width: 768px) 24rem, 80vw"
-          className="object-cover"
-          style={{ objectPosition: stop.photos[photo].focus }}
-          data-photo={stop.photos[photo].src}
-        />
-        {caption}
+        <span className="casa-photo">
+          <Image
+            src={stop.photos[photo].src}
+            alt=""
+            fill
+            sizes="(min-width: 768px) 24rem, 80vw"
+            className="object-cover"
+            style={{ objectPosition: stop.photos[photo].focus }}
+            data-photo={stop.photos[photo].src}
+          />
+        </span>
+        <span className="casa-label" data-narrow={narrow}>
+          {caption}
+        </span>
       </span>
     </a>
   );
@@ -128,16 +133,15 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
               split(FLOORS[level], mates.indexOf(r), mates.length),
               level + 1,
               r.name,
-              <span className="casa-label" data-narrow={level === 0 || mates.length > 1}>
+              level === 0 || mates.length > 1,
+              <>
                 <span className="numeral">{r.numeral}</span>
                 <span className="display">{r.name}</span>
-                <span className="casa-go">
-                  <Arrow />
-                </span>
-              </span>,
+                <Arrow />
+              </>,
             );
           })}
-          {shared.photos[0] ? cell(shared, 0, HALL, 0, shared.photos[0].title ?? shared.name) : null}
+          {shared.photos[0] ? cell(shared, 0, HALL, 0, shared.photos[0].title ?? shared.name, true) : null}
           {shared.photos[1]
             ? cell(
                 shared,
@@ -145,20 +149,17 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
                 SALON,
                 1,
                 shared.photos[1].title ?? shared.name,
-                <span className="casa-label" data-narrow="true">
-                  <span className="display">{shared.photos[1].title}</span>
-                </span>,
+                true,
+                <span className="display">{shared.photos[1].title}</span>,
               )
             : null}
           <a href="/piscina" className="casa-pool" style={place(POOL)}>
             <span className="display">{t.explorer.pool}</span>
-            <span className="casa-go">
-              <Arrow />
-            </span>
+            <Arrow />
           </a>
         </div>
-        <p className="mt-6 text-center md:hidden">
-          <button type="button" className="btn btn-ink w-full" onClick={() => enter(shared.id, 0)}>
+        <p className="mt-7 text-center md:hidden">
+          <button type="button" className="btn btn-outline" onClick={() => enter(shared.id, 0)}>
             {t.explorer.start}
           </button>
         </p>
@@ -167,28 +168,25 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
       {/* Beside the drawing where there is room for it: the floor being pointed at. On a phone the room itself opens instead. */}
       <div className="hidden md:block" aria-live="polite">
         <div key={room.id} className="rise">
-          <p className="eyebrow flex items-center gap-4 text-brass">
-            <span className="numeral normal-case">{room.numeral}</span>
-            <span className="h-px w-10 bg-brass" aria-hidden="true" />
-            {room.floor}
+          <p className="kicker">
+            {room.numeral}. {room.floor}
           </p>
-          <h3 className="display mt-6 text-5xl lg:text-7xl">{room.name}</h3>
-          <p className="accent mt-3 text-2xl text-muted">{room.mood}</p>
-          <p className="mt-6 max-w-lg text-lg text-muted">{room.summary}</p>
+          <h3 className="display mt-4 text-5xl lg:text-6xl">{room.name}</h3>
+          <p className="mt-6 max-w-md text-lg text-muted">{room.summary}</p>
           <p className="mt-6">{[...room.facts, room.rate].filter(Boolean).join("  ·  ")}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-ink" onClick={() => enter(room.id)}>
+          <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <button type="button" className="btn btn-outline" onClick={() => enter(room.id)}>
               {t.explorer.stepIn}
             </button>
             {room.bookHref ? (
-              <Link href={room.bookHref} className="btn btn-outline">
+              <Link href={room.bookHref} className="link-draw">
                 {t.explorer.reserve}
               </Link>
             ) : null}
           </div>
         </div>
-        <p className="mt-12 border-t border-stone pt-6">
-          <button type="button" className="link-draw eyebrow" onClick={() => enter(shared.id, 0)}>
+        <p className="mt-14 max-w-md border-t border-stone pt-6">
+          <button type="button" className="link-draw" onClick={() => enter(shared.id, 0)}>
             {t.explorer.start}
           </button>
         </p>

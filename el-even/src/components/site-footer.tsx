@@ -12,17 +12,8 @@ export async function SiteFooter() {
   const nav = m.client.nav;
   const t = m.common.footer;
   return (
-    <footer className="on-dark no-print mt-auto overflow-hidden bg-night text-white">
-      <div className="shell pt-20 sm:pt-28">
-        <div className="flex flex-wrap items-end justify-between gap-8 border-b border-white/15 pb-12">
-          <p className="display max-w-2xl text-4xl leading-[1.1] sm:text-6xl">
-            {t.invitation} <span className="accent text-white/70">{t.invitationAccent}</span>
-          </p>
-          <Link href="/book" className="btn btn-ivory">
-            {nav.bookStay}
-          </Link>
-        </div>
-
+    <footer className="on-dark no-print mt-auto bg-pine text-white">
+      <div className="shell pt-6 sm:pt-12">
         <div className="grid gap-12 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
@@ -40,12 +31,12 @@ export async function SiteFooter() {
             <a href={`mailto:${property.contact.email}`} className="link-draw mt-5 inline-block text-lg">
               {property.contact.email}
             </a>
-            <p className="eyebrow mt-6 text-white/50">
+            <p className="mt-6 text-white/60">
               <RomeClock />
             </p>
           </div>
           <nav aria-label={t.footerNav}>
-            <h2 className="eyebrow text-white/50">{t.theHouse}</h2>
+            <h2 className="text-white/60">{t.theHouse}</h2>
             <ul className="mt-4 space-y-2">
               {[
                 ["/about", nav.house],
@@ -68,7 +59,7 @@ export async function SiteFooter() {
             </ul>
           </nav>
           <nav aria-label={t.guestNav}>
-            <h2 className="eyebrow text-white/50">{t.forGuests}</h2>
+            <h2 className="text-white/60">{t.forGuests}</h2>
             <ul className="mt-4 space-y-2">
               {[
                 ["/account", nav.myStay],
@@ -86,11 +77,6 @@ export async function SiteFooter() {
           </nav>
         </div>
       </div>
-
-      {/* The name, set as large as the page allows. Decorative. */}
-      <p className="display pointer-events-none select-none whitespace-nowrap text-center text-[23vw] leading-[0.8] text-white/[0.07]" aria-hidden="true">
-        El-Even
-      </p>
 
       <div className="border-t border-white/15">
         <div className="shell flex flex-col gap-2 py-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">

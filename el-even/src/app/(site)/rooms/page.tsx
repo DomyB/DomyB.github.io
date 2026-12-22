@@ -48,14 +48,14 @@ export default async function RoomsPage() {
   return (
     <>
       <header className="shell pb-14 pt-16 sm:pb-24 sm:pt-28">
-        <p className="eyebrow text-brass rise">{t.eyebrow}</p>
+        <p className="kicker rise">{t.eyebrow}</p>
         <h1 className="display mt-6 max-w-5xl text-6xl leading-[0.98] sm:text-8xl">
           <span className="line-mask">
             <span>{t.titleFirst}</span>
           </span>
           <span className="line-mask">
             <span style={{ "--d": "120ms" } as React.CSSProperties}>
-              {rich(t.titleSecond, { accent: (c) => <span className="accent text-rosso">{c}</span> })}
+              {rich(t.titleSecond, { accent: (c) => <span className="accent">{c}</span> })}
             </span>
           </span>
         </h1>
@@ -93,7 +93,7 @@ export default async function RoomsPage() {
                       </div>
                       {second ? (
                         <div
-                          className={`absolute -bottom-10 hidden w-[34%] overflow-hidden border-8 border-paper shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] sm:block ${i % 2 ? "-left-6 lg:-left-16" : "-right-6 lg:-right-16"}`}
+                          className={`absolute -bottom-10 hidden w-[34%] overflow-hidden border-[10px] border-paper sm:block ${i % 2 ? "-left-6 lg:-left-16" : "-right-6 lg:-right-16"}`}
                           data-reveal="shutter"
                           style={{ "--d": "300ms" } as React.CSSProperties}
                         >
@@ -102,13 +102,10 @@ export default async function RoomsPage() {
                       ) : null}
                     </Link>
                     <div className={`lg:col-span-4 ${i % 2 ? "lg:order-1 lg:col-start-1" : "lg:col-start-9"}`} data-reveal style={{ "--d": "150ms" } as React.CSSProperties}>
-                      <p className="eyebrow flex items-center gap-4 text-brass">
-                        <span className="numeral normal-case">{unit.numeral}</span>
-                        <span className="h-px w-10 bg-brass" aria-hidden="true" />
-                        {unit.specs.floor ?? shared.theHouse}
+                      <p className="kicker">
+                        {unit.numeral}. {unit.specs.floor ?? shared.theHouse}
                       </p>
-                      <h2 className="display mt-6 text-5xl sm:text-6xl">{unit.name}</h2>
-                      <p className="accent mt-2 text-xl text-muted">{unit.mood}</p>
+                      <h2 className="display mt-3 text-[2.6rem] sm:text-5xl">{unit.name}</h2>
                       <p className="mt-5 text-lg text-muted">{unit.summary}</p>
                       <dl className="mt-7 grid grid-cols-3 gap-x-6 border-y border-stone py-5">
                         {rows
@@ -126,16 +123,16 @@ export default async function RoomsPage() {
                           </div>
                         ) : null}
                       </dl>
-                      <div className="mt-7 flex flex-wrap gap-3">
-                        <Link href={`/rooms/${unit.slug}`} className="btn btn-ink">
+                      <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+                        <Link href={`/rooms/${unit.slug}`} className="btn btn-outline">
                           {t.seeRoom}
                         </Link>
                         {canBook ? (
-                          <Link href={`/book?unit=${unit.slug}`} className="btn btn-outline">
+                          <Link href={`/book?unit=${unit.slug}`} className="link-draw">
                             {shared.reserve}
                           </Link>
                         ) : (
-                          <a href={`mailto:${property.contact.email}?subject=${encodeURIComponent(fmt(shared.enquirySubject, { room: unit.name }))}`} className="btn btn-outline">
+                          <a href={`mailto:${property.contact.email}?subject=${encodeURIComponent(fmt(shared.enquirySubject, { room: unit.name }))}`} className="link-draw">
                             {shared.enquire}
                           </a>
                         )}
@@ -151,7 +148,7 @@ export default async function RoomsPage() {
         <div className="shell">
           {compared.length > 1 ? (
             <section className="border-t border-stone pt-20" aria-labelledby="compare">
-              <p className="eyebrow text-brass">{t.compare.eyebrow}</p>
+              <p className="kicker">{t.compare.eyebrow}</p>
               <h2 id="compare" className="display mt-4 text-4xl sm:text-5xl">
                 {t.compare.title}
               </h2>

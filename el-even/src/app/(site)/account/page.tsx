@@ -60,7 +60,7 @@ export default async function AccountPage() {
     <div className="shell py-12 sm:py-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow text-brass">{m.account.myStay}</p>
+          <p className="kicker">{m.account.myStay}</p>
           <h1 className="display mt-3 text-4xl sm:text-6xl">{fmt(t.welcome, { name: user.name.split(" ")[0] })}</h1>
         </div>
         <form action={logout}>

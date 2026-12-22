@@ -24,14 +24,14 @@ export default async function LocationPage() {
   return (
     <>
       <header className="shell pb-14 pt-16 sm:pb-20 sm:pt-28">
-        <p className="eyebrow rise text-brass">{t.eyebrow}</p>
+        <p className="kicker rise">{t.eyebrow}</p>
         <h1 className="display mt-6 max-w-5xl text-6xl leading-[0.98] sm:text-8xl">
           <span className="line-mask">
             <span>{line1}</span>
           </span>
           <span className="line-mask">
             <span style={{ "--d": "120ms" } as React.CSSProperties}>
-              <span className="accent text-rosso">{line2}</span>
+              <span className="accent">{line2}</span>
             </span>
           </span>
         </h1>
@@ -68,8 +68,8 @@ export default async function LocationPage() {
 
         <div className="mt-24 grid gap-x-16 gap-y-14 lg:grid-cols-2">
           <section aria-labelledby="loc-villa" data-reveal>
-            <p className="eyebrow tick text-brass">{t.villa.eyebrow}</p>
-            <h2 id="loc-villa" className="display text-4xl sm:text-5xl">
+            <p className="kicker">{t.villa.eyebrow}</p>
+            <h2 id="loc-villa" className="display mt-2 text-4xl sm:text-5xl">
               {t.villa.heading}
             </h2>
             <dl className="mt-6 divide-y divide-stone border-y border-stone">
@@ -89,7 +89,7 @@ export default async function LocationPage() {
             </h2>
             <p className="mt-4 text-muted">{t.arrival.body}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={`mailto:${property.contact.email}?subject=${encodeURIComponent(t.arrival.subject)}`} className="btn btn-ink">
+              <a href={`mailto:${property.contact.email}?subject=${encodeURIComponent(t.arrival.subject)}`} className="btn btn-outline">
                 {property.contact.email}
               </a>
               <Link href="/account" className="btn btn-outline">

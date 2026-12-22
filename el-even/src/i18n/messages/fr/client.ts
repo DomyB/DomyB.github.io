@@ -74,7 +74,6 @@ export const client: ClientMessages = {
     hint: "faites défiler, ou choisissez une photo pour l’agrandir",
   },
   explorer: {
-    tap: "Touchez un étage et entrez",
     tour: "La visite de la maison",
     enter: "{room} : entrer",
     stepIn: "Entrer",
@@ -82,8 +81,6 @@ export const client: ClientMessages = {
     close: "La maison",
     hint: "Faites glisser de côté pour regarder autour de vous. Vers le haut et vers le bas, l’escalier.",
     floors: "Les étages de la maison",
-    up: "Monter d’un étage",
-    down: "Descendre d’un étage",
     shared: "Les pièces communes",
     climb: "Monter aux chambres",
     prev: "Photo précédente",

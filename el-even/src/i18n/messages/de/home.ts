@@ -17,7 +17,6 @@ export const home: HomeMessages = {
       one: "Ein Haus, ein Zimmer – und eine Geschichte, die an der Haustür beginnt.",
       other: "Ein Haus, {count} Zimmer – und eine Geschichte, die an der Haustür beginnt.",
     },
-    cue: "Die Geschichte",
     enter: "Treten Sie ein",
     fallbackImageAlt: "Der Trevi-Brunnen in Rom, nachts angestrahlt",
   },

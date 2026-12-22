@@ -39,7 +39,7 @@ export default async function GuestTicketPage({ params }: { params: Promise<{ id
       </nav>
       <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="eyebrow text-brass">{fmt(t.eyebrow, { kind: m.common.ticket.kind[ticket.kind], number: ticket.number })}</p>
+          <p className="kicker">{fmt(t.eyebrow, { kind: m.common.ticket.kind[ticket.kind], number: ticket.number })}</p>
           <h1 className="display mt-2 text-3xl sm:text-5xl">{guestSubject(ticket.subject, m)}</h1>
         </div>
         <TicketBadge status={ticket.status} labels={m.account.ticketStatus} />

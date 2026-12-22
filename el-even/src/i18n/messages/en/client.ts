@@ -76,7 +76,6 @@ export const client = {
     hint: "swipe, or select one to enlarge",
   },
   explorer: {
-    tap: "Tap a floor and step in",
     tour: "A visit to the house",
     enter: "{room}: step in",
     stepIn: "Step in",
@@ -84,8 +83,6 @@ export const client = {
     close: "The house",
     hint: "Drag sideways to look around. Up and down are the stairs.",
     floors: "The floors of the house",
-    up: "Go up a floor",
-    down: "Go down a floor",
     shared: "Shared by every room",
     climb: "Up to the rooms",
     prev: "Previous photo",

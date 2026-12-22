@@ -74,7 +74,6 @@ export const client: ClientMessages = {
     hint: "scorri, o scegline una per ingrandirla",
   },
   explorer: {
-    tap: "Tocca un piano ed entra",
     tour: "Visita della casa",
     enter: "{room}: entra",
     stepIn: "Entra",
@@ -82,8 +81,6 @@ export const client: ClientMessages = {
     close: "La casa",
     hint: "Trascina di lato per guardarti intorno. In su e in giù ci sono le scale.",
     floors: "I piani della casa",
-    up: "Sali di un piano",
-    down: "Scendi di un piano",
     shared: "Gli spazi di tutti",
     climb: "Sali alle stanze",
     prev: "Foto precedente",

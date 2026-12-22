@@ -17,7 +17,6 @@ export const home: HomeMessages = {
       one: "Una casa, una sola habitación y una historia que empieza en la puerta.",
       other: "Una casa, {count} habitaciones y una historia que empieza en la puerta.",
     },
-    cue: "La historia",
     enter: "Entra en la casa",
     fallbackImageAlt: "La Fontana di Trevi, en Roma, iluminada de noche",
   },

@@ -85,10 +85,9 @@ p { margin: 0 0 1rem; }
 
 .wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
 .eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.74rem;
-  font-weight: 700;
+  letter-spacing: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
   color: var(--coral);
   margin-bottom: 0.45rem;
 }
@@ -148,7 +147,7 @@ p { margin: 0 0 1rem; }
 .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--ink); min-width: 0; }
 .brand__mark { width: 40px; height: 40px; flex: none; }
 .brand__name { display: block; font-family: var(--serif); font-size: 1.18rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand__sub { display: block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.brand__sub { display: block; font-size: 0.9rem; letter-spacing: 0; color: var(--muted); }
 .nav { display: flex; align-items: center; gap: 0.3rem; }
 .nav__link, .nav > a:not(.btn) {
   text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.95rem;
@@ -376,7 +375,7 @@ p { margin: 0 0 1rem; }
 .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
 
 .elenco__gruppo { margin-bottom: 1.1rem; }
-.elenco__gruppo h3 { font-family: var(--sans); font-size: 0.82rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.45rem; display: flex; justify-content: space-between; }
+.elenco__gruppo h3 { font-family: var(--sans); font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-bottom: 0.45rem; display: flex; justify-content: space-between; }
 .elenco__gruppo h3 span { font-weight: 600; text-transform: none; letter-spacing: 0; }
 .posti { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; }
 .posto-btn {
@@ -428,7 +427,7 @@ p { margin: 0 0 1rem; }
 
 .distanze { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0 0 1rem; }
 .distanze div { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 0.5rem 0.3rem; text-align: center; }
-.distanze dt { font-size: 0.7rem; color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+.distanze dt { font-size: 0.9rem; color: var(--muted); font-weight: 500; letter-spacing: 0; }
 .distanze dd { margin: 0; font-weight: 750; font-size: 1.02rem; }
 .distanze .ico { display: block; width: 1.6rem; height: 1.6rem; margin: 0.1rem auto 0.15rem; color: var(--gold); }
 .p-descr { font-size: 0.92rem; color: var(--muted); }
@@ -573,7 +572,7 @@ p { margin: 0 0 1rem; }
 
 .menu-cat { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 0.4rem; scrollbar-width: thin; }
 .menu-lista section { margin-bottom: 1rem; }
-.menu-lista h4 { font-family: var(--sans); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0.6rem 0 0.4rem; }
+.menu-lista h4 { font-family: var(--sans); font-size: 0.9rem; letter-spacing: 0; color: var(--muted); margin: 0.6rem 0 0.4rem; }
 .articolo { display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
 .articolo__ico { font-size: 1.5rem; width: 2.2rem; text-align: center; flex: none; }
 .articolo__testo { flex: 1; min-width: 0; line-height: 1.3; }
@@ -617,25 +616,22 @@ p { margin: 0 0 1rem; }
 }
 
 /* ============================================================ Tema El-Even
-   Le regole qui sotto danno al sito il carattere di El-Even: titoli in Rufina
-   con una parola in corsivo Playfair, etichette spaziate in ottone, pulsanti a
-   spigolo vivo in maiuscoletto, filetti sottili al posto delle ombre. */
+   Le regole qui sotto danno al sito il carattere di El-Even: titoli in Rufina,
+   una riga in corsivo Playfair sopra i titoli, etichette e pulsanti in minuscolo,
+   spigoli vivi e filetti sottili al posto delle ombre. */
 body { font-size: 1.0625rem; line-height: 1.65; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 ::selection { background: var(--accent); color: #fff; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 h1, h2, h3, h4 { font-weight: 400; letter-spacing: -0.015em; line-height: 1.06; text-wrap: balance; }
 h1 em, h2 em, h3 em, .accento { font-family: var(--accento); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: inherit; }
 p { text-wrap: pretty; }
-.eyebrow { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.26em; color: var(--gold); margin-bottom: 0.9rem; }
-.sezione .eyebrow::before, .a-intesta .eyebrow::before, .a-accesso .eyebrow::before {
-  content: ""; display: block; width: 2.5rem; height: 1px; margin-bottom: 1.1rem; background: var(--gold);
-}
+.eyebrow { font-family: var(--accento); font-style: italic; font-size: 1.1875rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--gold); margin-bottom: 0.6rem; }
 .lede { color: var(--muted); }
 
-/* Pulsanti come su El-Even: spigolo vivo, maiuscoletto spaziato. */
+/* Pulsanti come su El-Even: spigolo vivo, minuscolo. */
 .btn {
   border-radius: 0; border-width: 1px; min-height: 3rem; padding: 0.75rem 1.9rem;
-  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+  font-size: 0.9rem; font-weight: 500; letter-spacing: 0;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 .btn:active { transform: none; }
@@ -647,8 +643,8 @@ p { text-wrap: pretty; }
 .btn--testo:hover:not(:disabled) { color: var(--accent); }
 .btn--pericolo { background: transparent; color: var(--danger); border-color: currentColor; }
 .btn--pericolo:hover:not(:disabled) { background: var(--danger); color: #fff; }
-.btn--small { min-height: 2.25rem; padding: 0.4rem 0.95rem; font-size: 0.66rem; }
-.btn--grande { min-height: 3.4rem; font-size: 0.75rem; }
+.btn--small { min-height: 2.5rem; padding: 0.45rem 1.05rem; font-size: 0.9rem; }
+.btn--grande { min-height: 3.4rem; font-size: 1rem; }
 .badge { background: var(--accent); color: #fff; font-weight: 700; }
 
 /* Testata. */
@@ -657,10 +653,10 @@ p { text-wrap: pretty; }
 .brand { gap: 0.8rem; }
 .brand__mark { width: 44px; height: 44px; border-radius: 50%; background: #fff; padding: 2px; }
 .brand__name { font-family: var(--serif); font-size: 1.55rem; letter-spacing: -0.015em; line-height: 1; }
-.brand__sub { font-size: 0.6rem; letter-spacing: 0.26em; color: var(--gold); font-weight: 600; margin-top: 0.25rem; }
+.brand__sub { font-size: 0.9rem; letter-spacing: 0; color: var(--gold); font-weight: 500; margin-top: 0.25rem; }
 .nav { gap: 0.2rem; }
 .nav__link, .nav > a:not(.btn) {
-  position: relative; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
+  position: relative; font-size: 0.9rem; font-weight: 500; letter-spacing: 0;
   padding: 0.4rem 0.9rem; border-radius: 0;
 }
 .nav__link::after { content: ""; position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.15rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
@@ -680,9 +676,9 @@ p { text-wrap: pretty; }
 .giorno strong { font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
 .giorno:hover { background: rgba(26, 24, 21, 0.05); }
 .giorno[aria-pressed="true"] { background: var(--ink); }
-.segmenti button { border-radius: 0; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.6rem 0.9rem; }
+.segmenti button { border-radius: 0; font-size: 0.9rem; font-weight: 500; letter-spacing: 0; padding: 0.6rem 0.9rem; }
 .segmenti small { letter-spacing: 0.04em; text-transform: none; font-size: 0.72rem; }
-.hud--viste button { border-radius: 0; font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; }
+.hud--viste button { border-radius: 0; font-size: 0.9rem; letter-spacing: 0; font-weight: 500; }
 .hud--viste button.is-on { background: var(--ink); }
 .hud--viste button:hover:not(.is-on) { background: rgba(26, 24, 21, 0.06); color: var(--ink); }
 .sole__play { background: var(--ink); color: #fff; }
@@ -690,7 +686,7 @@ p { text-wrap: pretty; }
 .sole__icona { color: var(--gold); }
 #ora { accent-color: var(--accent); }
 #ora-txt { font-family: var(--accento); font-style: italic; font-weight: 400; font-size: 1.1rem; }
-.hud--legenda { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+.hud--legenda { font-size: 0.9rem; letter-spacing: 0; font-weight: 500; color: var(--muted); }
 .pallino--sel { background: #e9c46a; }
 
 .scena-pin span {
@@ -722,7 +718,7 @@ p { text-wrap: pretty; }
 .avviso-live { border-radius: var(--r); background: var(--ink); font-size: 0.8rem; letter-spacing: 0.02em; }
 .pov__testa { font-weight: 500; }
 .pov__testa strong { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; color: var(--accent); }
-.pov__azioni button { font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; padding: 0.75rem 1.2rem; }
+.pov__azioni button { font-size: 0.9rem; letter-spacing: 0; font-weight: 500; padding: 0.75rem 1.2rem; }
 .pov__azioni .tondo { font-size: 1.4rem; letter-spacing: 0; }
 .minimappa { border-radius: var(--r); }
 
@@ -730,13 +726,13 @@ p { text-wrap: pretty; }
 .pannello { background: var(--cream); border-left-color: var(--sand-deep); }
 .pannello__corpo { padding: 2rem 1.8rem 2.4rem; }
 .pannello__titolo { font-size: clamp(2rem, 2.9vw, 2.7rem); margin-bottom: 0.8rem; }
-.indietro { color: var(--muted); font-size: 0.64rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 1.3rem; }
+.indietro { color: var(--muted); font-size: 0.9rem; font-weight: 500; letter-spacing: 0; margin-bottom: 1.3rem; }
 .indietro:hover { color: var(--ink); text-decoration: none; }
 .contatore { font-size: 0.92rem; font-weight: 500; color: var(--muted); }
 .chip { border: 1px solid var(--sand-deep); background: transparent; border-radius: 999px; font-size: 0.86rem; font-weight: 500; color: var(--ink); padding: 0.4rem 0.95rem; }
 .chip:hover { border-color: var(--ink); color: var(--ink); }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.elenco__gruppo h3 { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.24em; color: var(--gold); border-bottom: 1px solid var(--line); padding-bottom: 0.45rem; margin-bottom: 0.7rem; }
+.elenco__gruppo h3 { font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--gold); border-bottom: 1px solid var(--line); padding-bottom: 0.45rem; margin-bottom: 0.7rem; }
 .elenco__gruppo h3 span { color: var(--muted); letter-spacing: 0.04em; }
 .posto-btn { border: 1px solid var(--line); background: #fff; padding: 0.75rem 0.1rem 0.5rem; font-size: 0.66rem; }
 .posto-btn strong { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
@@ -748,13 +744,13 @@ p { text-wrap: pretty; }
 .p-fascia .disp { font-weight: 600; letter-spacing: 0.04em; }
 .p-fascia[aria-checked="true"] { border-color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px var(--ink); }
 .sole-ombra, .distanze div, .riepilogo-dl { border-color: var(--line); }
-.sole-ombra__titolo strong { font-weight: 600; font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase; }
+.sole-ombra__titolo strong { font-weight: 500; font-size: 0.9rem; letter-spacing: 0; }
 .sole-ombra__barra { border-radius: 0; height: 14px; }
-.distanze dt { font-size: 0.58rem; letter-spacing: 0.18em; font-weight: 600; }
+.distanze dt { font-size: 0.9rem; letter-spacing: 0; font-weight: 500; }
 .distanze dd { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
 
-/* Moduli: campi a spigolo vivo, etichette spaziate. */
-.campo label, .campo__etichetta { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+/* Moduli: campi a spigolo vivo, etichette discrete. */
+.campo label, .campo__etichetta { font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .campo label small { letter-spacing: 0.02em; text-transform: none; font-size: 0.78rem; }
 .campo input, .campo select, .campo textarea { border: 1px solid var(--sand-deep); border-radius: 0; min-height: 2.9rem; }
 .campo input:hover, .campo select:hover, .campo textarea:hover { border-color: var(--muted); }
@@ -779,7 +775,7 @@ p { text-wrap: pretty; }
 .tipo__ico { width: 58px; height: 58px; margin-bottom: 1.4rem; }
 .tipo h3 { font-size: 1.65rem; }
 .tipo__prezzi { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 0.4rem; }
-.tipo__prezzi div { white-space: nowrap; font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+.tipo__prezzi div { white-space: nowrap; font-size: 0.9rem; letter-spacing: 0; font-weight: 500; }
 .tipo__prezzi strong { font-weight: 400; font-size: 1.7rem; letter-spacing: -0.01em; text-transform: none; margin-top: 0.15rem; }
 .menu-vetrina { column-gap: 3.5rem; margin-top: 3rem; }
 .menu-vetrina h3 { font-size: 1.6rem; border-bottom: 1px solid var(--sand-deep); padding-bottom: 0.5rem; margin-bottom: 0.7rem; }
@@ -792,8 +788,8 @@ p { text-wrap: pretty; }
 .contatti__righe { display: grid; gap: 0.2rem; }
 .contatti a { color: #fff; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 
-.site-footer { background: var(--night); color: rgba(255, 255, 255, 0.6); padding: 2.6rem 0; font-size: 0.82rem; }
-.site-footer nav a { color: rgba(255, 255, 255, 0.85); text-decoration: none; font-size: 0.64rem; letter-spacing: 0.24em; text-transform: uppercase; font-weight: 600; }
+.site-footer { background: var(--pine); color: rgba(255, 255, 255, 0.6); padding: 2.6rem 0; font-size: 0.82rem; }
+.site-footer nav a { color: rgba(255, 255, 255, 0.85); text-decoration: none; font-size: 0.9rem; letter-spacing: 0; font-weight: 500; }
 .site-footer nav a:hover { color: #fff; }
 .site-footer .firma { display: flex; align-items: center; gap: 0.8rem; color: #fff; text-decoration: none; }
 .site-footer .firma img { width: 36px; height: 36px; border-radius: 50%; background: #fff; padding: 2px; }
@@ -810,9 +806,9 @@ p { text-wrap: pretty; }
 .salvata { border: 1px solid var(--line); }
 .salvata:hover { border-color: var(--ink); }
 .salvata__id { background: var(--ink); font-weight: 600; }
-.salvata__vai { color: var(--accent); font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; }
+.salvata__vai { color: var(--accent); font-size: 0.9rem; letter-spacing: 0; font-weight: 500; }
 .schede { border-bottom: 1px solid var(--line); }
-.schede button { font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; border-bottom-width: 1px; margin-bottom: -1px; }
+.schede button { font-size: 0.9rem; letter-spacing: 0; font-weight: 500; border-bottom-width: 1px; margin-bottom: -1px; }
 .schede button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 .qta button { border: 1px solid var(--sand-deep); }
 .qta button:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
@@ -865,7 +861,7 @@ p { text-wrap: pretty; }
     visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity 0.2s, transform 0.25s var(--ease), visibility 0.25s;
   }
   .is-aperta .nav__voci { visibility: visible; opacity: 1; transform: none; }
-  .nav__voci .nav__link { padding: 0.95rem 0; border-bottom: 1px solid var(--line); font-size: 0.74rem; }
+  .nav__voci .nav__link { padding: 0.95rem 0; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
   .nav__voci .nav__link:last-child { border-bottom: 0; }
   .nav__link::after { display: none; }
 
@@ -886,12 +882,12 @@ p { text-wrap: pretty; }
   .giorni, .segmenti { width: 100%; max-width: 34rem; margin-inline: auto; padding: 0.2rem; }
   .giorno { flex: 1 1 0; min-width: 0; padding: 0.22rem 0; font-size: 0.68rem; line-height: 1.1; }
   .giorno strong { font-size: 1.15rem; }
-  .segmenti button { flex: 1; padding: 0.38rem 0.2rem; font-size: 0.62rem; letter-spacing: 0.13em; line-height: 1.3; }
+  .segmenti button { flex: 1; padding: 0.38rem 0.2rem; font-size: 0.9rem; letter-spacing: 0; line-height: 1.3; }
   .segmenti small { font-size: 0.68rem; }
 
   .esperienza .hud--sole { bottom: calc(var(--peek) + 0.5rem); left: 0.5rem; right: calc(var(--viste) + 0.9rem); max-width: none; height: 46px; padding: 0 0.7rem 0 0.35rem; }
   .esperienza .hud--viste { top: auto; bottom: calc(var(--peek) + 0.5rem); right: 0.5rem; height: 46px; width: var(--viste); }
-  .esperienza .hud--viste button { flex: 1; padding: 0 0.5rem; font-size: 0.62rem; letter-spacing: 0.14em; }
+  .esperienza .hud--viste button { flex: 1; padding: 0 0.5rem; font-size: 0.9rem; letter-spacing: 0; }
   .esperienza .hud--viste svg { display: block; margin: auto; }
 
   .pannello {
@@ -1014,11 +1010,11 @@ p { text-wrap: pretty; }
   .p-fascia small b { display: block; }
   .giorno strong { font-size: 1rem; }
   .segmenti { flex: none; padding: 0.15rem; }
-  .segmenti button { padding: 0 0.5rem; font-size: 0.56rem; letter-spacing: 0.08em; }
+  .segmenti button { padding: 0 0.5rem; font-size: 0.72rem; letter-spacing: 0; }
   .segmenti small { display: none; }
   .esperienza .hud--sole { bottom: 0.4rem; left: calc(0.4rem + env(safe-area-inset-left, 0px)); right: 9.6rem; max-width: none; margin: 0; height: 42px; padding-block: 0; }
   .esperienza .hud--viste { top: auto; bottom: 0.4rem; right: 0.4rem; height: 42px; width: 8.8rem; }
-  .esperienza .hud--viste button { flex: 1; padding: 0 0.4rem; font-size: 0.6rem; letter-spacing: 0.12em; }
+  .esperienza .hud--viste button { flex: 1; padding: 0 0.4rem; font-size: 0.9rem; letter-spacing: 0; }
   .esperienza .hud--viste [data-vista="giro"], .esperienza .hud--viste #schermo-intero { display: none; }
   .scena-pin span { font-size: 0.6rem; padding: 0.06rem 0.32rem 0.06rem 0.8rem; }
   .scena-pin span::before { left: 0.26rem; width: 0.38rem; height: 0.38rem; margin-top: -0.19rem; }

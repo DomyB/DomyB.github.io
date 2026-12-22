@@ -22,7 +22,7 @@ export default async function ContactPage() {
       </PageIntro>
       <div className="shell grid gap-16 pb-24 lg:grid-cols-[1fr_1.3fr]">
         <section aria-labelledby="direct">
-          <h2 id="direct" className="eyebrow text-brass">
+          <h2 id="direct" className="kicker">
             {t.directly}
           </h2>
           <a href={`mailto:${property.contact.email}`} className="display link mt-4 block break-words text-3xl sm:text-4xl">

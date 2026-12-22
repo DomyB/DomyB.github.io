@@ -196,36 +196,28 @@ function Stairs({ stops, start, onClose, onStop }: { stops: TourStop[]; start: T
         ))}
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-4 pb-12 pt-[max(0.9rem,env(safe-area-inset-top))] sm:px-8 sm:pt-6">
-        <button ref={back} type="button" className="tour-pill pointer-events-auto" onClick={onClose}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
-          {t.explorer.close}
-        </button>
-      </div>
+      <button ref={back} type="button" className="tour-back" onClick={onClose}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true">
+          <path d="M22 12H2M8 6.5L2 12l6 5.5" />
+        </svg>
+        {t.explorer.close}
+      </button>
 
       {/* The floors, in the order they stand in the house. */}
       <nav className="tour-nav" aria-label={t.explorer.floors}>
-        <button type="button" className="tour-step" onClick={() => go(current - 1)} disabled={current === 0} aria-label={t.explorer.up}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
-        </button>
         {stops.map((s, i) => (
           <button key={s.id} type="button" className="tour-floor" aria-current={i === current ? "true" : undefined} aria-label={s.name} onClick={() => go(i)}>
             {s.numeral ? (
               <span className="numeral">{s.numeral}</span>
             ) : (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 20V9.5a6 6 0 0 1 12 0V20M4 20h16M12 4v16" /></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true"><path d="M6 20V9.5a6 6 0 0 1 12 0V20M3.5 20h17M12 3.5v16.5" /></svg>
             )}
           </button>
         ))}
-        <button type="button" className="tour-step" onClick={() => go(current + 1)} disabled={current === stops.length - 1} aria-label={t.explorer.down}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </button>
       </nav>
 
       <p className="tour-hint" data-shown={hint} aria-hidden={!hint}>
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
           <path d="M24 5v38M5 24h38M19 10l5-5 5 5M19 38l5 5 5-5M10 19l-5 5 5 5M38 19l5 5-5 5" />
         </svg>
         {t.explorer.hint}
@@ -343,7 +335,7 @@ function RoomFloor({
                 alt={p.alt}
                 fill
                 // Phones have dense screens: about half the width in CSS pixels is already sharp.
-                sizes={`(min-width: 1024px) calc(100vh * ${ratio}), calc(52vh * ${ratio})`}
+                sizes={`(min-width: 1024px) calc(84vh * ${ratio}), calc(38vh * ${ratio})`}
                 loading={(active && i <= index + 1) || (near && i === 0) ? "eager" : "lazy"}
               />
             </div>
@@ -351,43 +343,48 @@ function RoomFloor({
         })}
       </div>
 
+      {/* The words stand on paper under the photograph, never on it. */}
       <div className="tour-words">
-        <p className="eyebrow text-white/80">{[stop.floor, ...stop.facts].filter(Boolean).join(" · ")}</p>
-        <h3 className="display mt-3 text-[2.75rem] leading-none sm:text-7xl">{photo?.title ?? stop.name}</h3>
-        <p key={index} className="accent rise mt-3 min-h-[4.2rem] max-w-xl text-[1.3rem] leading-snug text-white/95 sm:min-h-0 sm:text-2xl" aria-live={active ? "polite" : "off"}>
-          {photo?.line}
-        </p>
-        <div className="mt-4 flex items-center gap-4">
-          <div className="flex max-w-xs flex-1 gap-1.5" aria-hidden="true">
-            {stop.photos.map((p, i) => (
-              <span key={p.src} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i === index ? "bg-white" : "bg-white/35"}`} />
-            ))}
-          </div>
-          {stop.rate ? <span className="text-sm text-white/90">{stop.rate}</span> : null}
-          <div className="pointer-events-auto ml-auto hidden gap-2 md:flex">
-            <button type="button" className="tour-round" onClick={() => look(Math.max(0, index - 1))} disabled={index === 0} aria-label={t.explorer.prev}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-            </button>
-            <button type="button" className="tour-round" onClick={() => look(Math.min(stop.photos.length - 1, index + 1))} disabled={index === stop.photos.length - 1} aria-label={t.explorer.next}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-            </button>
+        <span className="tour-progress" style={{ width: `${100 / stop.photos.length}%`, transform: `translateX(${index * 100}%)` }} aria-hidden="true" />
+        <div className="tour-name">
+          <p className="text-sm text-muted">{[stop.floor, ...stop.facts].filter(Boolean).join(" · ")}</p>
+          <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 md:justify-start">
+            <h3 className="display text-[2.35rem] leading-none sm:text-5xl">{photo?.title ?? stop.name}</h3>
+            {stop.rate ? <span className="whitespace-nowrap">{stop.rate}</span> : null}
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        {/* Every line keeps its place, so the photographs never change size. */}
+        <div className="tour-line" aria-live={active ? "polite" : "off"}>
+          {stop.photos.map((p, i) => (
+            <p key={p.src} data-shown={i === index} aria-hidden={i !== index}>
+              {p.line}
+            </p>
+          ))}
+        </div>
+        <div className="tour-actions">
           {onClimb ? (
-            <button type="button" className="btn btn-ivory tour-btn pointer-events-auto" onClick={onClimb}>
+            <button type="button" className="btn btn-outline" onClick={onClimb}>
               {t.explorer.climb}
             </button>
           ) : null}
           {stop.bookHref ? (
-            <Link href={stop.bookHref} replace className="btn btn-primary tour-btn pointer-events-auto">
+            <Link href={stop.bookHref} replace className="btn btn-primary">
               {t.explorer.reserve}
             </Link>
           ) : null}
-          <Link href={stop.href} replace className="btn btn-light tour-btn pointer-events-auto">
+          <Link href={stop.href} replace className="link-draw">
             {stop.hrefLabel}
           </Link>
         </div>
+      </div>
+
+      <div className="tour-look">
+        <button type="button" onClick={() => look(Math.max(0, index - 1))} disabled={index === 0} aria-label={t.explorer.prev}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true"><path d="M22 12H2M8 6.5L2 12l6 5.5" /></svg>
+        </button>
+        <button type="button" onClick={() => look(Math.min(stop.photos.length - 1, index + 1))} disabled={index === stop.photos.length - 1} aria-label={t.explorer.next}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true"><path d="M2 12h20M16 6.5l6 5.5-6 5.5" /></svg>
+        </button>
       </div>
     </section>
   );

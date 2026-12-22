@@ -125,27 +125,27 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open: open
       <input type="hidden" name="in" value={checkIn} />
       <input type="hidden" name="out" value={checkOut} />
       {inline ? null : (
-        <>
+        <div className="stay-field">
           <span className="label" id={`${uid}-label`}>{dt.label}</span>
           <button
             ref={trigger}
             type="button"
-            className="field flex items-center justify-between gap-3 text-left"
+            className="stay-line"
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-labelledby={`${uid}-label ${uid}-value`}
             onClick={() => setOpen(!open)}
           >
             <span id={`${uid}-value`} className={checkIn ? "" : "text-muted"}>
-              {checkIn ? pretty(checkIn) : dt.arrival} <span className="px-1 text-brass" aria-hidden="true">→</span> <span className="sr-only">{dt.to}</span>
+              {checkIn ? pretty(checkIn) : dt.arrival} <span className="px-1 text-muted" aria-hidden="true">–</span> <span className="sr-only">{dt.to}</span>
               {checkOut ? pretty(checkOut) : <span className="text-muted">{dt.departure}</span>}
             </span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true">
               <rect x="3.5" y="5" width="17" height="15.5" />
               <path d="M3.5 9.5h17M8 3v4M16 3v4" />
             </svg>
           </button>
-        </>
+        </div>
       )}
 
       {open ? (
@@ -157,13 +157,13 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open: open
           onKeyDown={onKeyDown}
         >
           <div className="flex items-center justify-between">
-            <button type="button" className="grid size-10 place-items-center border border-stone hover:border-ink disabled:opacity-30" onClick={() => move(-1)} disabled={atStart} aria-label={dt.previousMonth}>
+            <button type="button" className="grid size-11 place-items-center transition-opacity hover:opacity-60 disabled:opacity-25" onClick={() => move(-1)} disabled={atStart} aria-label={dt.previousMonth}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
             <p className={inline ? "display text-xl sm:text-2xl" : "text-sm text-muted"} aria-live="polite">
               {choosingDeparture ? dt.chooseDeparture : checkOut ? fmt(dt.range, { from: pretty(checkIn), to: pretty(checkOut) }) : dt.chooseArrival}
             </p>
-            <button type="button" className="grid size-10 place-items-center border border-stone hover:border-ink" onClick={() => move(1)} aria-label={dt.nextMonth}>
+            <button type="button" className="grid size-11 place-items-center transition-opacity hover:opacity-60" onClick={() => move(1)} aria-label={dt.nextMonth}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </button>
           </div>
@@ -175,7 +175,7 @@ export function DateRange({ today, unit, checkIn, checkOut, onChange, open: open
               return (
                 <div key={`${y}-${m}`} className={index === 1 ? "hidden sm:block" : ""}>
                   <p className="display text-center text-xl first-letter:uppercase">{f.monthYear(y, m)}</p>
-                  <div className="mt-3 grid grid-cols-7 text-center text-[0.6875rem] uppercase tracking-[0.12em] text-muted" aria-hidden="true">
+                  <div className="mt-3 grid grid-cols-7 text-center text-[0.8125rem] text-muted" aria-hidden="true">
                     {weekdays.map((w) => <span key={w} className="py-1">{w}</span>)}
                   </div>
                   <div className="grid grid-cols-7 gap-y-1">

@@ -84,17 +84,15 @@ export default async function RoomPage({ params }: Props) {
               </Link>{" "}
               / <span aria-current="page">{unit.name}</span>
             </nav>
-            <p className="eyebrow rise mt-8 flex items-center gap-4 text-white/85" style={{ animationDelay: "150ms" }}>
-              <span className="numeral normal-case">{unit.numeral}</span>
-              <span className="h-px w-10 bg-white/50" aria-hidden="true" />
-              {unit.specs.floor ?? shared.theHouse}
+            <p className="kicker rise mt-8" style={{ animationDelay: "150ms" }}>
+              {unit.numeral}. {unit.specs.floor ?? shared.theHouse}
             </p>
-            <h1 className="display mt-3 text-[clamp(3.25rem,10vw,9rem)] leading-[0.95]">
+            <h1 className="display mt-3 text-[clamp(3rem,8vw,7.25rem)] leading-[1]">
               <span className="line-mask">
                 <span style={{ "--d": "200ms" } as React.CSSProperties}>{unit.name}</span>
               </span>
             </h1>
-            <p className="accent rise mt-3 text-2xl text-white/85 sm:text-3xl" style={{ animationDelay: "500ms" }}>
+            <p className="rise mt-4 text-lg text-white/85 sm:text-xl" style={{ animationDelay: "500ms" }}>
               {unit.mood}
             </p>
           </div>
@@ -154,7 +152,7 @@ export default async function RoomPage({ params }: Props) {
       {/* The room in a few lines, beside one more photograph. */}
       <section className="shell grid gap-12 py-20 sm:py-32 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
-          <p className="eyebrow text-brass" data-reveal="fade">
+          <p className="kicker" data-reveal="fade">
             {t.theRoom}
           </p>
           <p className="display mt-6 text-3xl leading-[1.18] sm:text-[2.75rem]" data-reveal>
@@ -183,7 +181,7 @@ export default async function RoomPage({ params }: Props) {
       <div className="shell grid gap-16 py-20 sm:py-28 lg:grid-cols-[1.5fr_1fr]">
         <div>
           <section aria-labelledby="unit-specs">
-            <p className="eyebrow text-brass">{t.specs.eyebrow}</p>
+            <p className="kicker">{t.specs.eyebrow}</p>
             <h2 id="unit-specs" className="display mt-4 text-4xl sm:text-5xl">
               {t.specs.title}
             </h2>
@@ -214,7 +212,7 @@ export default async function RoomPage({ params }: Props) {
           </section>
 
           <section className="mt-16" aria-labelledby="with-every-stay">
-            <p className="eyebrow text-brass">{t.house.eyebrow}</p>
+            <p className="kicker">{t.house.eyebrow}</p>
             <h2 id="with-every-stay" className="display mt-4 text-4xl sm:text-5xl">
               {t.house.title}
             </h2>
@@ -245,7 +243,7 @@ export default async function RoomPage({ params }: Props) {
 
         <aside id="book" className="scroll-mt-28 self-start border border-stone bg-white/60 lg:sticky lg:top-28" aria-labelledby="book-title">
           <div className="border-b border-stone bg-travertine px-6 py-5 sm:px-8">
-            <p className="eyebrow text-brass">{canBook ? shared.reserve : shared.enquire}</p>
+            <p className="kicker">{canBook ? shared.reserve : shared.enquire}</p>
             <h2 id="book-title" className="display mt-2 text-3xl">
               {unit.name}
             </h2>
@@ -289,7 +287,6 @@ export default async function RoomPage({ params }: Props) {
               <span className="relative">
                 <span className="eyebrow text-white/70">{label}</span>
                 <span className="display mt-2 block text-4xl sm:text-5xl">
-                  <span className="numeral mr-3 text-2xl text-white/70">{other.numeral}</span>
                   {other.name}
                 </span>
               </span>

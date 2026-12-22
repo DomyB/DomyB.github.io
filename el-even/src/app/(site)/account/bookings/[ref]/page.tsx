@@ -120,7 +120,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
         ) : null}
         <div className="p-6 sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="eyebrow text-brass">{fmt(t.reservation, { ref: b.ref })}</p>
+            <p className="kicker">{fmt(t.reservation, { ref: b.ref })}</p>
             <BookingBadge status={status} labels={m.common.status.booking} />
           </div>
           <h1 className="display mt-5 text-5xl sm:text-7xl">{unitName}</h1>
@@ -242,7 +242,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
         <aside className="space-y-8 self-start">
           <section className="bg-travertine p-6 sm:p-8" aria-labelledby="b-payment">
-            <h2 id="b-payment" className="eyebrow text-brass">{t.payment.title}</h2>
+            <h2 id="b-payment" className="kicker">{t.payment.title}</h2>
             <dl className="mt-4 space-y-2">
               <div className="flex justify-between"><dt className="text-muted">{fmt(t.payment.nightsRate, { n: b.nights, rate: f.money(b.nightlyRateCents) })}</dt><dd>{f.money(b.totalCents)}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">{t.payment.paid}</dt><dd>{f.money(paidCents)}</dd></div>

@@ -39,7 +39,7 @@ export default async function AboutPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 to-black/75" aria-hidden="true" />
         <div className="shell relative pb-14 sm:pb-20">
           <p className="eyebrow rise text-white/80">{t.hero.eyebrow}</p>
-          <h1 className="display mt-5 max-w-5xl text-[clamp(3rem,9vw,8rem)] leading-[0.98]">
+          <h1 className="display mt-5 max-w-5xl text-[clamp(2.9rem,8vw,7.25rem)] leading-[1]">
             <span className="line-mask">
               <span style={reveal(150)}>{t.hero.line1}</span>
             </span>
@@ -51,10 +51,10 @@ export default async function AboutPage() {
       </header>
 
       <section className="shell py-24 sm:py-36">
-        <p className="eyebrow text-center text-brass" data-reveal="fade">
+        <p className="kicker text-center" data-reveal="fade">
           {t.idea}
         </p>
-        <ScrollText text={property.introduction[0]} className="display mx-auto mt-10 max-w-5xl text-center text-[clamp(1.9rem,4.2vw,3.6rem)] leading-[1.16]" />
+        <ScrollText text={property.introduction[0]} className="display mx-auto mt-10 max-w-5xl text-center text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.28]" />
         <p className="mx-auto mt-10 max-w-xl text-center text-lg text-muted" data-reveal>
           {property.introduction[1]}
         </p>
@@ -69,21 +69,21 @@ export default async function AboutPage() {
                 <Image src={house.images.facade.src} alt={house.images.facade.alt} fill sizes="(min-width: 1024px) 44vw, 92vw" className="drift object-cover" style={{ objectPosition: house.images.facade.focus }} />
               </div>
               <div>
-                <p className="eyebrow tick text-brass" data-reveal="fade">
+                <p className="kicker" data-reveal="fade">
                   {fmt(t.house.place, { place: house.address.neighbourhood })}
                 </p>
-                <h2 id="about-house" className="display text-5xl leading-[1.02] sm:text-6xl" data-reveal>
-                  {accented(t.house.title, "accent text-rosso")}
+                <h2 id="about-house" className="display mt-4 text-5xl leading-[1.04] sm:text-6xl" data-reveal>
+                  {accented(t.house.title, "accent")}
                 </h2>
                 <div className="mt-8 max-w-xl space-y-5 text-lg text-muted" data-reveal style={reveal(120)}>
                   <p>{house.story.prologue}</p>
                   <p>{f.plural(rooms.length, t.house.inside, { street: house.address.street, count: roomCount })}</p>
                 </div>
-                <div className="mt-10 flex flex-wrap gap-3" data-reveal style={reveal(220)}>
-                  <Link href="/rooms" className="btn btn-ink">
+                <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4" data-reveal style={reveal(220)}>
+                  <Link href="/rooms" className="btn btn-outline">
                     {t.house.seeRooms}
                   </Link>
-                  <Link href="/location" className="btn btn-outline">
+                  <Link href="/location" className="link-draw">
                     {t.house.whereItIs}
                   </Link>
                 </div>
@@ -93,22 +93,21 @@ export default async function AboutPage() {
 
           {/* The rooms everyone shares */}
           <section className="shell py-24 sm:py-36" aria-labelledby="about-shared">
-            <p className="eyebrow text-brass" data-reveal="fade">
+            <p className="kicker" data-reveal="fade">
               {t.shared.eyebrow}
             </p>
             <h2 id="about-shared" className="display mt-6 max-w-3xl text-5xl leading-[1.02] sm:text-6xl" data-reveal>
-              {accented(t.shared.title, "accent text-rosso")}
+              {accented(t.shared.title, "accent")}
             </h2>
             <ul className="mt-16 grid gap-x-8 gap-y-16 md:grid-cols-3">
               {house.story.shared.map((s, i) => {
                 const image = house.images[s.image];
                 return (
-                  <li key={s.name} className={i === 1 ? "md:mt-20" : ""}>
+                  <li key={s.name}>
                     <div className="relative aspect-[4/5] overflow-hidden bg-stone" data-reveal="shutter" style={reveal(i * 150)}>
                       <Image src={image.src} alt={image.alt} fill sizes="(min-width: 768px) 30vw, 92vw" className="object-cover" style={{ objectPosition: image.focus }} />
                     </div>
-                    <p className="numeral mt-6 text-brass">{String(i + 1).padStart(2, "0")}</p>
-                    <h3 className="display mt-1 text-3xl">{s.name}</h3>
+                    <h3 className="display mt-6 text-3xl">{s.name}</h3>
                     <p className="mt-2 text-muted">{s.body}</p>
                   </li>
                 );
@@ -122,13 +121,12 @@ export default async function AboutPage() {
       <section className="on-dark bg-pine py-24 text-white sm:py-32" aria-labelledby="about-promise">
         <div className="shell">
           <h2 id="about-promise" className="display max-w-3xl text-5xl leading-[1.02] sm:text-6xl" data-reveal>
-            {accented(t.promise.title, "accent text-plaster")}
+            {accented(t.promise.title, "accent")}
           </h2>
           <ol className="mt-16 grid gap-12 md:grid-cols-3">
             {property.highlights.map((h, i) => (
               <li key={h.title} className="border-t border-white/30 pt-6" data-reveal style={reveal(i * 140)}>
-                <span className="numeral text-plaster">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="display mt-3 text-3xl">{h.title}</h3>
+                <h3 className="display text-3xl">{h.title}</h3>
                 <p className="mt-3 text-white/75">{h.body}</p>
               </li>
             ))}
@@ -138,7 +136,7 @@ export default async function AboutPage() {
 
       {/* The villa */}
       <section className="shell grid gap-10 py-24 sm:py-32 lg:grid-cols-[1fr_2fr]" aria-labelledby="about-villa">
-        <p className="eyebrow tick text-brass" data-reveal="fade">
+        <p className="kicker" data-reveal="fade">
           {t.villa.eyebrow}
         </p>
         <div className="max-w-2xl" data-reveal>

@@ -65,7 +65,7 @@ export function SiteHeader() {
           <span className="display text-2xl">El-Even</span>
         </Link>
 
-        <nav aria-label={t.nav.main} className="hidden items-center gap-9 lg:flex">
+        <nav aria-label={t.nav.main} className="hidden items-center gap-8 lg:flex">
           {NAV.map((item) => {
             const className =
               "eyebrow relative py-1 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100";
@@ -86,7 +86,7 @@ export function SiteHeader() {
           <Link href="/account" className="eyebrow hidden py-1 hover:underline sm:block">
             {t.nav.myStay}
           </Link>
-          <Link href="/book" className={`btn ${light ? "btn-ivory" : "btn-primary"} btn-sm sm:min-h-[2.75rem] sm:px-7 sm:text-[0.6875rem]`}>
+          <Link href="/book" className={`btn ${light ? "btn-ivory" : "btn-primary"} btn-sm sm:min-h-[2.75rem] sm:px-6`}>
             {t.nav.book}
           </Link>
           <button type="button" className="grid size-11 place-items-center lg:hidden" aria-label={t.nav.openMenu} onClick={() => menu.current?.showModal()}>
@@ -108,14 +108,13 @@ export function SiteHeader() {
             </button>
           </div>
           <nav aria-label={t.nav.mobile} className="mt-12 flex flex-col">
-            {[...NAV, { href: "/account", label: t.nav.myStay }].map((item, i) => {
+            {[...NAV, { href: "/account", label: t.nav.myStay }].map((item) => {
               const inner = (
                 <>
-                  <span className="numeral w-6 text-white/50">{["I", "II", "III", "IV", "V", "VI"][i]}</span>
-                  <span className="display text-4xl">{item.label}</span>
+                                    <span className="display text-4xl">{item.label}</span>
                 </>
               );
-              const className = "flex items-baseline gap-4 border-b border-white/15 py-4";
+              const className = "border-b border-white/15 py-4";
               return item.href === POOL ? (
                 <a key={item.href} href={item.href} className={className}>
                   {inner}
