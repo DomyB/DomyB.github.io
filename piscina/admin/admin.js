@@ -447,12 +447,12 @@ async function preparaScena() {
     S.scena = s;
     S.scenaStato = "ok";
     s.setOra(oraScena(S.oggi.data), S.oggi.data);
+    s.on("visibile", () => $("attesa").classList.add("is-via"));
     s.on("pronta", () => {
       S.scenaPronta = true;
-      $("attesa").classList.add("is-via");
       if (S.scheda === "disposizione" && !S.ed.pianta) { S.ed.pianta = true; s.vista("pianta"); }
     });
-    setTimeout(() => $("attesa").classList.add("is-via"), 3500);
+    setTimeout(() => $("attesa").classList.add("is-via"), 6000);
     s.on("seleziona", ({ id }) => (S.scheda === "disposizione" ? edSeleziona(id) : oggiSeleziona(id, false)));
     s.on("clicVuoto", () => (S.scheda === "disposizione" ? edSeleziona(null) : oggiSeleziona(null, false)));
     s.on("sopra", mostraFumetto);

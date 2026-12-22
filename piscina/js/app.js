@@ -90,19 +90,20 @@ async function avvia() {
 async function avviaScena() {
   try {
     const { ScenaPiscina } = await import("./scene.js");
-    const s = new ScenaPiscina($("scena"), { modalita: "cliente", impostazioni: stato.conf.impostazioni });
+    const s = new ScenaPiscina($("scena"), { modalita: "cliente", impostazioni: stato.conf.impostazioni, margini: marginiScena });
     stato.scena = s;
     s.setLayout(stato.conf.layout);
     s.setStati(statiScena());
     s.setOra(stato.ora, stato.data);
     if (stato.selezionato) s.seleziona(stato.selezionato);
+    s.on("visibile", () => $("attesa").classList.add("is-via"));
     s.on("pronta", () => {
-      $("attesa").classList.add("is-via");
       stato.pronta = true;
+      setTimeout(() => s.scalda(), 900);
       /* Arrivati con un link a un posto: finito il volo d'ingresso, ci si siede. */
       if (stato.selezionato && !s.inVistaPosto()) s.vistaPosto(stato.selezionato);
     });
-    setTimeout(() => $("attesa").classList.add("is-via"), 3500);
+    setTimeout(() => $("attesa").classList.add("is-via"), 6000);
     s.on("seleziona", ({ id }) => seleziona(id, { vista: true }));
     s.on("clicVuoto", () => { if (stato.vp === "posto") deseleziona(); });
     s.on("sopra", mostraFumetto);
@@ -205,7 +206,7 @@ function disegnaGiorni() {
     const altra = document.createElement("label");
     altra.className = "giorno giorno--altra";
     altra.title = "Scegli un'altra data";
-    altra.innerHTML = `<span>altro</span><strong>📅</strong><input type="date" min="${oggi()}" max="${C.aggiungiGiorni(oggi(), imp().giorniAnticipo)}" aria-label="Scegli un'altra data">`;
+    altra.innerHTML = `<span>altro</span><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></strong><input type="date" min="${oggi()}" max="${C.aggiungiGiorni(oggi(), imp().giorniAnticipo)}" aria-label="Scegli un'altra data">`;
     const input = altra.querySelector("input");
     input.value = stato.data;
     input.addEventListener("change", () => { if (input.value) cambiaData(input.value); });
@@ -331,7 +332,7 @@ function seleziona(id, { vola = false, vista = false } = {}) {
   mostraVista("posto");
   mostraPosto();
   if (vista && stato.scena && stato.pronta) stato.scena.vistaPosto(id);
-  if ($("pov").hidden) altezzaPannello(isStretto() ? "basso" : "alto");
+  if ($("pov").hidden) altezzaPannello(isStretto() && stato.scena ? "basso" : "alto");
   const u = new URL(location.href);
   u.searchParams.set("posto", id);
   history.replaceState(null, "", u.pathname + u.search + u.hash);
@@ -385,8 +386,10 @@ function mostraPosto() {
 
   const d = C.distanze(p);
   $("p-distanze").innerHTML = [
-    ["💧", "Acqua", d.acqua], ["🪜", "Gradini", d.gradini], ["🍹", "Bar", d.bar],
-  ].map(([i, n, m]) => `<div><span class="ico" aria-hidden="true">${i}</span><dt>${n}</dt><dd>${m} m</dd></div>`).join("");
+    ["M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0", "Acqua", d.acqua],
+    ["M8 20V6a2.5 2.5 0 0 1 5 0M16 20V6a2.5 2.5 0 0 1 5 0M8 10h8M8 15h8M3 20c2-1.5 3 1 5 0", "Gradini", d.gradini],
+    ["M5 5h14l-7 8zM12 13v7M8.5 20h7M14 5l2.5-3", "Bar", d.bar],
+  ].map(([i, n, m]) => `<div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${i}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><dt>${n}</dt><dd>${m} m</dd></div>`).join("");
   $("p-descr").textContent = t.descrizione + (p.note ? " " + p.note : "");
   disegnaSole();
   aggiornaSbircia();
@@ -494,7 +497,8 @@ function apriPrenotazione() {
   $("f-errore").hidden = true;
   mostraVista("prenota");
   altezzaPannello("alto");
-  setTimeout(() => { const v = ["nome", "cognome", "telefono", "email"].find((k) => !f.elements[k].value); if (v) f.elements[v].focus({ preventScroll: true }); }, 50);
+  /* Sul telefono niente fuoco automatico: la tastiera coprirebbe il riepilogo. */
+  if (matchMedia("(hover: hover)").matches) setTimeout(() => { const v = ["nome", "cognome", "telefono", "email"].find((k) => !f.elements[k].value); if (v) f.elements[v].focus({ preventScroll: true }); }, 50);
 }
 
 async function inviaPrenotazione(e) {
@@ -583,6 +587,7 @@ function aggiornaBadge() {
 function apriCliente({ id = "", email = "", scheda = "ordina" } = {}) {
   const d = $("cliente");
   if (!d.open) d.showModal();
+  if (stato.scena) stato.scena.pausa = true;
   stato.schedaVoluta = scheda;
   if (id && email) { caricaPrenotazione(id, email); return; }
   paginaCliente("accesso");
@@ -733,6 +738,13 @@ function disegnaMenuOrdine() {
     const pranzo = [...sel.options].find((o) => o.value === "13:00");
     if (pranzo) sel.value = "13:00";
   }
+  riassumiConsegna();
+}
+
+/** Sul telefono orario e nota stanno piegati sotto una riga sola, che li riassume. */
+function riassumiConsegna() {
+  const scelta = $("c-consegna").selectedOptions[0], nota = $("c-note").value.trim();
+  $("c-opzioni-txt").innerHTML = `Consegna: <strong>${esc(scelta ? scelta.textContent.toLowerCase() : "da scegliere")}</strong> · ${nota ? "«" + esc(nota) + "»" : "aggiungi una nota"}`;
 }
 
 function disegnaCarrello() {
@@ -764,6 +776,7 @@ async function inviaOrdine() {
     const r = await chiama("ordina", { prenotazione: pren.id, email, articoli, consegna: $("c-consegna").value, note: $("c-note").value.trim() });
     stato.carrello = new Map();
     $("c-note").value = "";
+    riassumiConsegna();
     notifica(`Ordine ${r.id} inviato! Te lo portiamo al posto ${pren.posto}.`);
     await caricaPrenotazione(pren.id, email, true);
     scheda("ordini");
@@ -865,7 +878,8 @@ function disegnaSezioni() {
 
   const menu = stato.conf.menu.filter((m) => m.attivo);
   const cat = [...new Set(menu.map((m) => m.cat))];
-  $("menu-vetrina").innerHTML = cat.map((c) => `<section><h3>${esc(c)}</h3>${menu.filter((m) => m.cat === c).map((m) => `<div class="voce"><span>${esc(m.nome)}${m.desc ? `<small>${esc(m.desc)}</small>` : ""}</span><b>${C.euro(m.prezzo)}</b></div>`).join("")}</section>`).join("");
+  $("menu-vetrina").innerHTML = cat.map((c) => `<details open><summary><h3>${esc(c)}</h3></summary>${menu.filter((m) => m.cat === c).map((m) => `<div class="voce"><span>${esc(m.nome)}${m.desc ? `<small>${esc(m.desc)}</small>` : ""}</span><b>${C.euro(m.prezzo)}</b></div>`).join("")}</details>`).join("");
+  piegaMenu();
 
   const i = imp();
   $("orari").innerHTML = [
@@ -879,6 +893,14 @@ function disegnaSezioni() {
     ? `Puoi annullare online fino a ${i.annullaFinoA} ${i.annullaFinoA === 1 ? "ora" : "ore"} prima dell'inizio, da <em>Le mie prenotazioni</em>.`
     : "Puoi annullare online fino all'inizio della fascia, da <em>Le mie prenotazioni</em>.";
 }
+
+/** Sul telefono il menu è a fisarmonica, con la prima categoria aperta; altrove è tutto aperto. */
+const TELEFONO = matchMedia("(max-width: 599px)");
+function piegaMenu() {
+  $("menu-vetrina").querySelectorAll("details").forEach((d, i) => { d.open = !TELEFONO.matches || i === 0; });
+  $("c-opzioni").open = !TELEFONO.matches;
+}
+TELEFONO.addEventListener("change", piegaMenu);
 
 function compilaRecapiti() {
   if (cfg.nome) {
@@ -972,11 +994,61 @@ function disegnaMinimappa() {
 
 /* ================================================================ Pannello su telefono */
 
-function isStretto() { return matchMedia("(max-width: 900px)").matches; }
+/* Le stesse condizioni di style.css: pannello a scomparsa, e telefono tenuto in orizzontale. */
+function isStretto() { return matchMedia("(max-width: 900px) and (min-height: 501px), (max-width: 599px)").matches; }
+function isSteso() { return matchMedia("(max-height: 500px) and (min-width: 600px)").matches; }
+
+/** Quanti pixel della scena sono coperti dai comandi, sopra e sotto: la mappa si inquadra in mezzo. */
+function marginiScena() {
+  if (!isStretto() && !isSteso()) return null;
+  const s = $("scena").getBoundingClientRect();
+  return {
+    /* Qualche pixel in più sopra: ci stanno i codici della fila più lontana. */
+    su: document.querySelector(".hud--alto").getBoundingClientRect().bottom - s.top + 14,
+    giu: s.bottom - document.querySelector(".hud--sole").getBoundingClientRect().top,
+  };
+}
 
 function altezzaPannello(h) {
   $("pannello").dataset.altezza = h;
   if (h === "basso") $("pannello").scrollTop = 0;
+}
+
+/** Il pannello segue il dito, poi si ferma aperto o chiuso secondo il gesto. */
+function trascinaPannello() {
+  const p = $("pannello");
+  let g = null;
+  p.addEventListener("touchstart", (e) => {
+    if (!isStretto() || e.touches.length > 1) return;
+    const testa = !!e.target.closest("#maniglia, #sbircia");
+    /* Dal contenuto si chiude solo tirando giù quando è già in cima. */
+    if (!testa && (p.scrollTop > 0 || e.target.closest("input, select, textarea"))) return;
+    const corsa = p.offsetHeight - $("maniglia").getBoundingClientRect().height - 60;
+    g = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), testa, alto: p.dataset.altezza === "alto", corsa, dy: 0, mio: testa };
+  }, { passive: true });
+  p.addEventListener("touchmove", (e) => {
+    if (!g) return;
+    const dy = e.touches[0].clientY - g.y, dx = e.touches[0].clientX - g.x;
+    if (!g.mio) {
+      if (dy < 6 && Math.abs(dx) < 10) return;
+      if (dy < 6 || Math.abs(dx) > dy || p.scrollTop > 0) { g = null; return; }
+      g.mio = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    g.dy = dy;
+    p.style.transition = "none";
+    p.style.transform = g.alto ? `translateY(${Math.max(0, dy)}px)` : `translateY(calc(100% - var(--peek) + ${Math.max(-g.corsa, Math.min(12, dy))}px))`;
+  }, { passive: false });
+  const fine = () => {
+    if (!g) return;
+    const { dy, t, alto } = g, veloce = Math.abs(dy) / Math.max(1, performance.now() - t) > 0.5;
+    g = null;
+    p.style.transition = p.style.transform = "";
+    if (Math.abs(dy) > (veloce ? 20 : 90)) altezzaPannello(dy < 0 ? "alto" : "basso");
+    else altezzaPannello(alto ? "alto" : "basso");
+  };
+  p.addEventListener("touchend", fine);
+  p.addEventListener("touchcancel", fine);
 }
 
 function aggiornaSbircia() {
@@ -984,10 +1056,10 @@ function aggiornaSbircia() {
   const p = trovaPosto(stato.selezionato);
   if (stato.vp === "posto" && p) {
     const libero = statoPosto(p.id) === "libero";
-    box.innerHTML = `<span class="riepilogo__id">${esc(p.id)}</span><span class="sbircia__testo"><strong>${esc(C.TIPI[p.tipo].breve)} ${esc(p.id)} · ${C.euro(C.prezzoPosto(p, stato.fascia, imp()))}</strong>${libero ? "Libero" : "Non disponibile"} · ${esc(C.FASCE[stato.fascia].breve.toLowerCase())} · tocca per i dettagli</span>${libero ? '<button type="button" class="btn btn--primary btn--small" data-sb="prenota">Prenota</button>' : ""}`;
+    box.innerHTML = `<span class="riepilogo__id">${esc(p.id)}</span><span class="sbircia__testo"><strong>${esc(C.TIPI[p.tipo].breve)} ${esc(p.id)} · ${C.euro(C.prezzoPosto(p, stato.fascia, imp()))}</strong>${libero ? "Libero" : "Occupato"} · ${esc(C.FASCE[stato.fascia].breve.toLowerCase())}</span>${libero ? '<button type="button" class="btn btn--primary btn--small" data-sb="prenota">Prenota</button>' : ""}`;
   } else {
     const liberi = attivi().filter((x) => statoPosto(x.id) === "libero").length;
-    box.innerHTML = `<span class="sbircia__testo"><strong>Tocca un posto sulla mappa</strong>${liberi} liberi · ${esc(C.dataBreve(stato.data))}, ${esc(C.FASCE[stato.fascia].breve.toLowerCase())}</span><button type="button" class="btn btn--ghost btn--small" data-sb="elenco">Elenco</button>`;
+    box.innerHTML = `<span class="sbircia__testo"><strong>Tocca un posto</strong>${liberi} liberi · ${esc(C.dataBreve(stato.data))}, ${esc(C.FASCE[stato.fascia].breve.toLowerCase())}</span><button type="button" class="btn btn--ghost btn--small" data-sb="elenco">Elenco</button>`;
   }
 }
 
@@ -1038,17 +1110,15 @@ function collegaEventi() {
     if (b && b.dataset.sb === "prenota") { apriPrenotazione(); return; }
     altezzaPannello("alto");
   });
-  let y0 = null;
-  ["maniglia", "sbircia"].forEach((id) => {
-    $(id).addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
-    $(id).addEventListener("touchend", (e) => {
-      if (y0 === null) return;
-      const dy = e.changedTouches[0].clientY - y0;
-      if (dy < -30) altezzaPannello("alto");
-      if (dy > 30) altezzaPannello("basso");
-      y0 = null;
-    });
-  });
+  trascinaPannello();
+  $("scena").addEventListener("pointerdown", (e) => { if (e.target.closest("canvas") && isStretto() && stato.scena) altezzaPannello("basso"); });
+  if (!document.fullscreenEnabled) $("schermo-intero").hidden = true;
+
+  /* Il menu delle sezioni sul telefono. */
+  const voci = (aperte) => { document.querySelector(".site-header").classList.toggle("is-aperta", aperte); $("apri-voci").setAttribute("aria-expanded", String(aperte)); };
+  $("apri-voci").addEventListener("click", () => voci($("apri-voci").getAttribute("aria-expanded") !== "true"));
+  document.addEventListener("click", (e) => { if (!e.target.closest("#apri-voci")) voci(false); });
+  $("cliente").addEventListener("close", () => { if (stato.scena) stato.scena.pausa = false; });
 
   /* Mini-mappa: un clic sceglie il posto più vicino. */
   $("minimappa").addEventListener("click", (e) => {
@@ -1067,6 +1137,7 @@ function collegaEventi() {
   });
 
   /* Area cliente. */
+  $("c-opzioni").addEventListener("change", riassumiConsegna);
   $("apri-mie").addEventListener("click", () => apriCliente({}));
   $("bar-ordina").addEventListener("click", () => {
     const oggiMie = leggiMie().filter((m) => m.data === oggi() && m.stato !== "Annullata");

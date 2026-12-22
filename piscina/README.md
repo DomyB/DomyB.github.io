@@ -217,8 +217,9 @@ riga nel foglio.
   [`js/arredo.js`](js/arredo.js) e [`js/forme.js`](js/forme.js), le luci e i colori delle ore del giorno in
   [`js/scene.js`](js/scene.js) (`setOra`), la pianta a mano in [`js/pianta.js`](js/pianta.js).
 - **La libreria 3D.** La scena usa [three.js](https://threejs.org) (licenza MIT), inclusa nel sito in
-  `vendor/three.min.js` così non si carica nulla da altri server. Per aggiornarla si ricostruisce con
-  `tools/piscina/build-three.sh`.
+  `vendor/three.min.js` così non si carica nulla da altri server. Contiene solo le parti usate dalla scena:
+  se in `js/` serve un nome nuovo di three.js, si aggiunge a `tools/piscina/three-entry.js`. Si ricostruisce con
+  `tools/piscina/build-three.sh`, che avvisa se manca qualcosa.
 - **Il logo.** `img/el-even.svg` è lo stesso logo del sito El-Even (`el-even/public/brand/`).
 
 ---
@@ -248,8 +249,9 @@ in `config.js` finisca con `/exec`, che l'app web sia pubblicata con accesso *Ch
 versione sia stata ripubblicata. Aprendo l'URL nel browser devi vedere
 `{"ok":true,"service":"piscina-prenotazioni"…}`.
 
-**Il 3D va lento su un telefono vecchio.** La scena si adatta allo schermo e riduce la qualità sui
-dispositivi meno potenti; la pianta dall'alto è la vista più leggera. Se il browser non supporta il 3D
+**Il 3D va lento su un telefono vecchio.** La scena misura la propria velocità e, se rallenta, si disegna un
+poco meno nitida fino a tornare fluida; quando nessuno la tocca lavora a metà ritmo, e si ferma sotto una
+finestra aperta o fuori dallo schermo, per non consumare batteria. La pianta dall'alto è la vista più leggera. Se il browser non supporta il 3D
 (WebGL), il sito lo dice e si può comunque prenotare dall'elenco dei posti.
 
 **Posso usare un altro dominio?** Sì: con un dominio collegato al progetto Vercel `el-even` la piscina è

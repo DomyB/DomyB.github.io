@@ -12,6 +12,18 @@
   <link rel="preload" href="fonts/rufina-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <!-- I moduli si chiedono tutti insieme, invece di scoprirli uno alla volta. -->
+  <link rel="modulepreload" href="js/app.js">
+  <link rel="modulepreload" href="js/core.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/ancore.js">
+  <link rel="modulepreload" href="js/pianta.js">
+  <link rel="modulepreload" href="js/texture.js">
+  <link rel="modulepreload" href="vendor/three.min.js">
+  <link rel="modulepreload" href="js/scene.js">
+  <link rel="modulepreload" href="js/arredo.js">
+  <link rel="modulepreload" href="js/forme.js">
+  <link rel="modulepreload" href="js/shader.js">
   <script src="config.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
@@ -28,15 +40,18 @@
         </span>
       </a>
       <nav class="nav" aria-label="Sezioni del sito">
-        <a class="nav__link" href="#mappa">Mappa</a>
-        <a class="nav__link" href="#prezzi">Prezzi</a>
-        <a class="nav__link" href="#bar">Bar</a>
-        <a class="nav__link" href="#info">Info</a>
-        <a class="nav__link nav__casa" data-casa href="https://el-even.vercel.app/">La casa</a>
+        <div class="nav__voci" id="voci">
+          <a class="nav__link" href="#mappa">Mappa</a>
+          <a class="nav__link" href="#prezzi">Prezzi</a>
+          <a class="nav__link" href="#bar">Bar</a>
+          <a class="nav__link" href="#info">Info</a>
+          <a class="nav__link nav__casa" data-casa href="https://el-even.vercel.app/">La casa</a>
+        </div>
         <button class="btn btn--primary btn--small" type="button" id="apri-mie">
           <span class="solo-largo">Le mie prenotazioni</span><span class="solo-stretto">Prenotazioni</span>
           <span class="badge" id="mie-n" hidden></span>
         </button>
+        <button class="nav__apri" type="button" id="apri-voci" aria-controls="voci" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
       </nav>
     </div>
   </header>
@@ -88,12 +103,12 @@
 
         <div class="pov" id="pov" hidden>
           <div class="pov__testa vetro">
-                        <span>Vista dal posto <strong id="pov-id"></strong></span>
+            <span><span class="pov__dal">Vista dal posto </span><strong id="pov-id"></strong></span>
           </div>
-          <p class="pov__aiuto">Trascina per guardarti intorno · rotella per avvicinare</p>
+          <p class="pov__aiuto">Trascina per guardarti intorno · <span class="con-mouse">rotella</span><span class="con-dita">due dita</span> per avvicinare</p>
           <div class="pov__azioni">
             <button type="button" class="vetro tondo" id="pov-prec" aria-label="Posto precedente">‹</button>
-            <button type="button" class="vetro" id="pov-esci">Torna alla mappa</button>
+            <button type="button" class="vetro" id="pov-esci"><span class="pov__torna">Torna alla mappa</span><span class="pov__mappa">← Mappa</span></button>
             <button type="button" class="vetro tondo" id="pov-succ" aria-label="Posto successivo">›</button>
           </div>
         </div>
@@ -114,6 +129,7 @@
             <p class="lede lede--piccola">Tocca un posto e <strong>ti ci trovi seduto</strong>, con la sua vista sulla vasca. Sposta l'ora per capire dove batte il sole.</p>
             <p class="contatore" id="contatore"></p>
             <div class="filtri" id="filtri" role="group" aria-label="Tipo di posto"></div>
+            <p class="legenda" aria-hidden="true"><span><i class="pallino pallino--libero"></i>Libero</span><span><i class="pallino pallino--parziale"></i>Solo in parte</span><span><i class="pallino pallino--occupato"></i>Occupato</span></p>
             <div class="elenco" id="elenco"></div>
           </div>
 
@@ -332,7 +348,9 @@
                 <strong id="c-tot-txt">Carrello vuoto</strong>
                 <span class="carrello__tot" id="c-tot"></span>
               </div>
-              <div class="campi-2">
+              <details class="carrello__opzioni" id="c-opzioni" open>
+                <summary><span id="c-opzioni-txt">Consegna e note</span></summary>
+                <div class="campi-2">
                 <div class="campo">
                   <label for="c-consegna">Consegna</label>
                   <select id="c-consegna"></select>
@@ -341,7 +359,8 @@
                   <label for="c-note">Note</label>
                   <input id="c-note" maxlength="300" placeholder="Es. senza ghiaccio">
                 </div>
-              </div>
+                </div>
+              </details>
               <p class="alert alert--errore" id="c-ord-errore" role="alert" hidden></p>
               <button type="button" class="btn btn--primary btn--blocco" id="c-invia" disabled>Invia l'ordine</button>
               <p class="aiuto">Paghi alla consegna, in contanti o con carta.</p>

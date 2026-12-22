@@ -59,13 +59,20 @@ function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
 export class ScenaPiscina {
   /**
    * @param {HTMLElement} contenitore  l'elemento in cui disegnare (occupa tutto lo spazio)
-   * @param {object} opzioni  { modalita: "cliente" | "admin" | "editor", impostazioni, nome }
+   * @param {object} opzioni  { modalita: "cliente" | "admin" | "editor", impostazioni, nome,
+   *   margini: () => ({ su, giu }) i pixel coperti dai comandi sopra e sotto la scena (o null),
+   *   adatta: false per tenere sempre la qualità massima }
    */
   constructor(contenitore, opzioni = {}) {
     this.el = contenitore;
     this.modalita = opzioni.modalita || "cliente";
     this.impostazioni = opzioni.impostazioni || {};
     this.nome = opzioni.nome || "La piscina";
+    this.leggiMargini = opzioni.margini || (() => null);
+    this.adatta = opzioni.adatta !== false;
+    this.scarto = 0;      // di quanti pixel l'inquadratura è spostata verso il basso
+    this.pausa = false;   // ferma il disegno (per esempio sotto una finestra aperta)
+    this._sveglia = 0;    // fino a quando si disegna a ritmo pieno
     this.mobile = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 700;
     this.ascoltatori = {};
     this.posti = new Map();
@@ -98,7 +105,7 @@ export class ScenaPiscina {
     this._preparaEtichette();
     this.setOra(this.ora, this.data);
 
-    this._ultimo = performance.now();
+    this._ultimo = this._nato = performance.now();
     this._ciclo = this._ciclo.bind(this);
     requestAnimationFrame(this._ciclo);
   }
@@ -110,7 +117,12 @@ export class ScenaPiscina {
   /* ------------------------------------------------------------ Renderer */
   _preparaRenderer() {
     const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.5 : 2));
+    /* La nitidezza: si parte dal massimo utile e si scende solo se il dispositivo rallenta (vedi _bada). */
+    const max = Math.min(window.devicePixelRatio || 1, 2);
+    this._livelli = [max, 1.5, 1.2, 1].filter((v, i) => !i || v < max);
+    this._livello = 0;
+    if (this.adatta) { try { this._livello = Math.min(this._livelli.length - 1, Number(sessionStorage.getItem("piscina-nitidezza")) || 0); } catch (e) { /* pazienza */ } }
+    r.setPixelRatio(this._livelli[this._livello]);
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.shadowMap.autoUpdate = false; // le ombre si ridisegnano ogni pochi fotogrammi (vedi _ciclo)
@@ -132,12 +144,18 @@ export class ScenaPiscina {
 
     this._ridimensiona = () => {
       const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1;
+      this.larg = w; this.alt = h;
       r.setSize(w, h, false);
       this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
+      this._applicaScarto();
       const k = r.getPixelRatio() * (this.mobile ? 0.4 : 0.5);
       if (this.riflesso) this.riflesso.misura(w * k, h * k);
       this._misuraRiflesso = [w * k, h * k];
+      this.sveglia();
+      /* Il telefono è stato girato: si inquadra di nuovo dal lato giusto. */
+      const prima = this._verticale;
+      this._verticale = w / h < 0.8;
+      if (prima !== undefined && prima !== this._verticale && this.controls) this._riinquadra();
     };
     this._ridimensiona();
     this._ro = new ResizeObserver(this._ridimensiona);
@@ -734,6 +752,7 @@ export class ScenaPiscina {
 
   /** Mostra (o aggiorna) i posti della disposizione. */
   setLayout(layout) {
+    this.sveglia();
     this.layout = layout.map((p) => Object.assign({}, p));
     const visti = new Set();
     for (const d of this.layout) {
@@ -758,6 +777,7 @@ export class ScenaPiscina {
 
   /** Lo stato di ogni posto: libero, parziale, occupato, filtrato (i mancanti sono liberi). */
   setStati(stati) {
+    this.sveglia();
     this.stati = stati || {};
     this._applicaStati();
   }
@@ -787,6 +807,7 @@ export class ScenaPiscina {
 
   /** Seleziona un posto (o nessuno con null). Con vola: true la camera lo raggiunge. */
   seleziona(id, { vola = false } = {}) {
+    this.sveglia();
     this.selezionato = id && this.posti.has(id) ? id : null;
     this._applicaStati();
     if (this.selezionato && vola && !this.pov) this._volaVerso(this.posti.get(this.selezionato));
@@ -859,7 +880,7 @@ export class ScenaPiscina {
     if (posto.tipo === "lettino") return stretto ? [[-0.05, 1.3, -1.3], [1.5, 0.1, 7]] : [[-0.2, 1.26, -1.36], [2.2, 0.45, 7]];
     if (posto.tipo === "daybed") return stretto ? [[0, 1.42, -1.9], [1.6 * s, 0.2, 7]] : [[-0.4 * s, 1.38, -1.94], [2.4 * s, 0.5, 7]];
     if (posto.tipo === "salotto") return [[-0.95, 1.26, -1.75], [0.7, 0.35, 7]];
-    return stretto ? [[0, 1.5, -1.35], [0, 0.3, 7]] : [[-0.25, 1.46, -1.42], [0.5, 0.65, 7]];
+    return stretto ? [[0, 1.5, -1.2], [0, 0.8, 7]] : [[-0.25, 1.46, -1.42], [0.5, 0.65, 7]];
   }
 
   esciVistaPosto() {
@@ -906,18 +927,39 @@ export class ScenaPiscina {
   _vista3d() {
     /* Su uno schermo verticale la piscina si guarda dal lato corto (da ovest). */
     const verticale = this.camera.aspect < 0.8;
+    const phi = verticale ? 0.6 : 0.76, th = verticale ? -Math.PI / 2 : 0;
+    const dir = new Vector3(Math.sin(phi) * Math.sin(th), Math.cos(phi), Math.sin(phi) * Math.cos(th));
+    const m = this.leggiMargini();
+    if (m) {
+      const s = MAPPA.sito, punti = [];
+      for (const x of [s.x0, s.x1]) for (const z of [s.z0, s.z1]) punti.push(new Vector3(x, 0.3, z));
+      /* Con poco spazio conta la terrazza: le chiome delle palme possono finire dietro ai comandi. */
+      if (this.alt - m.su - m.giu > this.larg) {
+        for (const x of [-9.3, 7.4]) punti.push(new Vector3(x, TERRA_Y, s.z1 + 0.6));
+        for (const p of MAPPA.palme) punti.push(new Vector3(p.x, 2.5, p.z));
+      } else {
+        /* I codici della fila più lontana stanno sopra ai posti: devono restare visibili. */
+        if (verticale) punti.push(new Vector3(9.7, 2.8, -3.7), new Vector3(9.7, 2.8, 3.1));
+        else punti.push(new Vector3(-10.5, 3.9, s.z0 + 1.6), new Vector3(8, 3.9, s.z0 + 1.6));
+      }
+      return this._inquadra(dir, punti, m);
+    }
     const t = Math.tan((CAMPO * Math.PI) / 360);
     const target = verticale ? new Vector3(-2.3, 0, 0) : new Vector3(-0.4, 0, 0.3);
-    const phi = verticale ? 0.62 : 0.76, th = verticale ? -Math.PI / 2 : 0;
     /* La distanza che fa entrare tutta la terrazza, in larghezza e in profondità. */
     const r = verticale ? Math.max(9.6 / (t * this.camera.aspect) + 5, 15 / t) : Math.max(13.9 / (t * this.camera.aspect) + 4, 9.4 / t + 2);
-    return { pos: new Vector3(target.x + r * Math.sin(phi) * Math.sin(th), r * Math.cos(phi), target.z + r * Math.sin(phi) * Math.cos(th)), target, fov: CAMPO };
+    return { pos: target.clone().addScaledVector(dir, r), target, fov: CAMPO };
   }
 
   _vistaPianta() {
-    const t = Math.tan((CAMPO * Math.PI) / 360);
-    if (this.camera.aspect < 0.8) {
-      /* Schermo verticale: la pianta ruotata, con l'est in alto. */
+    const t = Math.tan((CAMPO * Math.PI) / 360), verticale = this.camera.aspect < 0.8, m = this.leggiMargini();
+    if (m) {
+      /* In verticale la pianta è ruotata, con l'est in alto. Attorno resta il posto per le scritte. */
+      const [x0, x1, z0, z1] = verticale ? [-13.8, 12.9, -9.3, 10] : [-14, 13.2, -8.4, 9.2];
+      const punti = [[x0, z0], [x0, z1], [x1, z0], [x1, z1]].map(([x, z]) => new Vector3(x, 0, z));
+      return this._inquadra(verticale ? new Vector3(-0.0001, 1, 0) : new Vector3(0, 1, 0.0001), punti, m);
+    }
+    if (verticale) {
       const r = Math.max(18.6 / t, 10.3 / (t * this.camera.aspect));
       return { pos: new Vector3(-0.6 - 0.001, r, 0.3), target: new Vector3(-0.6, 0, 0.3), fov: CAMPO };
     }
@@ -926,6 +968,49 @@ export class ScenaPiscina {
     const x = editor ? -0.4 : -0.75;
     return { pos: new Vector3(x, r, 0.001), target: new Vector3(x, 0, 0), fov: CAMPO };
   }
+
+  /**
+   * La camera più vicina che, guardando lungo `dir`, tiene tutti i punti nella parte
+   * di schermo lasciata libera dai comandi. Il centro si aggiusta in pochi passi.
+   */
+  _inquadra(dir, punti, m) {
+    const d = dir.clone().normalize(), dx = new Vector3().crossVectors(new Vector3(0, 1, 0), d).normalize(), dy = new Vector3().crossVectors(d, dx);
+    const t = Math.tan((CAMPO * Math.PI) / 360);
+    const tx = t * this.camera.aspect * Math.max(0.5, 1 - 14 / this.larg), ty = t * Math.max(0.3, (this.alt - m.su - m.giu - 12) / this.alt);
+    /* Avanti e indietro sul terreno: ciò che sullo schermo è su e giù. */
+    const avanti = new Vector3(dy.x, 0, dy.z).normalize(), peso = 1 / Math.max(0.2, avanti.dot(dy));
+    const target = new Vector3();
+    let r = 0;
+    for (let i = 0; i < 8; i++) {
+      const v = punti.map((p) => { const q = p.clone().sub(target); return [q.dot(dx), q.dot(dy), q.dot(d)]; });
+      r = Math.max(...v.map(([x, y, z]) => Math.max(Math.abs(x) / tx, Math.abs(y) / ty) + z));
+      const px = v.map(([x, , z]) => x / (r - z)), py = v.map(([, y, z]) => y / (r - z));
+      target.addScaledVector(dx, ((Math.max(...px) + Math.min(...px)) / 2) * r * 0.9);
+      target.addScaledVector(avanti, ((Math.max(...py) + Math.min(...py)) / 2) * r * peso * 0.9);
+    }
+    return { pos: target.clone().addScaledVector(d, r), target, fov: CAMPO };
+  }
+
+  /** Sposta l'immagine in modo che il suo centro cada nel mezzo della parte libera. */
+  _applicaScarto() {
+    if (Math.abs(this.scarto) > 0.5) this.camera.setViewOffset(this.larg, this.alt, 0, -this.scarto, this.larg, this.alt);
+    else { this.camera.clearViewOffset(); this.camera.updateProjectionMatrix(); }
+  }
+
+  _scartoGiusto() {
+    const m = this.leggiMargini();
+    /* Seduti al posto basta metà strada: il cielo può stare sotto la targhetta. */
+    return m ? ((m.su - m.giu) / 2) * (this.pov ? 0.7 : 1) : 0;
+  }
+
+  /** Dopo una rotazione dello schermo, o quando i comandi cambiano misura. */
+  _riinquadra() {
+    if (this.pov) { this.vistaPosto(this.pov.id); this.ritorno = null; }
+    else this.vista(this.vistaAttuale);
+  }
+
+  /** Per un po' si disegna a ritmo pieno: qualcosa si è mosso. */
+  sveglia(ms = 1400) { this._sveglia = Math.max(this._sveglia || 0, performance.now() + ms); }
 
   _volaVerso(posto) {
     const d = posto.dati;
@@ -941,10 +1026,10 @@ export class ScenaPiscina {
   }
 
   _vola(pos, target, durata, fov, poi, arco = 1) {
-    const da = { pos: this.camera.position.clone(), target: this._guardaAttuale(), fov: this.camera.fov };
+    const da = { pos: this.camera.position.clone(), target: this._guardaAttuale(), fov: this.camera.fov, scarto: this.scarto };
     const salto = Math.min(14, da.pos.distanceTo(pos) * 0.22) * arco;
     this.controls.enabled = false;
-    this.volo = { da, a: { pos: pos.clone(), target: target.clone(), fov }, t0: performance.now(), durata: durata * 1000, salto, poi };
+    this.volo = { da, a: { pos: pos.clone(), target: target.clone(), fov, scarto: this._scartoGiusto() }, t0: performance.now(), durata: durata * 1000, salto, poi };
   }
 
   _guardaAttuale() {
@@ -961,6 +1046,7 @@ export class ScenaPiscina {
 
   /** Imposta ora (es. 15.5 = 15:30) e data: muove il sole, le ombre e i colori del cielo. */
   setOra(ore, dataIso) {
+    this.sveglia(400);
     this.ora = ore;
     if (dataIso) this.data = dataIso;
     const d = direzioneSole(this.data, ore, this.impostazioni);
@@ -1111,6 +1197,7 @@ export class ScenaPiscina {
     c.zoomToCursor = true;
     c.enabled = false;
     this.controls = c;
+    c.addEventListener("change", () => this.sveglia());
 
     /* Ingresso: dall'alto verso la vista 3D. */
     const v = this._vista3d();
@@ -1126,7 +1213,9 @@ export class ScenaPiscina {
     const el = this.renderer.domElement;
     this.raycaster = new THREE.Raycaster();
     this.ndc = new Vector2();
-    let giu = null;
+    let giu = null, pizzico = null;
+    const dita = new Map();
+    const fraDita = () => { const [a, b] = [...dita.values()]; return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); };
 
     const aggiornaNdc = (e) => {
       const r = el.getBoundingClientRect();
@@ -1135,6 +1224,9 @@ export class ScenaPiscina {
 
     el.addEventListener("pointerdown", (e) => {
       aggiornaNdc(e);
+      this.sveglia();
+      dita.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pov && dita.size === 2) { pizzico = { d: fraDita(), fov: this.pov.fovT }; giu = null; return; }
       giu = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, yaw: this.pov ? this.pov.yawT : 0, pitch: this.pov ? this.pov.pitchT : 0 };
       if (this.controls.autoRotate) { this.controls.autoRotate = false; this.vistaAttuale = "3d"; this.emetti("vista", { modo: "3d" }); }
       if (this.modificabile && !this.pov && !this.inserimento && e.button === 0) {
@@ -1146,6 +1238,11 @@ export class ScenaPiscina {
     });
     el.addEventListener("pointermove", (e) => {
       aggiornaNdc(e);
+      if (dita.has(e.pointerId)) { dita.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.sveglia(); }
+      if (pizzico) {
+        if (this.pov && dita.size === 2) this.pov.fovT = Math.max(28, Math.min(84, (pizzico.fov * pizzico.d) / fraDita()));
+        return;
+      }
       if (this.trascina) { this._trascinamento(e); return; }
       if (this.inserimento) { this._muoviFantasma(); return; }
       if (this.pov && giu && giu.id === e.pointerId) {
@@ -1157,6 +1254,8 @@ export class ScenaPiscina {
       if (!giu && e.pointerType !== "touch") this._sopra(this._colpito(), e);
     });
     const fine = (e) => {
+      dita.delete(e.pointerId);
+      if (pizzico) { if (!dita.size) pizzico = null; giu = null; return; }
       if (this.trascina) { this._fineTrascinamento(); giu = null; return; }
       if (!giu) return;
       const mosso = Math.hypot(e.clientX - giu.x, e.clientY - giu.y);
@@ -1176,9 +1275,11 @@ export class ScenaPiscina {
     el.addEventListener("wheel", (e) => {
       if (!this.pov) return;
       e.preventDefault();
+      this.sveglia();
       this.pov.fovT = Math.max(24, Math.min(78, this.pov.fovT + e.deltaY * 0.03));
     }, { passive: false });
     el.addEventListener("keydown", (e) => {
+      this.sveglia();
       if (this.pov) {
         const passi = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] };
         if (passi[e.key]) {
@@ -1214,6 +1315,7 @@ export class ScenaPiscina {
       return;
     }
     this.sopra = id;
+    this.sveglia(300);
     this.renderer.domElement.style.cursor = this.inserimento ? "copy" : id ? "pointer" : "";
     this.emetti("sopra", { id, x: e ? e.clientX : 0, y: e ? e.clientY : 0 });
   }
@@ -1315,7 +1417,7 @@ export class ScenaPiscina {
   }
 
   _aggiornaEtichette() {
-    const w = this.el.clientWidth, h = this.el.clientHeight;
+    const w = this.larg, h = this.alt;
     const inPianta = this.carta.k > 0.5;
     const v = new Vector3();
     for (const p of this.posti.values()) {
@@ -1336,10 +1438,18 @@ export class ScenaPiscina {
 
   /* ============================================================ Ciclo */
   _ciclo(ora) {
+    if (this._distrutta) return;
     requestAnimationFrame(this._ciclo);
-    const dt = Math.min(0.05, (ora - this._ultimo) / 1000);
+    if (!this.attiva || this.pausa || document.hidden) { this._ultimo = ora; return; }
+    if (!this._compilati) { this._compila(); return; }
+    /* Il ritmo: pieno mentre qualcosa si muove, la metà quando si guarda e basta (l'acqua resta viva
+       e il telefono non si scalda), un soffio sulla pianta disegnata, che da ferma non cambia. */
+    const mosso = !!(this.volo || this.trascina || this.inserimento || this.controls.autoRotate) || this.carta.k !== this.carta.verso || ora < this._sveglia;
+    const passato = ora - this._ultimo;
+    if (passato < (mosso ? 10 : this.carta.k === 1 ? 240 : this.mobile || ora - this._sveglia > 20000 ? 30 : 10)) return;
     this._ultimo = ora;
-    if (!this.attiva || document.hidden || this._distrutta) return;
+    this._bada(passato, mosso);
+    const dt = Math.min(0.05, passato / 1000);
     this.t += dt;
     this.uAcqua.uT.value = this.t;
     this.fotogramma++;
@@ -1358,7 +1468,8 @@ export class ScenaPiscina {
       this.camera.position.y += Math.sin(Math.PI * e) * v.salto;
       const tg = new Vector3().lerpVectors(v.da.target, v.a.target, e);
       this.camera.fov = lerp(v.da.fov, v.a.fov, e);
-      this.camera.updateProjectionMatrix();
+      this.scarto = lerp(v.da.scarto, v.a.scarto, e);
+      this._applicaScarto();
       this.camera.lookAt(tg);
       if (k >= 1) {
         this.volo = null;
@@ -1404,17 +1515,60 @@ export class ScenaPiscina {
     }
 
     this._aggiornaEtichette();
-    /* Le ombre: subito quando qualcosa cambia, altrimenti ogni tanto (per le palme). */
-    if (this._ombreDaRifare > 0 || this.fotogramma % (this.mobile ? 12 : 4) === 0) {
+    /* Le ombre: quando qualcosa cambia. Sui computer anche ogni tanto, per seguire le palme al vento. */
+    if (this._ombreDaRifare > 0 || (!this.mobile && this.fotogramma % 4 === 0)) {
       this.renderer.shadowMap.needsUpdate = this.carta.k < 1;
       this._ombreDaRifare = Math.max(0, (this._ombreDaRifare || 0) - 1);
     }
     /* Il riflesso serve quando si guarda di taglio: dal posto, o girando in basso. */
     const basso = this.camera.position.y < 7 && this.carta.k < 1;
     this.uAcqua.uForzaRifl.value += ((basso ? 1 : 0) - this.uAcqua.uForzaRifl.value) * Math.min(1, dt * 5);
-    if (basso && (!this.mobile || this.fotogramma % 2 === 0 || this.volo)) this.riflesso.disegna(this.scene, this.camera, this.sottoSpecchio);
+    if (basso && (!this.mobile || this.volo || this.fotogramma % (mosso ? 2 : 4) === 0)) this.riflesso.disegna(this.scene, this.camera, this.sottoSpecchio);
     this.renderer.render(this.scene, this.camera);
+    if (!this._visto) { this._visto = true; this.emetti("visibile", {}); }
     this.emetti("frame", null);
+  }
+
+  /** Prima di partire si preparano gli shader, senza bloccare la pagina dove il browser lo permette. */
+  _compila() {
+    if (this._compilando) return;
+    this._compilando = true;
+    const via = () => {
+      if (this._compilati) return;
+      this._compilati = true;
+      this._ultimo = performance.now();
+      if (this.volo) this.volo.t0 = this._ultimo;
+    };
+    setTimeout(via, 4000);
+    this.renderer.compileAsync(this.scene, this.camera).then(via, via);
+  }
+
+  /** Gli shader del riflesso si preparano in anticipo: così sedersi al primo posto non fa scatti. */
+  scalda() {
+    if (this._distrutta) return;
+    const r = this.renderer, prima = r.getRenderTarget();
+    r.setRenderTarget(this.riflesso.rt);
+    r.compile(this.scene, this.camera);
+    r.setRenderTarget(prima);
+  }
+
+  /** Se i fotogrammi arrivano in ritardo, la scena si disegna un poco meno nitida e torna fluida. */
+  _bada(ms, mosso) {
+    if (!this.adatta || this.carta.k > 0 || ms > 250 || performance.now() - this._nato < 4500) return;
+    const q = this._conto = this._conto || { n: 0, tempo: 0 };
+    q.n++; q.tempo += ms / (mosso || !this.mobile ? 27 : 46);
+    if (q.n < 45) return;
+    const media = q.tempo / q.n, prima = this._mediaPrima;
+    this._conto = null;
+    this._mediaPrima = 0;
+    /* Meno nitida ma non più veloce? Il freno è altrove (per esempio il risparmio energetico, che
+       ferma tutto a 30 fotogrammi): si torna alla nitidezza di prima e non si tocca più niente. */
+    if (prima && media > prima * 0.88) { this._livello--; this.adatta = false; }
+    else if (media > 1 && this._livello < this._livelli.length - 1) { this._livello++; this._mediaPrima = media; }
+    else return;
+    this.renderer.setPixelRatio(this._livelli[this._livello]);
+    this._ridimensiona();
+    try { sessionStorage.setItem("piscina-nitidezza", String(this._livello)); } catch (e) { /* pazienza */ }
   }
 
   distruggi() {
