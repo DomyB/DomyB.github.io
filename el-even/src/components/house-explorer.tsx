@@ -1,31 +1,31 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
-import { HouseFacade, HouseStairs } from "./house-drawing";
+import { HouseFacade, HouseStairs, PoolSection } from "./house-drawing";
+import { RoomInterior, interiorOf } from "./house-rooms";
 import { HouseTour, type TourStart, type TourStop } from "./house-tour";
 
-/* The house on the home page. It is drawn shut; when it comes into view the
-   floors open one after the other and every room is there, in its place, with
-   its own photograph. Pressing a floor walks into that room; underneath it is
-   an ordinary link to the room's page, so a press made before the page's code
-   has arrived, or without it, still leads to the room.
-   Positions are in the drawing's own units: 360 across, 600 down. The last
-   22 of every floor carry the name of the room, under its photograph. */
+/* The house on the home page. It is a drawing and nothing else: shut at first,
+   then the floors open one after the other and every room is there, drawn in
+   its place (house-rooms.tsx), with its name written on the wall. Photographs
+   are kept for the visit. Pressing a floor walks into that room; underneath it
+   is an ordinary link to the room's page, so a press made before the page's
+   code has arrived, or without it, still leads to the room.
+   Positions are in the drawing's own units: 360 across, 600 down. */
 const W = 360;
 const H = 600;
 type Box = { x: number; y: number; w: number; h: number };
 const FLOORS: Box[] = [
-  { x: 28, y: 434, w: 111, h: 120 }, // ground, beside the front door
-  { x: 28, y: 297, w: 265, h: 131 }, // first, the piano nobile
+  { x: 28, y: 431, w: 111, h: 123 }, // ground, beside the front door
+  { x: 28, y: 295, w: 265, h: 133 }, // first, the piano nobile
   { x: 28, y: 170, w: 265, h: 122 }, // second
   { x: 94, y: 65, w: 172, h: 93 }, // under the roof
 ];
-const HALL: Box = { x: 141, y: 434, w: 56, h: 120 };
-const SALON: Box = { x: 199, y: 434, w: 94, h: 120 };
+const HALL: Box = { x: 141, y: 431, w: 56, h: 123 };
+const SALON: Box = { x: 199, y: 431, w: 94, h: 123 };
 const POOL: Box = { x: 28, y: 568, w: 304, h: 30 };
 
 const place = (b: Box): React.CSSProperties => ({ left: `${(b.x / W) * 100}%`, top: `${(b.y / H) * 100}%`, width: `${(b.w / W) * 100}%`, height: `${(b.h / H) * 100}%` });
@@ -72,16 +72,12 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
   const rectOf = useCallback((id: string) => drawing.current?.querySelector(`[data-stop="${id}"]`)?.getBoundingClientRect() ?? null, []);
 
   const enter = (id: string, photo = 0, from?: Element | null) => {
-    const thumbs: Record<string, string> = {};
-    drawing.current?.querySelectorAll<HTMLImageElement>("img[data-photo]").forEach((img) => {
-      if (img.complete && img.currentSrc) thumbs[img.dataset.photo!] = img.currentSrc;
-    });
     setOpen(true);
-    setStart({ stop: Math.max(0, stops.findIndex((s) => s.id === id)), photo, rect: from?.getBoundingClientRect() ?? rectOf(id), thumbs });
+    setStart({ stop: Math.max(0, stops.findIndex((s) => s.id === id)), photo, rect: from?.getBoundingClientRect() ?? rectOf(id) });
   };
 
   if (!room) return null;
-  const cell = (stop: TourStop, photo: number, box: Box, order: number, label: string, narrow: boolean, caption?: React.ReactNode) => (
+  const cell = (stop: TourStop, photo: number, drawn: string, box: Box, order: number, label: string, caption?: React.ReactNode) => (
     <a
       key={`${stop.id}-${photo}`}
       href={stop.href}
@@ -99,20 +95,12 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
       onFocus={() => stop !== shared && setCurrent(stop.id)}
     >
       <span className="casa-room-in">
-        <span className="casa-photo">
-          <Image
-            src={stop.photos[photo].src}
-            alt=""
-            fill
-            sizes="(min-width: 768px) 24rem, 80vw"
-            className="object-cover"
-            style={{ objectPosition: stop.photos[photo].focus }}
-            data-photo={stop.photos[photo].src}
-          />
-        </span>
-        <span className="casa-label" data-narrow={narrow}>
-          {caption}
-        </span>
+        <RoomInterior id={drawn} />
+        {caption ? (
+          <span className="casa-label" data-narrow={box.w < 150} style={{ left: `${interiorOf(drawn).name.x / 3.6}cqw`, top: `${interiorOf(drawn).name.y / 3.6}cqw` }}>
+            {caption}
+          </span>
+        ) : null}
       </span>
     </a>
   );
@@ -130,10 +118,10 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
             return cell(
               r,
               0,
+              r.id,
               split(FLOORS[level], mates.indexOf(r), mates.length),
               level + 1,
               r.name,
-              level === 0 || mates.length > 1,
               <>
                 <span className="numeral">{r.numeral}</span>
                 <span className="display">{r.name}</span>
@@ -141,20 +129,21 @@ export function HouseExplorer({ rooms, shared }: { rooms: TourStop[]; shared: To
               </>,
             );
           })}
-          {shared.photos[0] ? cell(shared, 0, HALL, 0, shared.photos[0].title ?? shared.name, true) : null}
+          {shared.photos[0] ? cell(shared, 0, "hall", HALL, 0, shared.photos[0].title ?? shared.name) : null}
           {shared.photos[1]
             ? cell(
                 shared,
                 1,
+                "salon",
                 SALON,
                 1,
                 shared.photos[1].title ?? shared.name,
-                true,
                 <span className="display">{shared.photos[1].title}</span>,
               )
             : null}
           <a href="/piscina" className="casa-pool" style={place(POOL)}>
-            <span className="display">{t.explorer.pool}</span>
+            <PoolSection />
+            <span className="display relative">{t.explorer.pool}</span>
             <Arrow />
           </a>
         </div>

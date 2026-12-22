@@ -2,7 +2,7 @@
    house-explorer.tsx: the façade with its shutters closed, and the cut walls and
    the staircase that show once the floors are open. An architect's plate: fine
    ink lines, pale washes, the light coming from the left. Decoration only; the
-   rooms themselves are links laid over this drawing. */
+   rooms (house-rooms.tsx) are links laid over this drawing. */
 
 const WALL = "#f0e8da";
 const STONE = "#fbf8f2";
@@ -113,6 +113,14 @@ const arch = range(9)
 export function HouseFacade() {
   return (
     <svg viewBox="0 0 360 600" fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <defs>
+        {/* The lamplight of every room. */}
+        <radialGradient id="casa-light">
+          <stop offset="0" stopColor="#f6c871" stopOpacity="0.75" />
+          <stop offset="0.45" stopColor="#f6d08a" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#f6d08a" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       <Pine x={306} y={62} w={104} />
       <Pine x={44} y={92} w={80} />
 
@@ -197,12 +205,12 @@ export function HouseFacade() {
 
 /* One flight per floor, climbing back and forth to the terrace under the roof. */
 const FLIGHTS = [
-  { top: 432, bottom: 558, right: true },
+  { top: 431, bottom: 554, right: true },
   { top: 296, bottom: 428, right: false },
   { top: 170, bottom: 292, right: true },
 ];
 const LANDINGS = [
-  { x: 303, y: 548 },
+  { x: 303, y: 544 },
   { x: 328, y: 418 },
   { x: 303, y: 282 },
   { x: 328, y: 148 },
@@ -215,8 +223,8 @@ export function HouseStairs({ level }: { level: number }) {
   const run = 36 / STEPS;
   return (
     <svg viewBox="0 0 360 600" fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round" className="casa-stairs absolute inset-0 h-full w-full" aria-hidden="true">
-      {/* What is left of the façade between the open rooms. */}
-      <path d={rect(292, 170, 6, 388) + rect(26, 554, 308, 6)} fill={STONE} stroke="none" />
+      {/* The façade is taken away, and the rooms and the stairs show behind it. */}
+      <path d={rect(26, 170, 308, 390)} fill={STONE} stroke="none" />
       {FLIGHTS.map((f) => {
         const rise = (f.bottom - f.top) / STEPS;
         const dir = f.right ? 1 : -1;
@@ -235,7 +243,7 @@ export function HouseStairs({ level }: { level: number }) {
       })}
       {/* What the section cuts through is inked solid, as on an architect's plate. */}
       <path
-        d={[rect(293.4, 170, 2.2, 122), rect(293.4, 296, 2.2, 132), rect(293.4, 432, 2.2, 126), rect(139, 432, 2, 126), rect(197, 432, 2, 126), rect(26, 292.8, 308, 2.2), rect(26, 428.8, 308, 2.2)].join("")}
+        d={[rect(293, 170, 2.2, 385), rect(139, 430, 2, 125), rect(197, 430, 2, 125), rect(26, 292, 308, 3), rect(26, 428, 308, 3), rect(26, 554, 308, 2.2), rect(25.6, 170, 2.4, 390), rect(332.4, 170, 2.4, 390), rect(91.6, 65, 2.2, 93), rect(266.2, 65, 2.2, 93)].join("")}
         fill={INK}
         stroke="none"
       />
@@ -244,6 +252,19 @@ export function HouseStairs({ level }: { level: number }) {
         <circle r="8" fill={ROSSO} fillOpacity="0.16" stroke="none" />
         <circle r="2.8" fill={ROSSO} stroke="none" />
       </g>
+    </svg>
+  );
+}
+
+/** The pool outside, cut through like the house: a basin of pale water under the ground line. */
+export function PoolSection() {
+  return (
+    <svg viewBox="0 0 304 30" preserveAspectRatio="none" fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <path d="M2 4H302V22L296 28H8L2 22Z" fill="#d3e0dc" stroke="none" />
+      <path d="M2 16H302V22L296 28H8L2 22Z" fill="#c3d5d0" stroke="none" />
+      <path d="M2 4q5 -1.6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0" strokeOpacity="0.5" strokeWidth="0.5" />
+      <path d="M170 11h16M214 9h22M196 21h26M252 23h14M150 20h12" strokeOpacity="0.3" strokeWidth="0.4" />
+      <path d="M0 0H2V22L8 28H296L302 22V0H304" strokeWidth="1.2" />
     </svg>
   );
 }

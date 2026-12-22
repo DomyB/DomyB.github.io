@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
@@ -24,7 +24,7 @@ export type TourStop = {
   bookHref: string | null;
   photos: TourPhoto[];
 };
-export type TourStart = { stop: number; photo: number; rect: DOMRect | null; /** Small photographs already on the page, by source. */ thumbs: Record<string, string> };
+export type TourStart = { stop: number; photo: number; rect: DOMRect | null };
 
 const EASE = "cubic-bezier(0.22, 0.61, 0.36, 1)";
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,6 +32,8 @@ const clipTo = (r: DOMRect | null) => {
   if (!r || r.bottom < 0 || r.top > window.innerHeight) return "inset(48% 48% 48% 48%)";
   return `inset(${Math.max(0, r.top)}px ${Math.max(0, window.innerWidth - r.right)}px ${Math.max(0, window.innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
 };
+/** The photograph a few pixels wide: there at once, blurred by its size, until the real one arrives. */
+const tiny = (p: TourPhoto) => getImageProps({ src: p.src, alt: "", width: 32, height: Math.round((32 * p.height) / p.width) }).props.src;
 /** Horizontal part of an object-position, from 0 to 1. */
 const focusX = (p: TourPhoto) => (p.focus ? parseFloat(p.focus) / 100 : 0.5);
 
@@ -189,7 +191,6 @@ function Stairs({ stops, start, onClose, onStop }: { stops: TourStop[]; start: T
             active={i === current}
             near={Math.abs(i - current) <= 1}
             firstPhoto={i === start.stop ? start.photo : 0}
-            thumbs={start.thumbs}
             onLook={() => setHint(false)}
             onClimb={!stop.numeral && i > 0 ? () => go(i - 1) : null}
           />
@@ -232,7 +233,6 @@ function RoomFloor({
   active,
   near,
   firstPhoto,
-  thumbs,
   onLook,
   onClimb,
 }: {
@@ -240,7 +240,6 @@ function RoomFloor({
   active: boolean;
   near: boolean;
   firstPhoto: number;
-  thumbs: Record<string, string>;
   onLook: () => void;
   onClimb: (() => void) | null;
 }) {
@@ -328,7 +327,7 @@ function RoomFloor({
             <div
               key={p.src}
               className="tour-photo"
-              style={{ aspectRatio: ratio, backgroundImage: thumbs[p.src] ? `url("${thumbs[p.src]}")` : undefined }}
+              style={{ aspectRatio: ratio, backgroundImage: near ? `url("${tiny(p)}")` : undefined }}
             >
               <Image
                 src={p.src}

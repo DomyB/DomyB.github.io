@@ -78,6 +78,7 @@ async function webhook(payload, { sign = true } = {}) {
   const visit = page.getByRole("dialog", { name: "A visit to the house" });
   const floor = async () => visit.locator(".tour-floor[aria-current=true]").getAttribute("aria-label");
   const until = async (test) => { for (let i = 0; i < 30 && !(await test()); i++) await page.waitForTimeout(100); return test(); };
+  check("home: the house is a drawing, with a room drawn on every floor and no photograph on it", (await page.locator(".casa .casa-interior").count()) === 6 && (await page.locator(".casa img").count()) === 0);
   await page.getByRole("link", { name: "La Loggia: step in" }).click();
   check("home: choosing a floor of the house walks into its room", (await floor()) === "La Loggia" && (await visit.getByRole("region", { name: "La Loggia" }).getByRole("link", { name: "See the room" }).getAttribute("href")) === "/rooms/la-loggia");
   await page.keyboard.press("ArrowUp");

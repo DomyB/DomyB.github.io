@@ -554,8 +554,8 @@ html[data-js] [data-reveal="shutter"][data-shown] > * {
 }
 
 /* The house on the home page (house-explorer.tsx). Drawn shut, then every
-   floor opens from its middle, like the opening photograph, onto its room.
-   Names are written under the photographs, never over them. */
+   floor opens from its middle onto its room, drawn too. Names are written on
+   the walls, and the lamps are lit in the room being looked at. */
 .casa {
   position: relative;
   aspect-ratio: 360 / 600;
@@ -575,9 +575,32 @@ html[data-js] [data-reveal="shutter"][data-shown] > * {
 .casa-room-in {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  background: #f0e8da; /* the wall, as drawn */
+}
+.casa-interior {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.casa-interior > rect:first-child {
+  transition: fill 0.7s;
+}
+.casa-light {
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.casa-room:is([data-current="true"], :active, :focus-visible) .casa-light {
+  opacity: 1;
+}
+.casa-room:is([data-current="true"], :active, :focus-visible) .casa-interior > rect:first-child {
+  fill: #fff6e1;
+}
+@media (hover: hover) {
+  .casa-room:hover .casa-light {
+    opacity: 1;
+  }
+  .casa-room:hover .casa-interior > rect:first-child {
+    fill: #fff6e1;
+  }
 }
 html[data-js] .casa[data-open="false"] :is(.casa-room-in, .casa-stairs) {
   clip-path: inset(0 50% 0 50%);
@@ -589,37 +612,18 @@ html[data-js] .casa[data-open="false"] .casa-stairs {
   clip-path: inset(0);
   transition-duration: 2.2s;
 }
-.casa-photo {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-  background: var(--color-stone);
-}
-.casa-photo img {
-  transition: transform 1.4s var(--ease-settle);
-}
-.casa-room:active .casa-photo img {
-  transform: scale(1.05);
-}
-@media (hover: hover) {
-  .casa-room:hover .casa-photo img {
-    transform: scale(1.04);
-  }
-}
 .casa-room:focus-visible {
   outline: 2px solid var(--color-rosso);
   outline-offset: 1px;
   z-index: 1;
 }
 .casa-label {
+  position: absolute;
   display: flex;
   align-items: center;
-  gap: 1.7cqw;
-  height: 6.1cqw;
-  flex: none;
-  padding-inline: 0.9cqw;
+  gap: 1.6cqw;
   color: var(--color-ink);
-  font-size: 4.5cqw;
+  font-size: 4.4cqw;
   line-height: 1;
   white-space: nowrap;
 }
@@ -641,7 +645,7 @@ html[data-js] .casa[data-open="false"] .casa-stairs {
   flex: none;
   width: 4.8cqw;
   height: 4.8cqw;
-  margin-left: auto;
+  margin-left: 0.6cqw;
   transition: transform 0.5s var(--ease-settle);
 }
 @media (hover: hover) {
@@ -660,17 +664,18 @@ html[data-js] .casa[data-open="false"] .casa-stairs {
     opacity: 0.25;
   }
 }
-/* The pool, cut through like the house: a basin of pale water. */
+/* The pool, cut through like the house. */
 .casa-pool {
   position: absolute;
   display: flex;
   align-items: center;
-  padding-inline: 2.4cqw;
-  background: linear-gradient(#dfe8e4, #c9d9d5);
-  border: 1px solid #4a4137;
-  border-top-color: #9db3ae;
+  padding-inline: 3cqw;
   color: var(--color-ink);
   font-size: 4.2cqw;
+}
+.casa-pool .casa-go {
+  position: relative;
+  margin-left: auto;
 }
 
 /* The visit (house-tour.tsx): floors stacked, photographs side by side. */
